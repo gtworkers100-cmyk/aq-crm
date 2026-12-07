@@ -1,31 +1,2293 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air-Qualitee: ניהול לקוחות</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
-<meta name="theme-color" content="#0b1d30">
-<meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* ======================= מערכת עיצוב =======================
+   ריווח: 4/8/12/16/24/32. רדיוס 12. צבעי מותג: כחול כהה, טורקיז, כחול הלוגו.
+   טקסט תמיד בצבעי טקסט. הטורקיז משמש להדגשה, הכחול לגרפים ולפוקוס. */
+:root{
+  --navy:#0b1d30; --navy2:#16314d; --navy3:#22466b; --teal:#16B39A; --teal-soft:#e2f6f2; --teal-ink:#0b6b5c;
+  --blue:#1a73c8; --blue-ink:#155ea4; --blue-soft:#e8f1fb;
+  --bg:#f4f6f9; --card:#ffffff; --surface:#f6f8fb; --line:#dfe5ec; --line2:#eef1f5; --ink:#0b1d30; --muted:#4a5b6d; --faint:#6b7b8c;
+  --red:#b42318; --red-soft:#fdecea; --amber:#7a5200; --amber-soft:#fff4d6; --green:#0b6b4f; --green-soft:#e3f5ec;
+  --gray-soft:#edf0f4;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r:12px; --tap:48px; --shadow:0 1px 2px rgba(11,29,48,.06),0 1px 1px rgba(11,29,48,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:'Heebo',Arial,sans-serif;font-size:17px;line-height:1.55;direction:rtl;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue-ink)}
+.hidden{display:none !important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* כותרת וניווט */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.top-in{max-width:1180px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:60px}
+.brand{font-weight:700;font-size:21px;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--blue));display:inline-block}
+.brand b{color:var(--teal)}
+.nav{display:flex;gap:2px;flex-wrap:wrap;margin-inline-start:auto}
+.nav button{background:transparent;border:0;color:#c9d6e3;padding:8px 12px;border-radius:10px;cursor:pointer;font-size:16px;font-weight:500;min-height:44px}
+.nav button.on{background:var(--navy3);color:#fff}
+.nav button:hover{color:#fff;background:var(--navy2)}
+.who{font-size:14px;color:#9fb2c6;padding-inline-start:var(--s2)}
+.bottom{display:none}
+.ubtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer;font-weight:600;font-size:15px}
+.ubtn:hover,.ubtn.on{background:var(--navy2)}
+.ubtn svg{width:16px;height:16px;opacity:.8}
+.av{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--navy);font-weight:700;font-size:14px;flex:none;letter-spacing:.5px}
+.av.big{width:44px;height:44px;font-size:17px}
+.sync{font-size:13px;font-weight:600;color:var(--navy);background:var(--amber-soft);border-radius:999px;padding:2px 10px}
+.mback{position:fixed;inset:0;z-index:40}
+.mbox{position:fixed;top:64px;left:max(16px,calc((100vw - 1180px)/2 + 16px));z-index:41;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(11,29,48,.22);padding:8px}
+.mhead{display:flex;gap:12px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+.mi{display:block;width:100%;text-align:right;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:52px;color:var(--ink)}
+.mi:hover,.mi:focus-visible{background:var(--surface)}
+.mi b{display:block;font-size:16px}
+.mi span{display:block;font-size:13px;color:var(--muted)}
+.mi.out{border-top:1px solid var(--line2);border-radius:0 0 10px 10px;margin-top:6px}
+.mi.out b{color:var(--red)}
+.mi.mob{display:none}
+.presence{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue-ink);font-size:14px;font-weight:600}
+.presence .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.stale-warn{background:var(--amber-soft);border:1.5px solid #d4a017;border-radius:12px;padding:12px 14px;margin:0 0 16px;color:#4d3500}
+main{max-width:1180px;margin:0 auto;padding:var(--s5) 24px 48px}
+
+/* טיפוגרפיה */
+h1{font-size:26px;margin:0 0 var(--s1);line-height:1.25;font-weight:700}
+h2{font-size:20px;margin:var(--s5) 0 var(--s3);font-weight:700}
+h3{font-size:17px;margin:0 0 var(--s2);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+
+/* כותרת מסך וכפתור חזרה */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
+.ph .sub{color:var(--muted);font-size:15px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px 6px 14px;margin:0 0 var(--s3);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--navy);font-weight:600;font-size:15px;cursor:pointer}
+.back svg{width:18px;height:18px}
+.back:hover{border-color:var(--navy3)}
+
+/* כפתורים */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--navy);font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;text-align:center;line-height:1.2;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--navy3);background:#fff}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:700}
+.btn.primary:hover{background:#13a38c;border-color:#13a38c}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.dark:hover{background:var(--navy2)}
+.btn.danger{border-color:#e7b4ae;color:var(--red)}
+.btn.danger:hover{border-color:var(--red);background:var(--red-soft)}
+.btn.big{min-height:56px;font-size:18px;padding:12px 24px;width:100%}
+.btn.sm{min-height:44px;font-size:15px;padding:8px 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn svg{width:20px;height:20px;flex:none}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.grow{flex:1 1 auto}
+
+/* כרטיסים */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s4) 20px;margin-bottom:var(--s3);box-shadow:var(--shadow)}
+.card.soft{background:var(--surface);box-shadow:none}
+.card.click{cursor:pointer;display:block;width:100%;text-align:right;font:inherit;color:inherit;transition:border-color .12s,box-shadow .12s}
+.card.click:hover{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:var(--s3)}
+.grid>.card{margin:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 var(--s5)}
+.kv div{padding:8px 0;border-bottom:1px solid var(--line2);min-width:0;overflow-wrap:anywhere}
+.kv span{display:block;font-size:13px;color:var(--faint);font-weight:500}
+.meta{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.meta b{color:var(--ink);font-weight:600}
+.line{display:flex;justify-content:space-between;gap:var(--s3);align-items:flex-start;flex-wrap:wrap}
+.line>*{min-width:0}
+.line:has(>h2){align-items:center;margin:var(--s5) 0 var(--s3)}
+.line>h2{margin:0}
+.pre{white-space:pre-line;overflow-wrap:anywhere}
+.empty{text-align:center;padding:var(--s5) var(--s4);color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;margin-bottom:var(--s3)}
+.skel{height:84px;border-radius:14px;background:linear-gradient(90deg,var(--line2),#f8fafc,var(--line2));background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:var(--s3)}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* תגיות מצב */
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--gray-soft);color:var(--ink);white-space:nowrap;line-height:1.7}
+.chip.g{background:var(--green-soft);color:var(--green)}
+.chip.b{background:var(--blue-soft);color:var(--blue-ink)}
+.chip.a{background:var(--amber-soft);color:var(--amber)}
+.chip.r{background:var(--red-soft);color:var(--red)}
+.note-box{background:var(--amber-soft);border-radius:10px;padding:10px 14px;color:#4d3500;margin:var(--s2) 0;border-inline-start:4px solid #d4a017}
+.err-box{background:var(--red-soft);border-radius:10px;padding:10px 14px;color:var(--red);margin:var(--s2) 0;font-weight:500;border-inline-start:4px solid var(--red)}
+.ok-box{background:var(--green-soft);border-radius:10px;padding:10px 14px;color:var(--green);margin:var(--s2) 0;font-weight:500;border-inline-start:4px solid var(--green)}
+
+/* טפסים */
+label.f{display:block;margin:0 0 var(--s4)}
+label.f>span{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+label.f>span i{color:var(--red);font-style:normal}
+.in{width:100%;min-height:var(--tap);padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+.in:hover{border-color:#c5cfda}
+.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+textarea.in{min-height:96px;resize:vertical}
+select.in{appearance:auto}
+.search{font-size:18px;min-height:56px;padding:12px 18px;border-color:#c5cfda;box-shadow:var(--shadow)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 var(--s4)}
+details.more{margin:var(--s1) 0 var(--s4);border:1px solid var(--line);border-radius:12px;padding:0 var(--s4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--navy);min-height:44px}
+.choice{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.choice label{flex:1 1 140px;position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:flex;align-items:center;justify-content:center;min-height:var(--tap);padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:center;font-weight:500;background:#fff}
+.choice input:checked+span{border-color:var(--teal);background:var(--teal-soft);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 1px var(--teal)}
+.choice.roles label{flex:1 1 220px}
+.choice.roles span{flex-direction:column;align-items:flex-start;text-align:right;gap:2px;padding:10px 14px}
+.choice.roles small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+.choice input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.lbl-s{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.prow{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-bottom:var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line2)}
+.prow select{flex:1 1 100%;min-width:0}
+.prow select.qty{flex:0 0 110px}
+.wiz-nav.confirm{flex-wrap:wrap}
+.wiz-nav.confirm .btn{flex:1 1 220px}
+.f.wide{grid-column:1/-1}
+.role-desc{display:block;margin-top:6px;font-size:14px}
+.check{display:flex;gap:var(--s3);align-items:center;min-height:var(--tap);padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:var(--s2);cursor:pointer;background:#fff}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--teal)}
+
+/* מסננים מהירים */
+.filters{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
+.fchip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:500;font-size:15px;color:var(--navy)}
+.fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fchip .n{display:inline-block;min-width:22px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:var(--gray-soft);color:var(--ink);font-size:13px;text-align:center}
+.fchip.on .n{background:var(--teal);color:var(--navy)}
+
+/* לשוניות */
+.tabs{display:flex;gap:var(--s1);margin:var(--s4) 0 var(--s2);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;min-height:46px;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--teal)}
+.tabs button:hover{color:var(--navy)}
+.tabs .cnt{display:inline-block;min-width:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--gray-soft);color:var(--ink);font-size:12px;text-align:center}
+.tabs button.on .cnt{background:var(--teal-soft);color:var(--teal-ink)}
+
+/* סיכום בראש כרטיס לקוח */
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);margin-top:var(--s3)}
+.sumrow button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:right;cursor:pointer;min-height:64px;box-shadow:var(--shadow)}
+.sumrow button:hover{border-color:var(--blue)}
+.sumrow b{display:block;font-size:20px;line-height:1.2}
+.sumrow span{font-size:13px;color:var(--muted)}
+.sumrow .warn b{color:var(--red)}
+
+/* לוח בקרה: מספרים מרכזיים וגרפים */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s3);margin:var(--s4) 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:right;cursor:pointer;box-shadow:var(--shadow);min-height:96px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px}
+.kpi:hover{border-color:var(--blue)}
+.kpi .lb{font-size:14px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:32px;font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.alert .v{color:var(--red)}
+.kpi .hint{font-size:12px;color:var(--faint)}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s3)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s4) 20px;box-shadow:var(--shadow);min-width:0}
+.chart h3{margin-bottom:2px}
+.chart .cap{font-size:13px;color:var(--faint);margin-bottom:var(--s3)}
+.bars{display:flex;flex-direction:column;gap:2px}
+.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr;align-items:center;gap:var(--s3);width:100%;background:none;border:0;padding:6px 4px;border-radius:8px;cursor:pointer;text-align:right;min-height:40px}
+.bar:hover{background:var(--surface)}
+.bar .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{display:flex;align-items:center;gap:8px;min-width:0}
+.bar svg{flex:1 1 auto;height:20px;min-width:0;overflow:visible}
+.bar .val{font-size:14px;font-weight:700;min-width:26px;text-align:left;font-variant-numeric:tabular-nums}
+.bar:hover rect.m{fill:var(--blue-ink)}
+.cols6{display:flex;align-items:flex-end;gap:var(--s2);height:180px;padding-top:24px;border-bottom:1px solid var(--line)}
+.colb{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;background:none;border:0;cursor:pointer;padding:0;border-radius:8px 8px 0 0;min-width:0}
+.colb:hover{background:var(--surface)}
+.colb svg{width:24px;overflow:visible}
+.colb .val{font-size:14px;font-weight:700;margin-bottom:4px}
+.colb:hover rect.m{fill:var(--blue-ink)}
+.colx{display:flex;gap:var(--s2);margin-top:6px}
+.colx span{flex:1 1 0;text-align:center;font-size:12px;color:var(--muted);min-width:0}
+.ctable{width:100%;border-collapse:collapse;font-size:14px}
+.ctable td{padding:8px 4px;border-bottom:1px solid var(--line2);vertical-align:top}
+.ctable tr{cursor:pointer}
+.ctable tr:hover td{background:var(--surface)}
+
+/* בית: דורש טיפול */
+.todo h3{display:flex;align-items:center;gap:10px}
+.badge{display:inline-block;min-width:28px;text-align:center;padding:0 8px;border-radius:999px;background:var(--navy);color:#fff;font-size:13px;line-height:1.8}
+.badge.zero{background:var(--gray-soft);color:var(--muted)}
+.item{display:flex;justify-content:space-between;gap:var(--s3);align-items:center;width:100%;text-align:right;background:none;border:0;border-top:1px solid var(--line2);padding:10px 4px;cursor:pointer;font-size:15px;min-height:52px;color:inherit}
+.item:hover{background:var(--surface)}
+.item .when{white-space:nowrap;font-size:13px;text-align:center}
+.results{margin-top:var(--s2)}
+
+/* חלון קופץ */
+.modal{position:fixed;inset:0;background:rgba(11,29,48,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto}
+.modal .box{background:#fff;border-radius:16px;width:100%;max-width:720px;padding:var(--s5);box-shadow:0 16px 48px rgba(11,29,48,.25)}
+.modal .box h2{margin-top:0}
+.toast{position:fixed;inset-inline:16px;bottom:92px;margin:0 auto;max-width:440px;background:var(--navy);color:#fff;font-size:16px;font-weight:600;padding:14px 18px;border-radius:12px;z-index:60;box-shadow:0 8px 30px rgba(11,29,48,.3);display:flex;gap:10px;align-items:center;border-inline-start:6px solid var(--teal)}
+.toast.err{border-inline-start-color:#ff6b5b}
+.busy{position:fixed;inset:0;background:rgba(244,246,249,.7);z-index:70;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--navy)}
+.busy div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 24px;box-shadow:0 8px 30px rgba(11,29,48,.15)}
+
+/* אשף */
+.steps{display:flex;gap:6px;margin:var(--s2) 0 var(--s4)}
+.steps i{flex:1;height:6px;border-radius:6px;background:var(--gray-soft)}
+.steps i.on{background:var(--teal)}
+.wiz-nav{display:flex;gap:var(--s2);margin-top:var(--s4)}
+.wiz-nav .btn{flex:1}
+.wiz-nav[style*="wrap"] .btn{flex:1 1 220px}
+
+/* כניסה */
+.auth{max-width:480px;margin:var(--s5) auto}
+.auth .card{padding:var(--s5)}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:var(--s4)}
+.auth-brand .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--blue))}
+.pw{position:relative;display:block}
+.pw input{padding-left:112px}
+.pw-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:var(--surface);color:var(--navy);font-weight:600;font-size:15px;cursor:pointer}
+.pw-eye svg{width:20px;height:20px}
+.pw-box{margin:-4px 0 var(--s4)}
+.pw-meter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pw-bar{flex:1 1 140px;height:6px;border-radius:6px;background:var(--gray-soft);overflow:hidden}
+.pw-bar i{display:block;height:100%;width:0;border-radius:6px}
+.pw-meter.lv1 .pw-bar i{width:33%;background:var(--red)}
+.pw-meter.lv2 .pw-bar i{width:66%;background:#b7791f}
+.pw-meter.lv3 .pw-bar i{width:100%;background:var(--green)}
+.pw-strength{font-size:14px;font-weight:700}
+.pw-meter.lv1 .pw-strength{color:var(--red)}
+.pw-meter.lv3 .pw-strength{color:var(--green)}
+.pw-rules{list-style:none;margin:0;padding:0;font-size:14px}
+.pw-rules li{display:flex;align-items:flex-start;gap:6px;padding:2px 0;color:var(--muted)}
+.pw-rules li .ic svg{width:16px;height:16px;margin-top:3px}
+.pw-rules li.ok{color:var(--green)}
+.pw-rules li .tx{flex:1 1 auto;min-width:0}
+.pw-rules li .st{font-size:12px;white-space:nowrap}
+.pw-match{min-height:22px;margin:-8px 0 12px;font-size:14px;font-weight:600}
+.pw-match.bad{color:var(--red)}
+.pw-match.good{color:var(--green)}
+
+@media (max-width:760px){
+  body{font-size:16px}
+  .nav{display:none}
+  .ubtn{display:none}
+  .mbox{top:auto;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto}
+  .mi.mob{display:block}
+  .top-in{padding:8px 16px;min-height:54px}
+  main{padding:var(--s4) 16px 112px}
+  h1{font-size:23px}
+  .grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .charts{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi .v{font-size:28px}
+  .bottom{display:flex;position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(11,29,48,.06)}
+  .bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px 2px;font-size:13px;font-weight:600;color:var(--faint);cursor:pointer;min-height:56px;border-radius:10px}
+  .bottom button svg{width:24px;height:24px}
+  .bottom button.on{color:var(--navy)}
+  .bottom button.on svg{color:var(--teal-ink)}
+  .modal{padding:0}
+  .modal .box{border-radius:0;min-height:100%;max-width:none;padding:var(--s4) 16px 24px}
+  /* כפתורי השמירה בחלון נשארים בהישג האגודל */
+  .modal form > .wiz-nav:last-child,.modal .wiz-nav.sticky{position:sticky;bottom:0;background:#fff;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}
+  .back{margin-bottom:var(--s2)}
+  /* בטלפון כל הלשוניות גלויות, בשורות */
+  .tabs{flex-wrap:wrap;gap:6px;border-bottom:0;overflow:visible}
+  .tabs button{min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;font-size:14px}
+  .tabs button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+  .tabs button.on .cnt{background:var(--teal);color:var(--navy)}
+  .sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<iframe id="app" title="Air-Qualitee" allow="camera; clipboard-write; fullscreen"></iframe>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
+    <span id="syncBadge" class="sync hidden" role="status">מתעדכן</span>
+    <nav class="nav" id="nav" aria-label="ניווט ראשי"></nav>
+    <button type="button" class="ubtn hidden" id="ubtn" data-a="menu" aria-haspopup="menu" aria-expanded="false"></button>
+  </div>
+</header>
+<main id="app"><div class="card soft" style="margin-top:30px;text-align:center">הנתונים נטענים...</div></main>
+<nav class="bottom hidden" id="bottom"></nav>
+<div id="modal"></div>
+<div id="guard"></div>
+<div id="umenu"></div>
+<div id="toast"></div>
+<div id="busy" class="busy hidden"><div id="busyText">השמירה מתבצעת...</div></div>
+
 <script>
-  // כתובת המערכת ב-Google Apps Script.
-  var APP = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
-  // הפרמטרים job (קישור לטכנאי) ו-invite (הזמנת משתמש) מועברים רק אם הם בפורמט תקין.
-  var q = new URLSearchParams(location.search), HEX = /^[a-f0-9]{64}$/;
-  var job = q.get('job'), invite = q.get('invite');
-  var src = APP;
-  if (job && HEX.test(job)) { src += '?job=' + job; document.title = 'Air-Qualitee: דו"ח טכנאי'; }
-  else if (invite && HEX.test(invite)) { src += '?invite=' + invite; document.title = 'Air-Qualitee: השלמת הרשמה'; }
-  document.getElementById('app').src = src;
+/* הגנה מהטמעה: הדף לא פועל בתוך מסגרת של אתר אחר. מוצג קישור לפתיחה בחלון מלא (לחיצה נדרשת בדפדפנים חדשים),
+   ובמקביל נעשה ניסיון לעבור לחלון הראשי. הטעינה נעצרת, כך שהמערכת עצמה לא רצה בתוך המסגרת. */
+(function () {
+  if (window.top === window.self) return;
+  window.__AQ_BLOCKED = true;
+  var u = window.location.href.replace(/[<>"']/g, '');
+  document.write('<div style="font-family:Arial;direction:rtl;padding:24px;max-width:460px;margin:auto;text-align:center"><p>המערכת אינה זמינה בתוך מסגרת של אתר אחר.</p>' +
+    '<a id="openTop" href="' + u + '" target="_top" rel="noopener" style="display:block;padding:14px;border-radius:10px;background:#16B39A;color:#0b1d30;font-weight:bold;text-decoration:none">פתיחה בחלון מלא</a></div>');
+  try { window.top.location.href = u; } catch (e) {}
+  if (window.stop) window.stop();
+})();
+</script>
+<script>
+'use strict';
+/* ======================= מצב ======================= */
+var S = { token: null, me: null, perm: null, schema: {}, lists: {}, data: {}, titles: {}, today: '', ver: '0',
+  view: 'home', cid: null, tab: 'details', q: '', f: { status: '', owner: '', dq: '' }, links: {}, wiz: null, users: null, hist: null, drill: null, from: null, invites: null, inv: null, selfReg: false,
+  dash: null, fullCust: {}, loaded: {}, loading: {}, drillRes: null, stale: false };
+
+var ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>'
+};
+
+/* ======================= עזרים ======================= */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4].trim().slice(0, 5) : '') : String(s || ''); }
+function fmtPhone(p) {
+  p = String(p || '');
+  var m = /^\+972(\d{8,9})$/.exec(p);
+  if (!m) return p;
+  var d = '0' + m[1];
+  return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 2) + '-' + d.slice(2);
+}
+/* מספר לחיוג ולוואטסאפ, רק אם הוא טלפון אחד ברור */
+function intlDigits(p) {
+  p = String(p || '').trim();
+  if (!p || /\n/.test(p)) return '';
+  var d = p.replace(/\D/g, '');
+  if (d.indexOf('972') === 0) d = d.slice(3); else if (d.charAt(0) === '0') d = d.slice(1); else return '';
+  return d.length >= 8 && d.length <= 9 ? '972' + d : '';
+}
+function dayNum(s) { var p = String(s).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5; }
+function daysFrom(s) { return Math.round(dayNum(s) - dayNum(S.today)); }
+function plusDays(n) { return new Date((dayNum(S.today) + n) * 864e5).toISOString().slice(0, 10); }
+function whenText(s) {
+  var d = daysFrom(s);
+  if (d === 0) return 'היום';
+  if (d === 1) return 'מחר';
+  if (d === -1) return 'אתמול';
+  return d < 0 ? 'לפני ' + (-d) + ' ימים' : 'בעוד ' + d + ' ימים';
+}
+function chipClass(v) {
+  if (/^(לקוח פעיל|מותקן|הושלם|הושלמה|פעיל|מאומת|תקין|התקבל ואומת|נמסרה|מוכן לביצוע|בוצע|תואם|התקבל מהספק|הוצא מהמחסן)$/.test(v)) return 'g';
+  if (/^(דורש בדיקה|תקול|ממתין לאישור|נדרש טיפול|ממתין לאימות|תשלום מוזכר במקור)$/.test(v)) return 'a';
+  if (/^(לא פעיל|הוסר|בוטל|חסום)$/.test(v)) return '';
+  return 'b';
+}
+function chip(v) { return v ? '<span class="chip ' + chipClass(v) + '">' + esc(v) + '</span>' : ''; }
+function rows(ent) { return S.data[ent] || []; }
+function byId(ent, id) { var r = rows(ent); for (var i = 0; i < r.length; i++) if (r[i].id === id) return r[i]; return null; }
+function of(ent, cid) { return rows(ent).filter(function (r) { return r.customer_id === cid; }); }
+function fieldDef(ent, k) { var f = S.schema[ent] || []; for (var i = 0; i < f.length; i++) if (f[i].k === k) return f[i]; return null; }
+function label(ent, k) { var f = fieldDef(ent, k); return f ? f.h : k; }
+function canEdit(ent) { return S.perm && S.perm.edit.indexOf(ent) >= 0; }
+function custName(id) { var c = byId('Customers', id); return c ? c.display_name : id; }
+function siteLabel(s) { return s ? s.site_name + (s.city ? ', ' + s.city : '') : ''; }
+function assetLabel(a) { return a ? (a.product_name || 'מכשיר') + (a.location_in_site ? ', ' + a.location_in_site : '') + ' (' + a.id + ')' : ''; }
+/* קישור חיצוני מוצג רק אם הוא https (לא javascript: וכדומה) */
+function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(String(u || '')); }
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+function toast(msg, isErr) {
+  var t = $('toast');
+  t.innerHTML = '<div class="toast' + (isErr ? ' err' : '') + '" role="status">' + esc(msg) + '</div>';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(function () { t.innerHTML = ''; }, isErr ? 5000 : 2600);
+}
+function busy(on, text) { $('busyText').textContent = text || 'השמירה מתבצעת...'; $('busy').classList.toggle('hidden', !on); }
+
+/* ======================= תקשורת עם השרת ======================= */
+/* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
+   קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
+var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
+var MSG_NET = 'אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולנסות שנית.';
+function call(fn, args, opt) {
+  opt = opt || {};
+  var attempt = function (n) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, timedOut = false;
+    var timer = setTimeout(function () { timedOut = true; if (ctl) ctl.abort(); }, opt.timeout || 45000);
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }),
+      credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (res) { if (!res.ok) throw { net: 1 }; return res.json(); })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (!j || !j.ok) throw { error: 'request', message: (j && j.message) || 'אירעה שגיאה בשרת. יש לנסות שנית.' };
+        return j.result;
+      }, function (e) {
+        clearTimeout(timer);
+        if (e && e.error === 'request') throw e;
+        if (opt.retry && n === 0) return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return attempt(1); });
+        throw { error: 'net', message: timedOut ? 'השרת לא הגיב בזמן. יש לנסות שנית.' : MSG_NET };
+      });
+  };
+  return attempt(0);
+}
+function gs(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  var read = fn === 'authConfig' || fn === 'inviteLoad' || (fn === 'api' && READ_ACTIONS.indexOf(args[1]) >= 0 && args[1] !== 'logout');
+  return call(fn, args, { retry: read, timeout: fn === 'api' && args[1] === 'exportAll' ? 90000 : 45000 });
+}
+var READ_ACTIONS = ['boot', 'customer', 'drill', 'history', 'listUsers', 'getDocFile', 'exportAll', 'changes', 'ping', 'logout'];
+function api(action, data) {
+  return gs('api', S.token, action, data || {}).then(function (r) {
+    if (!r || !r.ok) {
+      if (r && r.error === 'auth') { logout(true); }
+      if (r && r.error === 'mustchange') { S.me = S.me || { full_name: '', username: '' }; S.me.mustChange = true; S.view = 'account'; busy(false); render(); }
+      throw r || { error: 'server', message: 'אירעה שגיאה.' };
+    }
+    /* אחרי כל פעולת כתיבה: בדיקת שינויים מיידית, כדי שלוח הבקרה, הרשימה והכרטיס יתעדכנו */
+    if (READ_ACTIONS.indexOf(action) < 0) syncSoon();
+    return r;
+  });
+}
+function errText(e) { return (e && e.message) || 'אירעה שגיאה. יש לנסות שנית.'; }
+
+/* ======================= כניסה ======================= */
+function start() {
+  /* קישור טכנאי ישן מסבבים קודמים (aq-crm/?job=...): מעבירים לדף הטכנאי */
+  var oldJob = /[?&]job=([a-f0-9]{64})(?:&|$)/.exec(location.search);
+  if (oldJob) { location.replace('tech.html?job=' + oldJob[1]); return; }
+  hInit();
+  var it = (/[?&]invite=([a-f0-9]{64})(?:&|$)/.exec(location.search) || [])[1] || '';
+  if (/^[a-f0-9]{64}$/.test(it)) { S.inv = { token: it, data: null, err: '' }; S.view = 'invite'; render(); hRecord(true); loadInvite(); return; }
+  S.token = load('aq_token');
+  if (!S.token) {
+    var dl = routeFromHash();
+    if (['home', 'login', 'register', 'invite'].indexOf(dl.v) < 0) S.deep = dl;
+    S.view = 'login'; render(); hRecord(true); loadAuthConfig(); return;
+  }
+  /* מציגים מיד את מה שנשמר בדפדפן, ובמקביל מביאים נתונים טריים */
+  var cached = readCache();
+  if (cached) {
+    applyBoot(cached.boot);
+    (cached.custs || []).forEach(function (x) { applyCustomer(x, true); });
+    restorePlace();
+    setStale(true);
+    render(); hRecord(true);
+    boot(true, true);
+    return;
+  }
+  boot(false, true);
+}
+/* האם להציג קישור הרשמה במסך הכניסה. השרת בודק שוב בכל הרשמה. */
+function loadAuthConfig() {
+  /* מעדכן רק את שורת ההרשמה, כדי לא למחוק פרטים שכבר הוקלדו בטופס */
+  gs('authConfig').then(function (r) { S.selfReg = !!(r && r.selfRegister); if (S.view === 'login' && $('regLine')) $('regLine').outerHTML = regLine(); }).catch(function () {});
+}
+function loadInvite() {
+  gs('inviteLoad', S.inv.token).then(function (r) {
+    if (r && r.ok) S.inv.data = r.invite; else S.inv.err = (r && r.message) || 'קישור ההזמנה אינו בתוקף.';
+    if (S.view === 'invite') render();
+  }).catch(function (e) { S.inv.err = errText(e); if (S.view === 'invite') render(); });
+}
+function applyBoot(r) {
+  S.me = r.me; S.perm = r.perm; S.settings = Object.assign({}, S.settings || {}, r.settings || {}); S.schema = r.schema; S.lists = r.lists; S.today = r.today; S.ver = r.ver; S.titles = r.titles;
+  S.dash = r.dash;
+  /* לקוחות: רשימה מצומצמת מהשרת, ולקוחות שנטענו במלואם שומרים את הפרטים המלאים */
+  var keep = {};
+  Object.keys(S.data || {}).forEach(function (e) { if (e !== 'Customers' && e !== 'Products') keep[e] = S.data[e]; });
+  S.data = keep;
+  S.data.Products = r.data.Products || [];
+  S.data.Customers = (r.data.Customers || []).map(function (c) { return S.fullCust[c.id] ? Object.assign({}, S.fullCust[c.id], c) : c; });
+}
+function boot(quiet, first) {
+  if (!quiet) busy(true, 'הנתונים נטענים...');
+  return api('boot').then(function (r) {
+    var verChanged = r.ver !== S.ver;
+    applyBoot(r);
+    writeBootCache(r);
+    if (first && !S.placeDone) restorePlace();
+    if (r.me.mustChange) S.view = 'account';
+    else if (['login', 'register', 'invite'].indexOf(S.view) >= 0) S.view = 'home';
+    else if (S.view === 'account' && S.forced) S.view = 'home';
+    S.forced = !!r.me.mustChange;
+    busy(false);
+    setStale(false);
+    if (S.view === 'list' && verChanged) S.drillRes = null;
+    if (S.view === 'customer' && S.cid && S.loaded[S.cid] !== S.ver) loadCustomer(S.cid, true);
+    if (quiet) safeRender(); else { render(); hRecord(true); }
+    if (first) hRecord(true);
+    refreshPreps();
+  }).catch(function (e) {
+    busy(false);
+    setStale(false);
+    if (e && (e.error === 'auth' || e.error === 'mustchange')) return;
+    if (quiet && S.me) { toast(errText(e), true); return; }
+    $('app').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div><button class="btn" data-a="reload">ניסיון חוזר</button>';
+  });
+}
+/* קישור הזמנה שכבר נוצל: מוציאים את הפרמטר מהכתובת כדי שרענון לא יחזור אליו */
+function clearSearch() { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
+function setStale(on) { S.stale = on; var b = $('syncBadge'); if (b) b.classList.toggle('hidden', !on); }
+/* רענון התצוגה אחרי עדכון ברקע: לא בונים מחדש מסך שיש בו טופס פתוח להקלדה, ושומרים את מיקום הסמן בחיפוש */
+function safeRender() {
+  if (['wizard', 'account', 'users', 'login', 'register', 'invite'].indexOf(S.view) >= 0) { renderNav(); return; }
+  var a = document.activeElement, qFocus = a && a.id === 'q', s0 = qFocus ? a.selectionStart : 0, s1 = qFocus ? a.selectionEnd : 0;
+  renderKeepScroll();
+  if (qFocus && $('q')) { $('q').focus(); try { $('q').setSelectionRange(s0, s1); } catch (e) {} }
+}
+
+/* ---------- נתוני לקוח: נטענים בפתיחת כרטיס ---------- */
+var CUST_ENTS = ['Sites', 'Contacts', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents'];
+function applyCustomer(r, fromCache) {
+  var cid = r.cid;
+  CUST_ENTS.forEach(function (e) {
+    var list = (S.data[e] || []).filter(function (x) { return x.customer_id !== cid; });
+    if (r.rows[e]) list = list.concat(r.rows[e]);
+    S.data[e] = list;
+  });
+  var full = r.rows.Customers && r.rows.Customers[0];
+  if (full) {
+    S.fullCust[cid] = full;
+    var cs = S.data.Customers = S.data.Customers || [], found = false;
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === cid) { cs[i] = Object.assign({}, cs[i], full); found = true; }
+    if (!found) cs.push(full);
+  }
+  /* נתון מהדפדפן מוצג מיד אך תמיד מתרענן מהשרת בפתיחה */
+  S.loaded[cid] = fromCache ? -1 : r.ver;
+  if (!fromCache) writeCustCache(r);
+}
+function loadCustomer(cid, quiet) {
+  if (S.loading[cid]) return S.loading[cid];
+  var p = S.loading[cid] = api('customer', { id: cid }).then(function (r) {
+    delete S.loading[cid];
+    applyCustomer(r);
+    if (S.view === 'customer' && S.cid === cid) { if (quiet) safeRender(); else renderKeepScroll(); }
+    return r;
+  }).catch(function (e) {
+    delete S.loading[cid];
+    if (S.view === 'customer' && S.cid === cid && !S.loaded[cid]) { S.custErr = errText(e); renderKeepScroll(); }
+    else if (!quiet) toast(errText(e), true);
+    throw e;
+  });
+  return p;
+}
+
+/* ---------- מטמון בדפדפן ----------
+   נשמרים: ה-boot האחרון וחמשת הלקוחות האחרונים שנפתחו, משויכים למשתמש.
+   מחירים ותשלומים לא נשמרים בדפדפן כלל: הם מגיעים רק מהשרת. המטמון נמחק ביציאה. */
+var PRICE_KEYS = ['monthly_price', 'purchase_price', 'currency', 'price_includes_vat'];
+function readCache() {
+  try {
+    var b = JSON.parse(load('aq_boot') || 'null');
+    if (!b || !b.boot || !b.boot.me || Date.now() - b.t > 7 * 864e5) return null;
+    var c = JSON.parse(load('aq_cust') || 'null');
+    return { boot: b.boot, custs: c && c.u === b.boot.me.id ? c.list : [] };
+  } catch (e) { return null; }
+}
+function writeBootCache(r) {
+  try {
+    var x = JSON.parse(JSON.stringify(r));
+    if (x.dash) delete x.dash.money;
+    store('aq_boot', JSON.stringify({ t: Date.now(), boot: x }));
+  } catch (e) {}
+}
+function writeCustCache(r) {
+  try {
+    var x = { cid: r.cid, ver: r.ver, rows: {} };
+    Object.keys(r.rows).forEach(function (e) {
+      if (e === 'Agreements' || e === 'Payments') return;
+      x.rows[e] = r.rows[e].map(function (rec) { if (e !== 'Assets') return rec; var o = Object.assign({}, rec); PRICE_KEYS.forEach(function (k) { delete o[k]; }); return o; });
+    });
+    var c = JSON.parse(load('aq_cust') || 'null');
+    var list = c && S.me && c.u === S.me.id ? c.list.filter(function (y) { return y.cid !== r.cid; }) : [];
+    list.unshift(x);
+    store('aq_cust', JSON.stringify({ u: S.me ? S.me.id : '', list: list.slice(0, 5) }));
+  } catch (e) {}
+}
+function clearLocal() {
+  store('aq_boot', null); store('aq_cust', null);
+  try { sessionStorage.removeItem('aq_place'); sessionStorage.removeItem('aq_wiz'); } catch (e) {}
+}
+
+/* ---------- שמירת המקום לרענון הדף ---------- */
+function savePlace() {
+  if (!S.me || ['login', 'register', 'invite'].indexOf(S.view) >= 0) return;
+  try { sessionStorage.setItem('aq_place', JSON.stringify({ u: S.me.id, v: S.view, cid: S.cid || '', tab: S.tab || '', d: S.drill || null, f: S.f, q: S.q, from: S.from || '' })); } catch (e) {}
+}
+function saveWiz() { try { if (S.wiz) sessionStorage.setItem('aq_wiz', JSON.stringify(S.wiz)); else sessionStorage.removeItem('aq_wiz'); } catch (e) {} }
+function restorePlace() {
+  S.placeDone = true;
+  var pl = null, wz = null;
+  try { pl = JSON.parse(sessionStorage.getItem('aq_place') || 'null'); wz = JSON.parse(sessionStorage.getItem('aq_wiz') || 'null'); } catch (e) {}
+  if (wz && wz.customer) S.wiz = wz;
+  /* המסך עצמו נקבע מהכתובת (hash). מהדפדפן נשמרים רק הסינון, החיפוש והטיוטה. */
+  var rt = routeFromHash();
+  if (S.me && ['login', 'register', 'invite'].indexOf(rt.v) < 0) {
+    S.view = rt.v; S.cid = rt.cid || null; S.tab = rt.tab || 'details'; S.drill = rt.d;
+    if (S.view === 'wizard') { if (!S.wiz) wizInit(); S.wiz.step = Math.min(rt.ws, S.wiz.step || 0); }
+    if (S.view === 'users') S.users = null;
+  }
+  if (!pl || !S.me || pl.u !== S.me.id) return;
+  if (pl.f) S.f = pl.f;
+  S.q = pl.q || '';
+  S.from = pl.from || null;
+}
+/* פתיחת הכנות לטיפול שהגיע זמנן. השרת מגביל לפעם ב-10 דקות. */
+function refreshPreps() {
+  if (!S.token || (S.prepAt && Date.now() - S.prepAt < 600000)) return;
+  S.prepAt = Date.now();
+  api('refreshPreps').then(function (r) { if (r.created || r.updated) syncNow(true); }).catch(function () {});
+}
+function logout(expired) {
+  if (S.token && !expired) gs('api', S.token, 'logout', {}).catch(function () {});
+  S.token = null; S.me = null; S.data = {}; S.fullCust = {}; S.loaded = {}; S.dash = null; S.ver = 0; store('aq_token', null); clearLocal(); closeMenu();
+  S.view = 'login'; S.authMsg = expired ? 'תוקף ההתחברות פג. יש להתחבר מחדש.' : '';
+  closeModal(); hideGuard(); render(); hRecord(true); loadAuthConfig();
+}
+
+/* ======================= ניווט ======================= */
+function go(view, extra) {
+  S.view = view;
+  if (view === 'home') refreshPreps();
+  if (extra) for (var k in extra) S[k] = extra[k];
+  closeModal();
+  render();
+  window.scrollTo(0, 0);
+  hRecord();
+}
+function openCustomer(id, tab) {
+  if (S.view !== 'customer') S.from = S.view === 'list' ? 'list' : S.view === 'home' ? 'home' : 'customers';
+  if (S.cid !== id) SYNC.viewers = [];
+  S.hist = null; go('customer', { cid: id, tab: tab || 'details' });
+  if (S.loaded[id] && S.loaded[id] !== S.ver) loadCustomer(id, true).catch(function () {});
+  syncSoon();
+}
+/* כפתור "חזרה" שבראש המסך: עלייה אחת במבנה המסכים */
+function upTarget() {
+  if (S.view === 'customer') return S.from || 'customers';
+  return 'home';
+}
+function backBar() { return '<button class="back" data-a="up">' + ICON.back + '<span>חזרה</span></button>'; }
+
+/* ======================= היסטוריית ניווט =======================
+   כל מעבר מסך, לשונית, שלב באשף או חלון נרשם בהיסטוריה של הדפדפן עם כתובת hash.
+   כפתור החזרה של הדפדפן או הטלפון מפעיל את hChange, שמציג את המצב הקודם בלי לרשום מעבר חדש.
+   חלון פתוח נרשם כצעד נפרד (אותה כתובת), ולכן חזרה סוגרת אותו ונשארת באותו מסך.
+   סגירת חלון בכפתור מוציאה את רישום החלון בעזרת history.back. */
+var H = { stack: [], pos: -1, key: '', restoring: false, expect: 0, formSnap: null };
+/* ניתוב: כל מצב מקבל כתובת hash אמיתית (#/customer/CUS-0001/service), ולכן Back, Forward ורענון עובדים בדפדפן עצמו */
+var HIST = {
+  push: function (st) { history.pushState(st, '', '#' + hashOf(st)); },
+  replace: function (st) { history.replaceState(st, '', '#' + hashOf(st)); },
+  setChangeHandler: function (fn) {
+    window.addEventListener('popstate', function (e) { fn({ state: e.state && e.state.v !== undefined ? e.state : routeFromHash() }); });
+  }
+};
+function hApi() { return HIST; }
+var ROUTES = { home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
+function hashOf(st) {
+  var e = encodeURIComponent;
+  if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
+  if (st.v === 'wizard') return '/new' + (st.ws > 0 ? '/' + (st.ws + 1) : '');
+  if (st.v === 'list' && st.d) return '/list/' + e(st.d.k || '') + (st.d.v ? '/' + e(st.d.v) : '');
+  return ROUTES[st.v] || '/';
+}
+function routeFromHash() {
+  var h = String(location.hash || '').replace(/^#\/?/, ''), p = h.split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
+  var st = { v: 'home', cid: '', tab: '', d: null, ws: -1, m: 0 };
+  if (p[0] === 'customer' && /^CUS-\d+$/.test(p[1] || '')) { st.v = 'customer'; st.cid = p[1]; st.tab = TABS.some(function (t) { return t[0] === p[2]; }) ? p[2] : 'details'; }
+  else if (p[0] === 'new') { st.v = 'wizard'; st.ws = Math.max(0, (parseInt(p[1], 10) || 1) - 1); }
+  else if (p[0] === 'list' && p[1]) { st.v = 'list'; st.d = { k: p[1], v: p[2] || '' }; }
+  else if (p[0] === 'settings') st.v = 'users';
+  else Object.keys(ROUTES).forEach(function (k) { if (ROUTES[k] === '/' + p[0] && p[0]) st.v = k; });
+  return st;
+}
+function hState(modal) { return { v: S.view, cid: S.cid || '', tab: S.tab || '', d: S.drill || null, ws: S.view === 'wizard' && S.wiz ? S.wiz.step : -1, m: modal ? 1 : 0 }; }
+function hSame(a, b) { return !!(a && b) && a.v === b.v && a.cid === b.cid && a.tab === b.tab && JSON.stringify(a.d) === JSON.stringify(b.d) && a.ws === b.ws && a.m === b.m; }
+function hCur() { return H.stack[H.pos] || null; }
+function hWrite(st, replace) {
+  var h = hApi();
+  if (!h || H.restoring) return;
+  if (replace && H.pos >= 0) { st.n = H.pos; H.stack[H.pos] = st; }
+  else { H.stack = H.stack.slice(0, H.pos + 1); H.stack.push(st); H.pos = H.stack.length - 1; st.n = H.pos; }
+  st.k = H.key;
+  try { if (replace) h.replace(st); else h.push(st); } catch (e) {}
+}
+/* נקרא אחרי כל מעבר מסך. מסך שנפתח מתוך חלון מחליף את רישום החלון. */
+function hRecord(replace) {
+  savePlace();
+  var st = hState(false), cur = hCur();
+  if (!replace && hSame(st, cur)) return;
+  hWrite(st, replace || !!(cur && cur.m));
+}
+function hInit() {
+  var h = hApi();
+  H.key = Math.random().toString(36).slice(2, 10);
+  if (!h) return;
+  try { h.setChangeHandler(hChange); } catch (e) {}
+}
+function hModalOpened() {
+  var cur = hCur();
+  hWrite(hState(true), !!(cur && cur.m));
+  var f = document.querySelector('#modal form');
+  H.formSnap = f ? JSON.stringify(formData(f)) : null;
+}
+/* סגירת חלון בכפתור: מוציאה גם את רישום החלון מההיסטוריה */
+function hModalClosed() {
+  var cur = hCur();
+  H.formSnap = null;
+  if (!cur || !cur.m || !hApi()) return;
+  H.expect = Date.now();
+  try { window.history.back(); } catch (e) { H.expect = 0; hWrite(hState(false), true); }
+}
+/* פעולה שמתבצעת אחרי שרישום החלון יצא מההיסטוריה, כדי שחלון חדש לא יירשם לפני היציאה */
+function hAfterPop(f) {
+  var done = false, run = function () { if (done) return; done = true; H.after = null; if (f) f(); };
+  H.after = run; hModalClosed(); setTimeout(run, 600);
+}
+function formDirty() {
+  var f = document.querySelector('#modal form');
+  return !!(f && H.formSnap !== null && JSON.stringify(formData(f)) !== H.formSnap);
+}
+function hChange(e) {
+  var st = e && e.state;
+  if (!st || st.v === undefined) return;
+  if (st.k !== H.key) { st.k = H.key; H.stack = [st]; H.pos = 0; st.n = 0; } else H.pos = st.n;
+  if (H.expect && Date.now() - H.expect < 3000 && !st.m) { H.expect = 0; if (H.after) H.after(); return; }
+  H.expect = 0;
+  hideGuard();
+  closeMenu();
+  if (modalOpen()) {
+    if (formDirty()) {
+      return guardLeave(function () { closeModal(); H.formSnap = null; hRestore(st); }, function () { hWrite(hState(true)); });
+    }
+    closeModal(); H.formSnap = null;
+  }
+  hRestore(st);
+}
+function hRestore(st) {
+  var open = ['login', 'register', 'invite'];
+  if (!S.me && open.indexOf(st.v) < 0) { hWrite(hState(false), true); return; }
+  if (S.me && (open.indexOf(st.v) >= 0 || S.me.mustChange)) { closeMenu(); hWrite(hState(false), true); return; }
+  if (st.m) { st = JSON.parse(JSON.stringify(st)); st.m = 0; H.stack[H.pos] = st; }
+  if (hSame(st, hState(false))) return;
+  if (S.view === 'wizard' && S.wiz) wizCollect();
+  S.view = st.v; S.cid = st.cid || null; S.tab = st.tab || 'details'; S.drill = st.d || null;
+  if (S.view === 'wizard') { if (!S.wiz) wizInit(); else if (st.ws >= 0 && st.ws < S.wiz.step) S.wiz.step = st.ws; }
+  if (S.view === 'customer' && S.tab === 'history') S.hist = null;
+  if (S.view === 'users') S.users = null;
+  closeMenu();
+  savePlace();
+  H.restoring = true;
+  try { render(); window.scrollTo(0, 0); } finally { H.restoring = false; }
+}
+/* אישור לפני יציאה מטופס עם שינויים שלא נשמרו. שכבה נפרדת, כך שהטופס עצמו נשמר במסך. */
+var GUARD = null;
+function guardLeave(onLeave, onStay) {
+  GUARD = { leave: onLeave, stay: onStay };
+  $('guard').innerHTML = '<div class="modal" style="z-index:58" role="alertdialog" aria-modal="true" aria-labelledby="guardT"><div class="box" style="max-width:520px">' +
+    '<h2 id="guardT">יציאה ללא שמירה</h2><p>השינויים שהוזנו בטופס לא נשמרו. ביציאה מהטופס השינויים יימחקו.</p>' +
+    '<div class="wiz-nav confirm"><button class="btn primary big" data-a="guardStay">המשך עריכה</button><button class="btn danger big" data-a="guardLeave">יציאה ללא שמירה</button></div></div></div>';
+  var b = document.querySelector('#guard .btn'); if (b) b.focus();
+}
+function hideGuard() { if ($('guard')) $('guard').innerHTML = ''; }
+/* סגירת חלון ביוזמת המשתמש (ביטול, Esc, לחיצה מחוץ לחלון) */
+function leaveModal() {
+  if (formDirty()) return guardLeave(function () { dismissModal(); }, null);
+  dismissModal();
+}
+function dismissModal() { closeModal(); hModalClosed(); }
+function initials(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() || '?'; }
+function renderNav() {
+  var logged = !!S.me && !S.me.mustChange && ['login', 'register', 'invite'].indexOf(S.view) < 0;
+  var ub = $('ubtn');
+  if (!logged) { $('nav').innerHTML = ''; $('bottom').classList.add('hidden'); ub.classList.add('hidden'); return; }
+  var items = [['home', 'בית'], ['customers', 'לקוחות']];
+  if (S.perm.edit.indexOf('Customers') >= 0) items.push(['wizard', 'לקוח חדש']);
+  if (S.perm.products) items.push(['products', 'מוצרים']);
+  if (S.perm.exportAll) items.push(['export', 'ייצוא']);
+  var cur = S.view === 'customer' ? (S.from === 'home' || S.from === 'list' ? 'home' : 'customers') : S.view === 'list' ? 'home' : S.view;
+  $('nav').innerHTML = items.map(function (i) { return '<button data-a="nav" data-v="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '"' + (cur === i[0] ? ' aria-current="page"' : '') + '>' + i[1] + '</button>'; }).join('');
+  ub.innerHTML = '<span class="av" aria-hidden="true">' + esc(initials(S.me.full_name)) + '</span><span class="un">' + esc(S.me.full_name) + '</span>' + ICON.chev;
+  ub.setAttribute('aria-label', 'תפריט משתמש: ' + S.me.full_name);
+  ub.classList.toggle('on', ['account', 'users'].indexOf(S.view) >= 0);
+  ub.classList.remove('hidden');
+  var b = [['home', 'בית', ICON.home], ['customers', 'לקוחות', ICON.list]];
+  if (S.perm.edit.indexOf('Customers') >= 0) b.push(['wizard', 'לקוח חדש', ICON.plus]);
+  var moreOn = ['account', 'users', 'products', 'export'].indexOf(S.view) >= 0;
+  $('bottom').innerHTML = b.map(function (i) { return '<button data-a="nav" data-v="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '">' + i[2] + '<span>' + i[1] + '</span></button>'; }).join('') +
+    '<button data-a="menu" class="' + (moreOn ? 'on' : '') + '" aria-haspopup="menu">' + ICON.menu + '<span>עוד</span></button>';
+  $('bottom').classList.remove('hidden');
+}
+/* תפריט משתמש: החשבון שלי, הגדרות (מנהל), יציאה. בטלפון נפתח מ"עוד" ומציג גם את המסכים שאין בניווט התחתון. */
+function openMenu() {
+  var items = [['account', 'החשבון שלי', 'פרטים והחלפת סיסמה']];
+  if (S.perm.users) items.push(['users', 'הגדרות', 'משתמשים, הזמנות והגדרות מערכת']);
+  var mob = [];
+  if (S.perm.products) mob.push(['products', 'מוצרים', 'קטלוג המוצרים']);
+  if (S.perm.exportAll) mob.push(['export', 'ייצוא נתונים', 'גיבוי וקבצי CSV']);
+  var li = function (i, cls) { return '<button role="menuitem" class="mi' + (cls || '') + '" data-a="nav" data-v="' + i[0] + '"><b>' + i[1] + '</b><span>' + i[2] + '</span></button>'; };
+  $('umenu').innerHTML = '<div class="mback" data-a="closeMenu"></div><div class="mbox" role="menu" aria-label="תפריט משתמש">' +
+    '<div class="mhead"><span class="av big" aria-hidden="true">' + esc(initials(S.me.full_name)) + '</span><div><b>' + esc(S.me.full_name) + '</b><div class="muted small"><bdi>' + esc(S.me.username) + '</bdi> · ' + esc(S.me.role) + '</div></div></div>' +
+    items.map(function (i) { return li(i); }).join('') + mob.map(function (i) { return li(i, ' mob'); }).join('') +
+    '<button role="menuitem" class="mi out" data-a="nav" data-v="logout"><b>יציאה</b><span>ניתוק מהמערכת במכשיר זה</span></button></div>';
+  $('ubtn').setAttribute('aria-expanded', 'true');
+  var f = document.querySelector('#umenu .mi'); if (f) f.focus();
+}
+function closeMenu() { if ($('umenu') && $('umenu').innerHTML) { $('umenu').innerHTML = ''; $('ubtn').setAttribute('aria-expanded', 'false'); } }
+function menuOpen() { return !!($('umenu') && $('umenu').innerHTML); }
+function render() {
+  renderNav();
+  var v = VIEWS[S.view] || VIEWS.home;
+  $('app').innerHTML = v();
+  if (S.view === 'home' || S.view === 'customers') drawResults();
+  if (S.view === 'customer' && S.tab === 'history' && !S.hist) loadHistory();
+}
+function renderKeepScroll() { var y = window.scrollY; render(); window.scrollTo(0, y); }
+
+/* ======================= מסכי כניסה ======================= */
+var VIEWS = {};
+VIEWS.login = function () {
+  return '<div class="auth"><div class="auth-brand"><span class="mark" aria-hidden="true"></span><div><h1 style="margin:0">כניסה למערכת</h1><div class="muted small">ניהול הלקוחות של Air-Qualitee</div></div></div>' +
+    (S.authMsg ? '<div class="note-box">' + esc(S.authMsg) + '</div>' : '') +
+    '<form class="card" data-form="login" autocomplete="on">' +
+    '<label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" required></label>' +
+    pwInput('pw', 'סיסמה', 'current-password') +
+    '<div id="authErr"></div><button class="btn primary big" type="submit">כניסה</button></form>' +
+    regLine() + '</div>';
+};
+function regLine() {
+  return S.selfReg ? '<p id="regLine" style="text-align:center">משתמש חדש: <button class="btn sm" data-a="nav" data-v="register">הרשמה</button></p>'
+    : '<p id="regLine" class="muted small" style="text-align:center">הצטרפות למערכת מתבצעת באמצעות הזמנה ממנהל המערכת.</p>';
+}
+/* השלמת הרשמה מקישור הזמנה */
+VIEWS.invite = function () {
+  var i = S.inv || {}, d = i.data;
+  var h = '<div class="auth"><div class="auth-brand"><span class="mark" aria-hidden="true"></span><div><h1 style="margin:0">הצטרפות למערכת</h1><div class="muted small">ניהול הלקוחות של Air-Qualitee</div></div></div>';
+  if (i.err) return h + '<div class="card"><div class="err-box">' + esc(i.err) + '</div><button class="btn big" data-a="toLogin">מעבר למסך הכניסה</button></div></div>';
+  if (!d) return h + '<div class="skel"></div><div class="skel" style="height:220px"></div></div>';
+  return h + '<p class="muted">הוזמנת להצטרף למערכת בהרשאת <b>' + esc(d.role) + '</b>. יש לבחור שם משתמש וסיסמה. החשבון יהיה פעיל מיד בסיום.</p>' +
+    '<form class="card" data-form="inviteAccept" data-pwform="1" data-email="' + esc(d.email) + '">' +
+    '<div class="kv" style="margin-bottom:16px"><div><span>שם מלא</span>' + esc(d.full_name) + '</div><div><span>דוא"ל</span><bdi class="ltr">' + esc(d.email) + '</bdi></div></div>' +
+    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" required><small class="muted">3 עד 30 תווים: אותיות בעברית או באנגלית, ספרות, נקודה, מקף או קו תחתון</small></label>' +
+    pwInput('password', 'סיסמה <i>*</i>', 'new-password') + pwRulesHtml() +
+    pwInput('password2', 'אימות סיסמה <i>*</i>', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
+    '<div id="authErr"></div><button class="btn primary big" type="submit" data-pwsubmit="1" disabled>יצירת החשבון</button>' +
+    '<p class="muted small" style="margin-bottom:0">הקישור בתוקף עד ' + esc(fmtDate(String(d.expires_at).slice(0, 10))) + ' ומיועד לשימוש חד פעמי.</p></form></div>';
+};
+VIEWS.register = function () {
+  return '<div class="auth">' + backBar() + '<h1>הרשמה</h1><p class="muted">לאחר ההרשמה נדרש אישור מנהל. הכניסה למערכת תתאפשר לאחר האישור.</p>' +
+    '<form class="card" data-form="register" data-pwform="1">' +
+    '<label class="f"><span>שם מלא <i>*</i></span><input class="in" name="full_name" autocomplete="name" required></label>' +
+    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" required><small class="muted">אותיות בעברית או באנגלית וספרות, ללא רווחים</small></label>' +
+    '<label class="f"><span>דוא"ל</span><input class="in" type="email" name="email" dir="ltr" autocomplete="email"></label>' +
+    pwInput('password', 'סיסמה <i>*</i>', 'new-password') + pwRulesHtml() +
+    pwInput('password2', 'אימות סיסמה <i>*</i>', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
+    '<div id="authErr"></div><button class="btn primary big" type="submit" data-pwsubmit="1" disabled>הרשמה</button></form></div>';
+};
+/* החשבון שלי: פרטים והחלפת סיסמה. כשהחלפה היא חובה (אחרי איפוס) אין ניווט, ויש כפתור יציאה. */
+VIEWS.account = function () {
+  var must = S.me && S.me.mustChange, me = S.me || {};
+  return '<div class="auth">' + (must ? '' : backBar()) + '<h1>' + (must ? 'בחירת סיסמה חדשה' : 'החשבון שלי') + '</h1>' +
+    (must ? '<div class="note-box">הכניסה בוצעה עם סיסמה זמנית. יש לבחור סיסמה חדשה כדי להמשיך.</div>'
+      : '<div class="card"><div class="kv"><div><span>שם מלא</span>' + esc(me.full_name) + '</div><div><span>שם משתמש</span><bdi class="ltr">' + esc(me.username) + '</bdi></div>' +
+        '<div><span>דוא"ל</span>' + (me.email ? '<bdi class="ltr">' + esc(me.email) + '</bdi>' : '<em class="muted">לא צוין</em>') + '</div><div><span>הרשאה</span>' + esc(me.role) + '</div></div>' +
+        '<p class="muted small" style="margin-bottom:0">לשינוי השם, הדוא"ל או ההרשאה יש לפנות למנהל המערכת.</p></div>') +
+    '<h2>החלפת סיסמה</h2><form class="card" data-form="chpw" data-pwform="1">' +
+    pwInput('old', must ? 'הסיסמה הזמנית' : 'הסיסמה הנוכחית', 'current-password') +
+    pwInput('password', 'סיסמה חדשה', 'new-password') + pwRulesHtml() +
+    pwInput('password2', 'אימות הסיסמה החדשה', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
+    '<div id="authErr"></div><button class="btn primary big" type="submit" data-pwsubmit="1" disabled>שמירת הסיסמה</button></form>' +
+    '<button class="btn big" data-a="nav" data-v="logout" style="margin-top:4px">יציאה מהמערכת</button></div>';
+};
+VIEWS.chpw = VIEWS.account;
+
+/* ======================= מדיניות סיסמה (בדיקה חיה במסך. השרת בודק שוב בכל מקרה) ======================= */
+var PW_MIN = 10, PW_MAX = 128;
+var PW_COMMON = ['password1!', 'password123!', 'passw0rd!', 'p@ssw0rd', 'p@ssw0rd1', 'p@ssword1', 'aa123456!', 'aa1234567!',
+  'qwerty123!', 'qwerty1234!', 'qwer1234!', 'abc12345!', 'abcd1234!', 'welcome1!', 'welcome123!', 'admin123!', 'admin@123',
+  'letmein1!', 'iloveyou1!', 'changeme1!', 'zxcvbnm1!', 'asdf1234!', '1q2w3e4r!', 'q1w2e3r4!', '123456aa!'];
+var PW_RULES_C = [
+  ['len', 'לפחות ' + PW_MIN + ' תווים'],
+  ['upper', 'לפחות אות גדולה אחת באנגלית, <bdi dir="ltr">A-Z</bdi>'],
+  ['lower', 'לפחות אות קטנה אחת באנגלית, <bdi dir="ltr">a-z</bdi>'],
+  ['digit', 'לפחות ספרה אחת'],
+  ['special', 'לפחות סימן מיוחד אחד, לדוגמה <bdi dir="ltr">! @ # $</bdi>'],
+  ['personal', 'ללא שם המשתמש או החלק שלפני @ בכתובת הדוא"ל'],
+  ['repeat', 'ללא יותר משלושה תווים זהים ברצף'],
+  ['common', 'סיסמה שאינה נפוצה'],
+  ['max', 'עד ' + PW_MAX + ' תווים']
+];
+function pwFailures(pw, username, email) {
+  var low = pw.toLowerCase(), out = [];
+  if (pw.length < PW_MIN) out.push('len');
+  if (!/[A-Z]/.test(pw)) out.push('upper');
+  if (!/[a-z]/.test(pw)) out.push('lower');
+  if (!/[0-9]/.test(pw)) out.push('digit');
+  if (!/[^\p{L}\p{N}]/u.test(pw)) out.push('special');
+  var parts = [String(username || '').toLowerCase(), String(email || '').toLowerCase().split('@')[0]];
+  if (parts.some(function (x) { return x.length >= 3 && low.indexOf(x) >= 0; })) out.push('personal');
+  if (/(.)\1{3,}/.test(pw)) out.push('repeat');
+  if (PW_COMMON.indexOf(low) >= 0) out.push('common');
+  if (pw.length > PW_MAX) out.push('max');
+  return out;
+}
+function pwInput(name, label, ac) {
+  return '<label class="f"><span>' + label + '</span><span class="pw"><input class="in" type="password" name="' + name + '" autocomplete="' + ac + '" dir="ltr" required maxlength="200" spellcheck="false" autocapitalize="off">' +
+    '<button type="button" class="pw-eye" data-a="pwToggle" aria-label="הצגת הסיסמה" aria-pressed="false">' + ICON.eye + '<span>הצגה</span></button></span></label>';
+}
+function pwRulesHtml() {
+  return '<div class="pw-box"><div class="pw-meter"><div class="pw-bar"><i></i></div><span class="pw-strength" aria-live="polite">חוזק הסיסמה: לא הוזנה סיסמה</span></div>' +
+    '<p class="small muted" style="margin:8px 0 4px">דרישות הסיסמה:</p><ul class="pw-rules">' + PW_RULES_C.map(function (r) {
+      return '<li data-rule="' + r[0] + '" class="no' + (r[0] === 'max' ? ' hidden' : '') + '"><span class="ic">' + ICON.no + '</span><span class="tx">' + r[1] + ' <span class="st">(טרם מתקיים)</span></span></li>';
+    }).join('') + '</ul></div>';
+}
+/* PW_RULES_C הם טקסטים קבועים מהקוד (לא קלט משתמש), ולכן מוצגים כ-HTML */
+/* עדכון הרשימה, מד החוזק, התאמת האימות ומצב כפתור השליחה */
+function pwUpdate(form) {
+  var el = form.elements, pw = el.password.value, p2 = el.password2.value;
+  var user = el.username ? el.username.value : (S.me && S.me.username), mail = el.email ? el.email.value : (S.me && S.me.email);
+  var fails = pwFailures(pw, user, mail);
+  Array.prototype.forEach.call(form.querySelectorAll('.pw-rules li'), function (li) {
+    var ok = pw.length > 0 && fails.indexOf(li.dataset.rule) < 0;
+    li.className = (ok ? 'ok' : 'no') + (li.dataset.rule === 'max' && fails.indexOf('max') < 0 ? ' hidden' : '');
+    li.querySelector('.ic').innerHTML = ok ? ICON.ok : ICON.no;
+    li.querySelector('.st').textContent = ok ? '(מתקיים)' : '(טרם מתקיים)';
+  });
+  var level = !pw ? 0 : fails.length ? 1 : pw.length >= 14 ? 3 : 2;
+  var meter = form.querySelector('.pw-meter');
+  meter.className = 'pw-meter lv' + level;
+  meter.querySelector('.pw-strength').textContent = 'חוזק הסיסמה: ' + ['לא הוזנה סיסמה', 'חלשה', 'בינונית', 'חזקה'][level];
+  var m = form.querySelector('.pw-match');
+  m.className = 'pw-match' + (p2 && p2 !== pw ? ' bad' : p2 ? ' good' : '');
+  m.textContent = p2 ? (p2 === pw ? 'הסיסמאות תואמות.' : 'הסיסמאות אינן תואמות.') : '';
+  var ready = pw && !fails.length && p2 === pw && (!el.old || el.old.value);
+  form.querySelector('[data-pwsubmit]').disabled = !ready;
+}
+function pwHideAll(form) {
+  Array.prototype.forEach.call(form.querySelectorAll('.pw'), function (w) {
+    w.querySelector('input').type = 'password';
+    var b = w.querySelector('.pw-eye');
+    b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'הצגת הסיסמה'); b.innerHTML = ICON.eye + '<span>הצגה</span>';
+  });
+}
+
+/* ======================= בית: לוח בקרה =======================
+   הסיכומים מחושבים בשרת (dash ב-boot) מכל הגיליון. רשימה מלאה ללחיצה נטענת מהשרת (drill). */
+function todoBlock(title, grp, noLate, drillKey) {
+  var list = grp.items || [], n = grp.n || 0;
+  var h = '<div class="card todo"><h3>' + esc(title) + ' <span class="badge' + (n ? '' : ' zero') + '">' + n + '</span></h3>';
+  list.forEach(function (i) {
+    h += '<button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text.length > 90 ? i.text.slice(0, 90) + '...' : i.text) + '</span></span>' +
+      (i.date ? '<span class="when ' + (i.date < S.today && !noLate ? 'chip r' : 'muted') + '">' + esc(fmtDate(i.date)) + '<br>' + esc(whenText(i.date)) + '</span>' : '') + '</button>';
+  });
+  if (n > list.length) h += '<button class="btn sm" style="margin-top:10px" data-a="drill" data-k="' + drillKey + '">הצגת כל ' + n + ' הפריטים</button>';
+  return h + '</div>';
+}
+var MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+function money(n, cur) { return Math.round(n).toLocaleString('he-IL') + ' ' + (cur === 'ILS' || !cur ? 'ש"ח' : cur); }
+function drillKey() { var d = S.drill || {}; return (d.k || '') + '|' + (d.v || '') + '|' + S.ver; }
+function loadDrill() {
+  var key = drillKey();
+  if (S.drillLoading === key) return;
+  S.drillLoading = key;
+  api('drill', { k: S.drill.k, v: S.drill.v }).then(function (r) {
+    S.drillLoading = null; S.drillRes = { key: key, r: r.drill };
+    if (S.view === 'list') renderKeepScroll();
+  }).catch(function (e) { S.drillLoading = null; S.drillRes = { key: key, err: errText(e) }; if (S.view === 'list') renderKeepScroll(); });
+}
+VIEWS.list = function () {
+  if (!S.drill) return backBar() + '<div class="empty">הרשימה אינה זמינה.</div>';
+  var res = S.drillRes && S.drillRes.key === drillKey() ? S.drillRes : null;
+  if (!res) { setTimeout(loadDrill, 0); return backBar() + '<div class="skel" style="height:60px"></div><div class="skel"></div><div class="skel"></div>'; }
+  if (res.err) return backBar() + '<div class="err-box">' + esc(res.err) + '</div>';
+  var r = res.r, n = r.cust ? r.cust.length : r.items.length;
+  var h = backBar() + '<div class="ph"><div><h1>' + esc(r.title) + '</h1><div class="sub">' + n + ' פריטים</div></div></div>';
+  if (!n) return h + '<div class="empty">אין פריטים להצגה.</div>';
+  if (r.cust) {
+    var set = {}; r.cust.forEach(function (id) { set[id] = 1; });
+    return h + '<div class="grid">' + rows('Customers').filter(function (c) { return set[c.id]; }).sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); }).map(custCard).join('') + '</div>';
+  }
+  return h + '<div class="card">' + r.items.map(function (i) {
+    return '<button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text) + '</span></span>' +
+      (i.date ? '<span class="when ' + (i.date < S.today && !r.noLate ? 'chip r' : 'muted') + '">' + esc(fmtDate(i.date)) + '<br>' + esc(whenText(i.date)) + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+};
+
+/* ---------- רכיבי גרף: SVG שנכתב בקוד. צבע אחד לכל הגרפים, ערך בקצה העמודה, טקסט בצבעי טקסט ---------- */
+var CH = '#1a73c8';
+function kpi(label, value, k, hint, alert) {
+  return '<button class="kpi' + (alert ? ' alert' : '') + '" data-a="drill" data-k="' + k + '" aria-label="' + esc(label + ': ' + value + '. הצגת הרשימה') + '"><span class="lb">' + esc(label) + '</span><span class="v">' + esc(value) + '</span>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</button>';
+}
+function hbars(title, cap, items, k) {
+  var max = 1, total = 0;
+  items.forEach(function (i) { if (i.n > max) max = i.n; total += i.n; });
+  var h = '<section class="chart" aria-label="' + esc(title) + '"><h3>' + esc(title) + '</h3><div class="cap">' + esc(cap) + '</div>';
+  if (!total) return h + '<div class="empty" style="margin:0">אין נתונים להצגה.</div></section>';
+  return h + '<div class="bars">' + items.map(function (i) {
+    var p = Math.max(i.n ? 2 : 0, Math.round(i.n / max * 82));
+    return '<button class="bar" data-a="drill" data-k="' + k + '" data-v="' + esc(i.v) + '" title="' + esc(i.label + ': ' + i.n) + '" aria-label="' + esc(i.label + ': ' + i.n + '. הצגת הרשימה') + '">' +
+      '<span class="nm">' + esc(i.label) + '</span><span class="tr"><svg aria-hidden="true" height="20" width="100%">' +
+      (i.n ? '<svg x="' + (100 - p) + '%" width="' + p + '%" height="20" overflow="visible"><rect class="m" width="100%" height="20" rx="4" fill="' + CH + '"/><rect class="m" x="50%" width="50%" height="20" fill="' + CH + '"/></svg>' : '') +
+      '<text x="' + (100 - p) + '%" dx="' + (i.n ? -6 : 0) + '" y="15" direction="ltr" text-anchor="end" font-size="14" font-weight="700" fill="#0b1d30">' + i.n + '</text></svg></span></button>';
+  }).join('') + '</div></section>';
+}
+function colChart(title, cap, cols, k) {
+  var max = 1, total = 0;
+  cols.forEach(function (c) { if (c.n > max) max = c.n; total += c.n; });
+  var h = '<section class="chart" aria-label="' + esc(title) + '"><h3>' + esc(title) + '</h3><div class="cap">' + esc(cap) + '</div>';
+  if (!total) return h + '<div class="empty" style="margin:0">אין טיפולים צפויים בחצי השנה הקרובה.</div></section>';
+  h += '<div class="cols6">' + cols.map(function (c) {
+    var ht = c.n ? Math.max(4, Math.round(c.n / max * 130)) : 0;
+    var path = ht > 4 ? 'M0 ' + ht + 'V4Q0 0 4 0H20Q24 0 24 4V' + ht + 'Z' : 'M0 ' + ht + 'V0H24V' + ht + 'Z';
+    return '<button class="colb" data-a="drill" data-k="' + k + '" data-v="' + c.v + '" title="' + esc(c.label + ': ' + c.n) + '" aria-label="' + esc(c.label + ': ' + c.n + ' טיפולים. הצגת הרשימה') + '"><span class="val">' + c.n + '</span>' +
+      (ht ? '<svg aria-hidden="true" width="24" height="' + ht + '" viewBox="0 0 24 ' + ht + '"><path class="m" d="' + path + '" fill="' + CH + '"/></svg>' : '') + '</button>';
+  }).join('') + '</div><div class="colx" aria-hidden="true">' + cols.map(function (c) { return '<span>' + esc(c.short) + '</span>'; }).join('') + '</div>';
+  return h + '</section>';
+}
+function contractsCard(grp) {
+  var list = grp.items, total = grp.n;
+  var h = '<section class="chart"><h3>חוזים שמסתיימים ב-90 הימים הקרובים <span class="badge' + (total ? '' : ' zero') + '">' + total + '</span></h3><div class="cap">מכשירים בשכירות או בניסיון' + (S.perm.prices ? ' והסכמים' : '') + ' לפי תאריך הסיום</div>';
+  if (!list.length) return h + '<div class="empty" style="margin:0">אין חוזים שמסתיימים בתקופה זו.</div></section>';
+  h += '<table class="ctable"><tbody>' + list.map(function (i) {
+    return '<tr data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '" tabindex="0"><td><b>' + esc(custName(i.cid)) + '</b><br><span class="muted">' + esc(i.text) + '</span></td><td style="white-space:nowrap;text-align:left">' + esc(fmtDate(i.date)) + '<br><span class="muted">' + esc(whenText(i.date)) + '</span></td></tr>';
+  }).join('') + '</tbody></table>';
+  if (total > list.length) h += '<button class="btn sm" style="margin-top:10px" data-a="drill" data-k="contracts">הצגת כל ' + total + ' החוזים</button>';
+  return h + '</section>';
+}
+VIEWS.home = function () {
+  var D = S.dash, K = D.kpi, M = S.perm.prices ? D.money : null;
+  var h = '<div class="ph"><div><h1>לוח בקרה</h1><div class="sub">' + esc(S.me.full_name) + ' · ' + fmtDate(S.today) + '</div></div>' +
+    (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
+    '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<div id="results" class="results"></div>';
+  h += '<div class="kpis">' +
+    kpi('לקוחות פעילים', K.active, 'active', 'מתוך ' + K.customers + ' לקוחות') +
+    kpi('סניפים פעילים', K.sites, 'sites') +
+    kpi('מכשירים מותקנים', K.installed, 'installed', K.live + ' מכשירים פעילים בסך הכול') +
+    kpi('טיפולים ב-30 יום', K.service30, 'service30', K.lateService ? K.lateService + ' מהם באיחור' : 'ללא טיפולים באיחור', K.lateService > 0) +
+    kpi('הכנות לטיפול פתוחות', K.openPreps, 'preps', K.prepsAction ? K.prepsAction + ' דורשות פעולה' : '') +
+    kpi('משימות באיחור', K.lateTasks, 'lateTasks', '', K.lateTasks > 0);
+  if (S.perm.prices) {
+    if (M) {
+      var cur = Object.keys(M.rent);
+      h += kpi('הכנסה חודשית משכירות', cur.length ? cur.map(function (c) { return money(M.rent[c], c); }).join(' + ') : '0', 'rentals', M.rentN + ' מכשירים עם מחיר חודשי') + kpi('תשלומים לאימות', M.payCheck, 'payCheck');
+    } else h += '<div class="kpi" aria-busy="true"><span class="lb">נתונים כספיים</span><span class="hint">מתעדכן מהשרת</span></div>';
+  }
+  h += '</div>';
+
+  /* דורש טיפול: קבוצות עם פריטים מוצגות במלואן, קבוצות ריקות מרוכזות בשורה אחת */
+  var T = D.todo, groups = [['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
+    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['מכשירים בניסיון', T.trials, 'trials', true], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
+  var full = groups.filter(function (g) { return g[1].n; }), empty = groups.filter(function (g) { return !g[1].n; });
+  h += '<h2>דורש טיפול</h2>' + (full.length ? '<div class="grid">' + full.map(function (g) { return todoBlock(g[0], g[1], g[3], g[2]); }).join('') + '</div>' : '<div class="ok-box">אין פריטים שדורשים טיפול.</div>') +
+    (empty.length && full.length ? '<p class="muted small">ללא פריטים: ' + esc(empty.map(function (g) { return g[0]; }).join(', ')) + '.</p>' : '');
+
+  /* תמונת מצב */
+  var cols = D.months.map(function (m) {
+    var p = m.v.split('-'), nm = MONTHS[+p[1] - 1];
+    return { v: m.v, label: nm + ' ' + p[0], short: nm.length > 4 ? nm.slice(0, 3) + '׳' : nm, n: m.n };
+  });
+  h += '<h2>תמונת מצב</h2><div class="charts">' +
+    colChart('טיפולים צפויים בחצי השנה הקרובה', 'לפי מועד הטיפול הבא ומחזור הטיפול של כל מכשיר. טיפולים באיחור נספרים בחודש הנוכחי.', cols, 'month') +
+    hbars('מכשירים לפי סוג התקשרות', 'מכשירים פעילים (ללא מכשירים שהוסרו)', D.models, 'model') +
+    hbars('מכשירים לפי מוצר', 'ששת המוצרים הנפוצים', D.products, 'product') +
+    hbars('לקוחות לפי שלב הקשר', K.customers + ' לקוחות במערכת', D.statuses, 'status') +
+    contractsCard(M ? M.contracts90 : D.contracts90) + '</div>';
+  return h;
+};
+
+/* ======================= לקוחות ======================= */
+function custSearchText(c) {
+  if (c._t === undefined) c._t = (c.id + ' ' + c.display_name + ' ' + (c.q || '')).toLowerCase();
+  return c._t;
+}
+function filterCustomers() {
+  var q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  return rows('Customers').filter(function (c) {
+    if (S.view === 'customers') {
+      if (S.f.status && c.status !== S.f.status) return false;
+      if (S.f.owner && c.owner !== S.f.owner) return false;
+      if (S.f.dq && c.data_quality !== S.f.dq) return false;
+    }
+    if (!q) return true;
+    var t = custSearchText(c);
+    return q.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }) || (qd.length >= 4 && t.indexOf(qd.replace(/^0/, '')) >= 0);
+  }).sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); });
+}
+function custCard(c) {
+  var ns = +c.n_sites || 0, na = +c.n_assets || 0, city = c.city || '';
+  return '<button class="card click" data-a="cust" data-id="' + esc(c.id) + '"><div class="line"><h3>' + esc(c.display_name) + '</h3>' + chip(c.status || 'לא צוין שלב') + '</div>' +
+    '<div class="meta"><bdi>' + esc(c.id) + '</bdi>' + (city ? ' · ' + esc(city) : '') + ' · ' + ns + ' ' + (ns === 1 ? 'סניף' : 'סניפים') + ' · ' + na + ' מכשירים' + (c.owner ? ' · אחראי: ' + esc(c.owner) : '') + '</div>' +
+    (c.data_quality === 'דורש בדיקה' ? '<div style="margin-top:6px">' + chip('דורש בדיקה') + '</div>' : '') + '</button>';
+}
+function drawResults() {
+  var box = $('results');
+  if (!box) return;
+  if (S.view === 'home') {
+    if (!S.q.trim()) { box.innerHTML = ''; return; }
+    var l = filterCustomers();
+    box.innerHTML = l.length ? '<div class="grid">' + l.slice(0, 8).map(custCard).join('') + '</div>' + (l.length > 8 ? '<p class="muted">נמצאו ' + l.length + ' לקוחות. <button class="btn sm" data-a="nav" data-v="customers">הצגת כל התוצאות</button></p>' : '')
+      : '<div class="empty">לא נמצא לקוח תואם. ' + (canEdit('Customers') ? '<button class="btn sm primary" data-a="nav" data-v="wizard">לקוח חדש</button>' : '') + '</div>';
+    return;
+  }
+  var list = filterCustomers();
+  $('count').textContent = list.length === rows('Customers').length ? list.length + ' לקוחות' : 'מוצגים ' + list.length + ' מתוך ' + rows('Customers').length + ' לקוחות';
+  box.innerHTML = list.length ? '<div class="grid">' + list.map(custCard).join('') + '</div>' : '<div class="empty">לא נמצאו לקוחות התואמים לחיפוש ולסינון.</div>';
+}
+function selectHtml(name, list, val, empty, attrs) {
+  var o = '<option value="">' + esc(empty || 'לא נבחר') + '</option>';
+  var vals = (list || []).slice();
+  if (val && vals.indexOf(val) < 0) vals.push(val);
+  vals.forEach(function (v) { o += '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(v) + '</option>'; });
+  return '<select class="in" name="' + name + '" ' + (attrs || '') + '>' + o + '</select>';
+}
+VIEWS.customers = function () {
+  var all = rows('Customers'), cnt = function (fn) { return all.filter(fn).length; };
+  var chips = '<button class="fchip' + (!S.f.status && !S.f.dq ? ' on' : '') + '" data-a="qf" data-k="all" aria-pressed="' + (!S.f.status && !S.f.dq) + '">הכול<span class="n">' + all.length + '</span></button>' +
+    (S.lists.customer_status || []).map(function (st) {
+      var n = cnt(function (c) { return c.status === st; });
+      return n || S.f.status === st ? '<button class="fchip' + (S.f.status === st ? ' on' : '') + '" data-a="qf" data-k="status" data-v="' + esc(st) + '" aria-pressed="' + (S.f.status === st) + '">' + esc(st) + '<span class="n">' + n + '</span></button>' : '';
+    }).join('') +
+    '<button class="fchip' + (S.f.dq === 'דורש בדיקה' ? ' on' : '') + '" data-a="qf" data-k="dq" data-v="דורש בדיקה" aria-pressed="' + (S.f.dq === 'דורש בדיקה') + '">דורש בדיקה<span class="n">' + cnt(function (c) { return c.data_quality === 'דורש בדיקה'; }) + '</span></button>';
+  return backBar() + '<div class="ph"><div><h1>לקוחות</h1><div class="sub" id="count"></div></div>' +
+    (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
+    '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<div class="filters" role="group" aria-label="סינון מהיר">' + chips + '</div>' +
+    '<details class="more"' + (S.f.owner ? ' open' : '') + '><summary>סינון לפי אחראי' + (S.f.owner ? ': ' + esc(S.f.owner) : '') + '</summary><div class="cols">' +
+    '<label class="f"><span>אחראי</span>' + selectHtml('owner', S.lists.owner, S.f.owner, 'הכול', 'data-i="f"') + '</label></div></details>' +
+    '<div id="results"></div>';
+};
+
+/* ======================= כרטיס לקוח ======================= */
+function phoneBtns(p, name) {
+  var d = intlDigits(p);
+  if (!d) return p ? '<span class="pre">' + esc(p) + '</span>' : '';
+  return '<span class="row" style="gap:8px"><span class="ltr">' + esc(fmtPhone(p)) + '</span>' +
+    '<a class="btn sm" href="tel:+' + d + '" aria-label="חיוג ל' + esc(name || '') + '">' + ICON.phone + ' חיוג</a>' +
+    '<a class="btn sm" href="https://wa.me/' + d + '" target="_blank" rel="noopener" aria-label="וואטסאפ ל' + esc(name || '') + '">' + ICON.chat + ' וואטסאפ</a></span>';
+}
+function kvHtml(ent, rec, keys, hideEmpty) {
+  var empty = [];
+  if (hideEmpty) keys = keys.filter(function (k) { if (!rec[k] && fieldDef(ent, k)) { empty.push(label(ent, k)); return false; } return true; });
+  return '<div class="kv">' + keys.map(function (k) {
+    var f = fieldDef(ent, k);
+    if (!f) return '';
+    var v = rec[k], shown;
+    if (!v) shown = '<em class="muted">לא צוין</em>';
+    else if (f.t === 'date') shown = esc(fmtDate(v));
+    else if (f.t === 'tel') shown = intlDigits(v) ? '<span class="ltr">' + esc(fmtPhone(v)) + '</span>' : '<span class="pre">' + esc(v) + '</span>';
+    else if (f.t === 'email') shown = '<a href="mailto:' + esc(v.split('\n')[0]) + '" class="ltr pre">' + esc(v) + '</a>';
+    else if (f.t === 'ref:Sites') shown = esc(siteLabel(byId('Sites', v)) || v);
+    else if (f.t === 'ref:Contacts') { var cc = byId('Contacts', v); shown = esc(cc ? cc.full_name : v); }
+    else if (f.t === 'ref:Products') { var pp = byId('Products', v); shown = esc(pp ? pp.name : v); }
+    else if (f.t === 'ref:Assets') shown = esc(assetLabel(byId('Assets', v)) || v);
+    else if (f.t === 'parts') shown = esc(partsText(v) || 'לא הוגדרו');
+    else shown = '<span class="pre">' + esc(v) + '</span>';
+    return '<div><span>' + esc(f.h) + '</span>' + shown + '</div>';
+  }).join('') + '</div>' + (empty.length ? '<p class="muted small" style="margin:10px 0 0">שדות שלא מולאו: ' + esc(empty.join(', ')) + '.</p>' : '');
+}
+function editBtn(ent, id, text) { return canEdit(ent) ? '<button class="btn sm" data-a="edit" data-ent="' + ent + '" data-id="' + esc(id) + '">' + (text || 'עריכה') + '</button>' : ''; }
+function canAdd(ent) { return ent === 'Products' ? !!(S.perm.products || S.perm.addProducts) : canEdit(ent); }
+function addBtn(ent, text, extra) { return canAdd(ent) ? '<button class="btn primary sm" data-a="add" data-ent="' + ent + '"' + (extra || '') + '>' + ICON.plus + ' ' + text + '</button>' : ''; }
+function dqLine(r) { return r.data_quality === 'דורש בדיקה' ? '<div class="note-box small"><b>דורש בדיקה.</b> ' + esc(r.check_note || '') + '</div>' : ''; }
+
+var TABS = [['details', 'פרטים'], ['sites', 'סניפים'], ['assets', 'מכשירים'], ['service', 'שירות'], ['tasks', 'משימות'], ['contacts', 'אנשי קשר'], ['money', 'מחירים ותשלומים'], ['docs', 'מסמכים'], ['history', 'היסטוריה']];
+VIEWS.customer = function () {
+  var c = byId('Customers', S.cid);
+  if (!S.loaded[S.cid]) {
+    if (S.custErr) { var m = S.custErr; S.custErr = ''; return backBar() + '<div class="err-box">' + esc(m) + '</div><button class="btn" data-a="nav" data-v="customers">לרשימת הלקוחות</button>'; }
+    setTimeout(function () { if (S.view === 'customer' && !S.loaded[S.cid]) loadCustomer(S.cid).catch(function () {}); }, 0);
+    return backBar() + (c ? '<h1>' + esc(c.display_name) + '</h1>' : '') + '<div class="muted small" role="status">פרטי הלקוח נטענים...</div><div class="skel" style="height:64px;margin-top:12px"></div><div class="skel"></div><div class="skel" style="height:220px"></div>';
+  }
+  if (!c) return backBar() + '<div class="err-box">הלקוח לא נמצא.</div><button class="btn" data-a="nav" data-v="customers">לרשימת הלקוחות</button>';
+  var counts = { sites: of('Sites', c.id).length, assets: of('Assets', c.id).length, service: of('Service', c.id).filter(function (s) { return ['הושלם', 'בוטל'].indexOf(s.status) < 0; }).length + of('ServicePrep', c.id).filter(prepState).length,
+    tasks: of('Tasks', c.id).filter(function (s) { return ['הושלם', 'בוטל'].indexOf(s.status) < 0; }).length, contacts: of('Contacts', c.id).length, docs: of('Documents', c.id).length };
+  var h = backBar() +
+    '<div class="line"><div><h1>' + esc(c.display_name) + '</h1><div class="row" style="gap:6px">' + chip(c.status || 'לא צוין שלב') + (c.data_quality ? chip(c.data_quality) : '') + '<span class="muted small">' + esc(c.id) + '</span></div></div>' +
+    '<div class="row">' + (intlDigits(c.main_phone) ? phoneBtns(c.main_phone, c.display_name) : '') + '</div></div>' +
+    '<div id="presence" aria-live="polite">' + presenceHtml() + '</div>' + custSummary(c);
+  h += '<div class="tabs" role="tablist">' + TABS.filter(function (t) { return t[0] !== 'money' || S.perm.prices; }).map(function (t) {
+    return '<button role="tab" data-a="tab" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + (counts[t[0]] ? '<span class="cnt">' + counts[t[0]] + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+  h += (TAB_VIEWS[S.tab] || TAB_VIEWS.details)(c);
+  return h;
+};
+/* שורת סיכום בראש כרטיס הלקוח. כל נתון פותח את הלשונית המתאימה. */
+function custSummary(c) {
+  var assets = of('Assets', c.id).filter(function (a) { return a.status !== 'הוסר'; });
+  var next = assets.map(function (a) { return a.next_service_date; }).filter(Boolean).sort()[0] || '';
+  var openT = of('Tasks', c.id).filter(function (t) { return ['הושלם', 'בוטל'].indexOf(t.status) < 0; });
+  var lateT = openT.filter(function (t) { return t.due_date && t.due_date < S.today; }).length;
+  var end = assets.map(function (a) { return a.contract_end; }).filter(function (d) { return d && d >= S.today; }).sort()[0] || '';
+  var models = {};
+  assets.forEach(function (a) { if (a.ownership_model) models[a.ownership_model] = (models[a.ownership_model] || 0) + 1; });
+  var cell = function (tab, val, lbl, warn) { return '<button data-a="tab" data-t="' + tab + '"' + (warn ? ' class="warn"' : '') + '><b>' + esc(val) + '</b><span>' + esc(lbl) + '</span></button>'; };
+  return '<div class="sumrow">' +
+    cell('sites', of('Sites', c.id).length, 'סניפים') +
+    cell('assets', assets.length, Object.keys(models).length ? 'מכשירים: ' + Object.keys(models).map(function (k) { return models[k] + ' ' + k; }).join(', ') : 'מכשירים') +
+    cell('service', next ? fmtDate(next) : 'לא נקבע', next ? 'טיפול הבא, ' + whenText(next) : 'טיפול הבא', next && next < S.today) +
+    cell('tasks', openT.length, lateT ? 'משימות פתוחות, ' + lateT + ' באיחור' : 'משימות פתוחות', lateT > 0) +
+    (end ? cell('assets', fmtDate(end), 'סיום חוזה קרוב') : '') + '</div>';
+}
+var TAB_VIEWS = {};
+TAB_VIEWS.details = function (c) {
+  var h = dqLine(c) + '<div class="card"><div class="line"><h3>פרטי הלקוח</h3>' + editBtn('Customers', c.id, 'עריכת פרטים') + '</div>' +
+    kvHtml('Customers', c, ['display_name', 'legal_name', 'company_number', 'customer_type', 'status', 'deal_source', 'owner', 'main_phone', 'main_email', 'next_action', 'next_action_date', 'reg_street', 'reg_city', 'reg_zip', 'reg_country', 'data_quality', 'source_ref', 'notes'], true) + '</div>';
+  var notes = of('Notes', c.id);
+  h += '<div class="line"><h2>הערות תפעוליות</h2>' + addBtn('Notes', 'הערה חדשה') + '</div>';
+  if (!notes.length) h += '<div class="card soft muted">אין הערות.</div>';
+  notes.forEach(function (n) {
+    h += '<div class="card"><div class="line"><b>' + esc(n.note_date_text || 'ללא תאריך') + '</b>' + chip(n.data_quality) + '</div><div class="pre">' + esc(n.content) + '</div>' +
+      (n.check_note ? '<div class="meta">נדרשת בדיקה: ' + esc(n.check_note) + '</div>' : '') + '<div class="row end">' + editBtn('Notes', n.id) + '</div></div>';
+  });
+  return h;
+};
+function assetMini(a) {
+  return '<div class="item" style="cursor:default"><span><b>' + esc(a.product_name || 'מכשיר') + '</b> <span class="muted small">' + esc(a.id) + '</span><br><span class="muted small">' + esc(a.location_in_site || 'מיקום לא צוין') + (a.serial_number ? ' · מספר יצרן ' + esc(a.serial_number) : '') + '</span></span>' + chip(a.status) + '</div>';
+}
+TAB_VIEWS.sites = function (c) {
+  var h = '<div class="line"><h2>סניפים</h2>' + addBtn('Sites', 'סניף חדש') + '</div>';
+  var sites = of('Sites', c.id);
+  if (!sites.length) h += '<div class="card soft muted">אין סניפים.</div>';
+  sites.forEach(function (s) {
+    var con = byId('Contacts', s.contact_id), assets = of('Assets', c.id).filter(function (a) { return a.site_id === s.id; });
+    h += '<div class="card"><div class="line"><h3>' + esc(s.site_name) + '</h3>' + chip(s.status) + '</div>' +
+      '<div class="meta">' + (s.street || s.city ? esc([s.street, s.city].filter(String).join(', ')) : '<em>כתובת לא צוינה</em>') + '</div>' +
+      (s.access_notes ? '<div class="meta pre">הוראות הגעה: ' + esc(s.access_notes) + '</div>' : '') +
+      (con ? '<div class="meta" style="margin-top:6px">איש קשר: <b>' + esc(con.full_name) + '</b> ' + phoneBtns(con.phone, con.full_name) + '</div>' : '') +
+      '<h3 style="margin-top:14px">מכשירים בסניף (' + assets.length + ')</h3>' + (assets.length ? assets.map(assetMini).join('') : '<div class="muted small">אין מכשירים בסניף הזה.</div>') +
+      '<div class="row end" style="margin-top:10px">' + editBtn('Sites', s.id, 'עריכת סניף') +
+      (canEdit('Assets') ? '<button class="btn primary sm" data-a="add" data-ent="Assets" data-site="' + esc(s.id) + '">' + ICON.plus + ' מכשיר לסניף</button>' : '') + '</div></div>';
+  });
+  return h;
+};
+TAB_VIEWS.assets = function (c) {
+  var h = '<div class="line"><h2>מכשירים</h2>' + addBtn('Assets', 'מכשיר חדש') + '</div>';
+  var list = of('Assets', c.id);
+  if (!list.length) h += '<div class="card soft muted">אין מכשירים.</div>';
+  h += '<div class="grid">';
+  list.forEach(function (a) {
+    var keys = ['ownership_model', 'install_date', 'next_service_date', 'contract_end', 'warranty_end', 'serial_number'];
+    if (S.perm.prices) keys.splice(1, 0, a.ownership_model === 'קנייה' ? 'purchase_price' : 'monthly_price');
+    h += '<div class="card"><div class="line"><h3>' + esc(a.product_name || 'מכשיר') + '</h3>' + chip(a.status) + '</div>' +
+      '<div class="meta">' + esc(a.id) + ' · ' + esc(siteLabel(byId('Sites', a.site_id))) + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + '</div>' +
+      dqLine(a) + kvHtml('Assets', a, keys) +
+      '<div class="row end" style="margin-top:10px">' + editBtn('Assets', a.id) +
+      (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') + '</div></div>';
+  });
+  return h + '</div>';
+};
+function workList(ent, c, keys) {
+  var done = ['הושלם', 'בוטל'];
+  var list = of(ent, c.id).slice().sort(function (a, b) {
+    var da = done.indexOf(a.status) >= 0, db = done.indexOf(b.status) >= 0;
+    if (da !== db) return da ? 1 : -1;
+    return (a.due_date || '9999') < (b.due_date || '9999') ? -1 : 1;
+  });
+  if (!list.length) return '<div class="card soft muted">אין רשומות.</div>';
+  return list.map(function (r) {
+    var late = r.due_date && r.due_date < S.today && done.indexOf(r.status) < 0;
+    var title = ent === 'Tasks' ? r.title : (r.service_type || 'טיפול') + (r.asset_id ? ': ' + assetLabel(byId('Assets', r.asset_id)) : '');
+    return '<div class="card"><div class="line"><h3>' + esc(title) + '</h3><span class="row" style="gap:6px">' + (late ? '<span class="chip r">באיחור</span>' : '') + chip(r.status) + '</span></div>' +
+      (ent === 'Service' && r.description ? '<div class="pre">' + esc(r.description) + '</div>' : '') +
+      kvHtml(ent, r, keys, true) + dqLine(r) +
+      '<div class="row end" style="margin-top:10px">' + editBtn(ent, r.id) +
+      (canEdit(ent) && done.indexOf(r.status) < 0 ? '<button class="btn primary sm" data-a="done" data-ent="' + ent + '" data-id="' + esc(r.id) + '">סימון כבוצע</button>' : '') + '</div></div>';
+  }).join('');
+}
+function prepState(p) {
+  if (['בהכנה', 'מוכן לביצוע'].indexOf(p.status) < 0) return null;
+  var ready = ['התקבל מהספק', 'הוצא מהמחסן', 'לא נדרשים חלקים'];
+  var partsDue = ready.indexOf(p.parts_status) < 0;
+  var techDue = !!p.due_date && S.today >= plusDaysFrom(p.due_date, -((S.settings && S.settings.tech_days) || 21)) && !(p.scheduled_date && p.job_id);
+  var next = partsDue ? 'הזמנת חלקים או הוצאתם מהמחסן' : (p.coordination !== 'תואם' || !p.scheduled_date) ? 'תיאום מועד עם הלקוח' : !p.job_id ? 'שיבוץ טכנאי' : 'ממתין לביצוע';
+  return { late: !!p.due_date && p.due_date < S.today, partsDue: partsDue, techDue: techDue, next: next };
+}
+function plusDaysFrom(s, n) { return new Date((dayNum(s) + n) * 864e5).toISOString().slice(0, 10); }
+function prepCard(p) {
+  var st = prepState(p), ids = String(p.asset_ids || '').split(',').filter(String);
+  var h = '<div class="card"><div class="line"><h3>הכנה לטיפול · ' + esc(p.id) + '</h3><span class="row" style="gap:6px">' + (st && st.late ? '<span class="chip r">באיחור</span>' : '') + chip(p.status) + '</span></div>' +
+    '<div class="meta">סניף: <b>' + esc(siteLabel(byId('Sites', p.site_id)) || 'לא צוין') + '</b> · מועד הטיפול: <b>' + esc(fmtDate(p.due_date) || 'לא צוין') + '</b>' + (p.due_date ? ' (' + esc(whenText(p.due_date)) + ')' : '') + '</div>' +
+    '<div class="meta">מכשירים: ' + esc(ids.map(function (id) { return assetLabel(byId('Assets', id)) || id; }).join('; ')) + '</div>';
+  if (st) {
+    var also = st.techDue && !st.partsDue ? '' : st.techDue ? ' בנוסף: תיאום מועד ושיבוץ טכנאי.' : '';
+    h += '<div class="' + (st.late ? 'err-box' : 'note-box') + ' small"><b>' + (st.late ? 'באיחור. ' : '') + 'הצעד הבא: ' + esc(st.next) + '.</b>' + esc(also) + '</div>';
+  }
+  h += kvHtml('ServicePrep', p, ['parts_json', 'parts_source', 'parts_status', 'supplier', 'order_date', 'coordination', 'scheduled_date'], true) +
+    (p.job_id ? '<div class="meta">עבודה לטכנאי: <b>' + esc(p.job_id) + '</b> ' + chip((byId('Jobs', p.job_id) || {}).status) + '</div>' : '') +
+    '<div class="row end" style="margin-top:10px">' + editBtn('ServicePrep', p.id) +
+    (st && !p.job_id && S.perm.jobs ? '<button class="btn primary sm" data-a="prepJob" data-id="' + esc(p.id) + '">יצירת עבודה לטכנאי</button>' : '') + '</div></div>';
+  return h;
+}
+TAB_VIEWS.service = function (c) {
+  var preps = of('ServicePrep', c.id).slice().sort(function (a, b) { var oa = prepState(a) ? 0 : 1, ob = prepState(b) ? 0 : 1; return oa !== ob ? oa - ob : (a.due_date < b.due_date ? -1 : 1); });
+  var open = preps.filter(prepState), closed = preps.filter(function (p) { return !prepState(p); });
+  var ph = '<h2>הכנות לטיפול</h2>' + (open.length ? open.map(prepCard).join('') : '<div class="card soft muted">אין הכנות פתוחות. הכנה נפתחת אוטומטית ' + esc((S.settings && S.settings.prep_days) || 45) + ' ימים לפני מועד הטיפול הבא.</div>') +
+    (closed.length ? '<details class="more"><summary>הכנות שהסתיימו (' + closed.length + ')</summary>' + closed.map(prepCard).join('') + '</details>' : '');
+  return ph + '<div class="line"><h2>שירות ותחזוקה</h2>' + addBtn('Service', 'טיפול חדש') + '</div>' + workList('Service', c, ['opened_date', 'due_date', 'closed_date', 'owner', 'part_product_id', 'part_qty', 'notes']);
+};
+TAB_VIEWS.tasks = function (c) {
+  return '<div class="line"><h2>משימות</h2>' + addBtn('Tasks', 'משימה חדשה') + '</div>' + workList('Tasks', c, ['due_date', 'owner', 'notes']);
+};
+TAB_VIEWS.contacts = function (c) {
+  var h = '<div class="line"><h2>אנשי קשר</h2>' + addBtn('Contacts', 'איש קשר חדש') + '</div>';
+  var list = of('Contacts', c.id);
+  if (!list.length) h += '<div class="card soft muted">אין אנשי קשר.</div>';
+  list.forEach(function (k) {
+    h += '<div class="card"><div class="line"><h3 class="pre">' + esc(k.full_name) + '</h3><span class="row" style="gap:6px">' + (k.is_primary === 'כן' ? '<span class="chip g">ראשי</span>' : '') + '</span></div>' +
+      '<div class="meta pre">' + esc([k.title, k.role].filter(String).join(' · ')) + (k.site_id ? ' · ' + esc(siteLabel(byId('Sites', k.site_id))) : '') + '</div>' +
+      (k.phone ? '<div style="margin-top:8px">' + phoneBtns(k.phone, k.full_name) + '</div>' : '') +
+      (k.phone2 ? '<div style="margin-top:8px">' + phoneBtns(k.phone2, k.full_name) + '</div>' : '') +
+      (k.email ? '<div style="margin-top:8px"><a class="ltr pre" href="mailto:' + esc(k.email.split('\n')[0]) + '">' + esc(k.email) + '</a></div>' : '') +
+      dqLine(k) + '<div class="row end">' + editBtn('Contacts', k.id) + '</div></div>';
+  });
+  return h;
+};
+TAB_VIEWS.money = function (c) {
+  if (!S.perm.prices) return '';
+  var h = '<div class="note-box small">מחירים ותנאים אינם הוכחה לתשלום. אין חישוב חובות אוטומטי.</div>';
+  h += '<div class="line"><h2>מחירים ותנאים</h2>' + addBtn('Agreements', 'תנאי חדש') + '</div>';
+  var ag = of('Agreements', c.id);
+  if (!ag.length) h += '<div class="card soft muted">לא נרשמו מחירים או תנאים.</div>';
+  ag.forEach(function (g) {
+    h += '<div class="card"><div class="line"><h3>' + esc(g.item_or_arrangement) + '</h3>' + chip(g.data_quality) + '</div>' +
+      kvHtml('Agreements', g, ['qty', 'unit_price', 'period_amount', 'currency', 'price_basis', 'cycle', 'period_text', 'payment_method', 'signed_document', 'terms_note']) +
+      (g.source_full_note ? '<details class="more"><summary>ההערה המלאה במקור</summary><div class="pre small">' + esc(g.source_full_note) + '</div></details>' : '') +
+      '<div class="row end">' + editBtn('Agreements', g.id) + '</div></div>';
+  });
+  h += '<div class="line"><h2>רישום תשלומים</h2>' + addBtn('Payments', 'תשלום חדש') + '</div>';
+  var pays = of('Payments', c.id);
+  if (!pays.length) h += '<div class="card soft muted">לא נרשמו תשלומים.</div>';
+  pays.forEach(function (p) {
+    h += '<div class="card"><div class="line"><h3>' + esc(p.for_what) + '</h3>' + chip(p.verification_status) + '</div>' +
+      kvHtml('Payments', p, ['amount', 'currency', 'received_date', 'payment_method', 'reference', 'notes']) + '<div class="row end">' + editBtn('Payments', p.id) + '</div></div>';
+  });
+  return h;
+};
+TAB_VIEWS.docs = function (c) {
+  var h = '<h2>מסמכים ועבודות טכנאי</h2><div class="row">';
+  if (S.perm.intake) h += '<button class="btn primary" data-a="intake" data-id="' + esc(c.id) + '">הפקת טופס קליטה</button>';
+  if (S.perm.jobs) h += '<button class="btn primary" data-a="newJob">עבודה חדשה לטכנאי</button>';
+  h += '</div>';
+  var jobs = of('Jobs', c.id).slice().reverse();
+  h += '<h2>עבודות טכנאי</h2>';
+  if (!jobs.length) h += '<div class="card soft muted">לא נוצרו עבודות לטכנאי.</div>';
+  jobs.forEach(function (j) {
+    var planned = []; try { planned = JSON.parse(j.planned_assets_json || '[]'); } catch (e) {}
+    h += '<div class="card"><div class="line"><h3>' + esc(j.job_type) + ' · ' + esc(j.id) + '</h3>' + chip(j.status) + '</div>' +
+      '<div class="meta">סניף: <b>' + esc(siteLabel(byId('Sites', j.site_id))) + '</b> · מועד: <b>' + esc(fmtDate(j.scheduled_at) || 'לא נקבע') + '</b> · טכנאי: <b>' + esc(j.technician_name) + '</b> · ' + planned.length + ' מכשירים</div>' +
+      (j.link_active ? '<div class="meta">הקישור בתוקף עד ' + esc(fmtDate(j.token_expires_at)) + '</div>' : '') +
+      '<div class="row end" style="margin-top:10px">';
+    if (S.perm.jobs && j.status !== 'הושלם' && j.status !== 'בוטל') {
+      if (S.links[j.id] && j.link_active) h += '<button class="btn primary sm" data-a="showLink" data-id="' + esc(j.id) + '">שליחת הקישור</button>';
+      else h += '<button class="btn primary sm" data-a="jobLink" data-id="' + esc(j.id) + '">' + (j.link_active ? 'קישור חדש לטכנאי' : 'יצירת קישור לטכנאי') + '</button>';
+      if (j.link_active) h += '<button class="btn sm" data-a="jobUnlink" data-id="' + esc(j.id) + '">ביטול הקישור</button>';
+      h += '<button class="btn danger sm" data-a="jobCancel" data-id="' + esc(j.id) + '">ביטול העבודה</button>';
+    }
+    if (S.perm.jobs && j.status === 'הושלם') h += '<button class="btn primary sm" data-a="jobReport" data-id="' + esc(j.id) + '">הפקת דו"ח ' + (j.job_type === 'שירות' ? 'שירות' : 'התקנה') + '</button>';
+    if (S.perm.jobs && canEdit('Assets') && j.status === 'הושלם' && j.job_type === 'שירות' && jobNextPreview(j).some(function (x) { return x.a.next_service_date !== x.next; })) {
+      h += '<button class="btn dark sm" data-a="jobNext" data-id="' + esc(j.id) + '">עדכון הטיפול הבא</button>';
+    }
+    h += '</div></div>';
+  });
+  var docs = of('Documents', c.id).slice().reverse();
+  h += '<h2>מסמכים</h2>';
+  if (!docs.length) h += '<div class="card soft muted">אין מסמכים.</div>';
+  docs.forEach(function (d) {
+    var locked = d.doc_type === 'קליטת לקוח' && !S.perm.prices;
+    h += '<div class="card"><div class="line"><h3>' + esc(d.title) + '</h3>' + chip(d.doc_type) + '</div><div class="meta">' + esc(fmtDate(d.created_at)) + ' · ' + esc(d.created_by) + '</div>' +
+      '<div class="row end">' + (locked ? '<span class="muted small">המסמך כולל מחירים</span>' : '<button class="btn sm" data-a="docOpen" data-id="' + esc(d.id) + '">הורדת המסמך</button>') +
+      (safeUrl(d.file_url) ? '<a class="btn sm" href="' + esc(d.file_url) + '" target="_blank" rel="noopener">פתיחה ב-Drive</a>' : '') + '</div></div>';
+  });
+  return h;
+};
+TAB_VIEWS.history = function () {
+  if (!S.hist) return '<div class="card soft">ההיסטוריה נטענת...</div>';
+  if (!S.hist.length) return '<div class="card soft muted">אין שינויים רשומים.</div>';
+  return '<h2>היסטוריית שינויים</h2>' + S.hist.map(function (l) {
+    var ch = {}; try { ch = JSON.parse(l.changes_json || '{}'); } catch (e) {}
+    var show = function (f, v) { if (!v) return 'ריק'; if (f.t === 'date') return fmtDate(v); if (f.t === 'tel') return fmtPhone(v); return v.length > 120 ? v.slice(0, 120) + '...' : v; };
+    var lines = Object.keys(ch).map(function (k) {
+      var v = ch[k], f = fieldDef(l.entity, k);
+      if (!f || f.t === 'sys' || f.t === 'id' || k === 'customer_id') return '';
+      if (Array.isArray(v)) return '<li><b>' + esc(f.h) + ':</b> ' + esc(show(f, v[0])) + ' ← ' + esc(show(f, v[1])) + '</li>';
+      return '<li><b>' + esc(f.h) + ':</b> ' + esc(show(f, v)) + '</li>';
+    }).filter(String);
+    return '<div class="card"><div class="line"><b>' + esc(l.action) + ': ' + esc(S.titles[l.entity] || l.entity) + ' ' + esc(l.record_id) + '</b><span class="muted small">' + esc(fmtDate(l.ts)) + ' · ' + esc(l.user) + '</span></div>' +
+      (lines.length ? '<ul class="small" style="margin:6px 0 0;padding-inline-start:20px">' + lines.slice(0, 12).join('') + '</ul>' : '') + '</div>';
+  }).join('');
+};
+function loadHistory() {
+  var cid = S.cid;
+  api('history', { customer_id: cid }).then(function (r) { if (S.cid === cid) { S.hist = r.log; if (S.tab === 'history') renderKeepScroll(); } })
+    .catch(function (e) { S.hist = []; toast(errText(e), true); });
+}
+
+/* ======================= טפסי עריכה ======================= */
+var FORMS = {
+  Customers: { main: ['display_name', 'status', 'owner', 'main_phone', 'main_email', 'next_action', 'next_action_date'],
+    more: ['legal_name', 'company_number', 'customer_type', 'deal_source', 'reg_street', 'reg_city', 'reg_zip', 'reg_country', 'data_quality', 'check_note', 'source_ref', 'notes'] },
+  Sites: { main: ['site_name', 'street', 'city', 'contact_id', 'access_notes'], more: ['zip', 'country', 'status', 'notes'] },
+  Contacts: { main: ['full_name', 'role', 'phone', 'email', 'is_primary'], more: ['phone2', 'title', 'site_id', 'data_quality', 'check_note', 'source_ref'] },
+  Products: { main: ['name', 'model', 'item_type', 'product_group', 'service_interval_months', 'service_parts'], more: ['tracked_unit', 'description', 'data_quality', 'check_note', 'source_ref'] },
+  Assets: { main: ['site_id', 'product_id', 'location_in_site', 'status', 'ownership_model', 'monthly_price', 'purchase_price', 'install_date', 'service_interval_months', 'next_service_date'],
+    more: ['serial_number', 'trial_start', 'contract_start', 'contract_end', 'warranty_end', 'currency', 'price_includes_vat', 'model', 'data_quality', 'check_note', 'source_ref'] },
+  Service: { main: ['asset_id', 'service_type', 'description', 'due_date', 'status', 'owner'], more: ['opened_date', 'closed_date', 'part_product_id', 'part_qty', 'data_quality', 'notes'] },
+  Tasks: { main: ['title', 'due_date', 'status', 'owner'], more: ['data_quality', 'notes'] },
+  Notes: { main: ['note_date_text', 'content'], more: ['data_quality', 'check_note', 'source_ref'] },
+  Agreements: { main: ['item_or_arrangement', 'qty', 'unit_price', 'period_amount', 'cycle', 'price_basis', 'payment_method'],
+    more: ['currency', 'site_id', 'period_text', 'start_date', 'end_date', 'signed_document', 'terms_note', 'data_quality', 'source_ref', 'source_full_note'] },
+  Payments: { main: ['for_what', 'amount', 'received_date', 'payment_method', 'verification_status'], more: ['currency', 'reference', 'data_quality', 'notes'] },
+  ServicePrep: { main: ['parts_json', 'parts_source', 'parts_status', 'supplier', 'order_date', 'coordination', 'scheduled_date', 'status'], more: ['due_date', 'notes'] }
+};
+var NEW_TITLES = { Customers: 'לקוח', Sites: 'סניף חדש', Contacts: 'איש קשר חדש', Products: 'מוצר חדש', Assets: 'מכשיר חדש', Service: 'טיפול חדש', Tasks: 'משימה חדשה', Notes: 'הערה חדשה', Agreements: 'תנאי חדש', Payments: 'תשלום חדש', ServicePrep: 'הכנה לטיפול' };
+
+function refOptions(t, cid) {
+  if (t === 'ref:Sites') return of('Sites', cid).map(function (s) { return [s.id, siteLabel(s)]; });
+  if (t === 'ref:Contacts') return of('Contacts', cid).map(function (k) { return [k.id, k.full_name.split('\n').join(' / ')]; });
+  if (t === 'ref:Assets') return of('Assets', cid).map(function (a) { return [a.id, assetLabel(a) + (a.site_id ? ', ' + (byId('Sites', a.site_id) || {}).site_name : '')]; });
+  if (t === 'ref:Products') return rows('Products').map(function (p) { return [p.id, p.name]; });
+  return [];
+}
+function inputHtml(ent, f, val, cid) {
+  var n = 'name="' + f.k + '"', t = f.t;
+  if (t.indexOf('list:') === 0) return selectHtml(f.k, S.lists[t.slice(5)], val);
+  if (t.indexOf('ref:') === 0) {
+    var opts = refOptions(t, cid), has = false;
+    var o = '<option value="">לא נבחר</option>' + opts.map(function (x) { if (x[0] === val) has = true; return '<option value="' + esc(x[0]) + '"' + (x[0] === val ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+    if (val && !has) o += '<option value="' + esc(val) + '" selected>' + esc(val) + '</option>';
+    return '<select class="in" ' + n + '>' + o + '</select>';
+  }
+  if (t === 'parts') return partsEditor(f.k, val);
+  if (t === 'long' || (val && /\n/.test(val))) return '<textarea class="in" ' + n + '>' + esc(val) + '</textarea>';
+  if (t === 'date') return '<input class="in" type="date" ' + n + ' value="' + esc(val) + '">';
+  if (t === 'num') return '<input class="in" type="text" inputmode="decimal" dir="ltr" ' + n + ' value="' + esc(val) + '"' + (ent === 'Products' && f.k === 'service_interval_months' ? ' placeholder="ברירת מחדל למכשיר: 12"' : '') + '>';
+  if (t === 'tel') return '<input class="in" type="tel" inputmode="tel" dir="ltr" ' + n + ' value="' + esc(fmtPhone(val)) + '" placeholder="050-1234567">';
+  if (t === 'email') return '<input class="in" type="email" dir="ltr" ' + n + ' value="' + esc(val) + '">';
+  return '<input class="in" type="text" ' + n + ' value="' + esc(val) + '">';
+}
+function fieldHtml(ent, k, rec, cid) {
+  var f = fieldDef(ent, k);
+  if (!f) return '';
+  var quick = ((ent === 'Assets' && k === 'product_id') || (ent === 'Service' && k === 'part_product_id')) && S.perm.addProducts;
+  if (f.t === 'parts') return '<div class="f wide"><span class="lbl-s">' + esc(f.h) + '</span>' + inputHtml(ent, f, rec[k] || '', cid) + '</div>';
+  return '<label class="f"><span>' + esc(f.h) + (f.req ? ' <i>*</i>' : '') + '</span>' + inputHtml(ent, f, rec[k] || '', cid) + '</label>' +
+    (quick ? '<div class="f" style="margin-top:-6px"><button type="button" class="btn sm" data-a="quickProduct" data-field="' + k + '">מוצר שאינו ברשימה: הוספה לקטלוג</button></div>' : '');
+}
+/* רשימת חלקים לטיפול: פריט מהקטלוג (מתכלה, קיט או חלק חילוף) וכמות. נשמר כ-JSON. */
+function partsList(json) { try { var a = JSON.parse(json || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function partsText(json) { return partsList(json).map(function (x) { var p = byId('Products', x.product_id); return x.qty + ' x ' + (p ? p.name : x.product_id); }).join(', '); }
+function partRow(x) {
+  var opts = rows('Products').filter(function (p) { return ['מתכלה', 'קיט', 'חלק חילוף'].indexOf(p.item_type) >= 0; });
+  var q = ''; for (var i = 1; i <= 20; i++) q += '<option' + (String(i) === String(x.qty || 1) ? ' selected' : '') + '>' + i + '</option>';
+  return '<div class="prow"><select class="in" data-part="id"><option value="">בחירת פריט</option>' + opts.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === x.product_id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' +
+    '<select class="in qty" data-part="qty" aria-label="כמות">' + q + '</select><button type="button" class="btn sm danger" data-a="partDel">הסרה</button></div>';
+}
+function partsEditor(name, val) {
+  return '<div class="parts"><input type="hidden" name="' + esc(name) + '" value="' + esc(val || '') + '"><div class="prows">' + partsList(val).map(partRow).join('') + '</div>' +
+    '<button type="button" class="btn sm" data-a="partAdd">הוספת פריט</button></div>';
+}
+function partsSync(box) {
+  var out = [];
+  Array.prototype.forEach.call(box.querySelectorAll('.prow'), function (r) {
+    var id = r.querySelector('[data-part="id"]').value, q = r.querySelector('[data-part="qty"]').value;
+    if (id) out.push({ product_id: id, qty: Number(q) || 1 });
+  });
+  box.querySelector('input[type="hidden"]').value = out.length ? JSON.stringify(out) : '';
+}
+function openModal(html) {
+  $('modal').innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="box">' + html + '</div></div>';
+  var i = document.querySelector('.modal .in'); if (i && window.innerWidth > 760) i.focus();
+  hModalOpened();
+}
+function closeModal() { $('modal').innerHTML = ''; }
+function modalOpen() { return !!$('modal').innerHTML; }
+
+function openForm(ent, rec, defaults, opts) {
+  opts = opts || {};
+  var isNew = !rec;
+  rec = rec || {};
+  var cid = rec.customer_id || (defaults && defaults.customer_id) || S.cid;
+  var vals = {};
+  for (var k in rec) vals[k] = rec[k];
+  if (defaults) for (var d in defaults) if (!vals[d]) vals[d] = defaults[d];
+  if (opts.vals) for (var v in opts.vals) vals[v] = opts.vals[v];
+  var form = FORMS[ent], main = (opts.fields || form.main).filter(function (k) { return fieldDef(ent, k); }), more = opts.fields ? [] : form.more.filter(function (k) { return fieldDef(ent, k); });
+  var title = isNew ? NEW_TITLES[ent] : ent === 'ServicePrep' ? 'עריכת הכנה לטיפול ' + rec.id : 'עריכה: ' + (rec.display_name || rec.site_name || rec.full_name || rec.name || rec.product_name || rec.title || rec.item_or_arrangement || rec.for_what || S.titles[ent]);
+  var h = '<h2>' + esc(title) + '</h2>' + (isNew ? '' : '<p class="muted small" style="margin-top:-6px">' + esc(rec.id) + ' · עודכן ' + esc(fmtDate(rec.updated_at)) + ' על ידי ' + esc(rec.updated_by) + '</p>') +
+    (opts.quick ? '<p class="muted small" style="margin-top:-6px">המוצר יתווסף לקטלוג וייבחר אוטומטית בטופס הקודם.' + (S.perm.products ? '' : ' מוצר שנוסף על ידי עובד מסומן "דורש בדיקה" עד לבדיקת מנהל או משרד.') + '</p>' : '') +
+    '<form data-form="save" data-ent="' + ent + '" data-id="' + esc(rec.id || '') + '" data-base="' + esc(rec.updated_at || '') + '" data-cid="' + esc(cid || '') + '"' + (opts.quick ? ' data-quick="1"' : '') + '>' +
+    '<div class="cols">' + main.map(function (k) { return fieldHtml(ent, k, vals, cid); }).join('') + '</div>' +
+    (more.length ? '<details class="more"><summary>פרטים נוספים</summary><div class="cols">' + more.map(function (k) { return fieldHtml(ent, k, vals, cid); }).join('') + '</div></details>' : '') +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="' + (opts.quick ? 'quickCancel' : 'close') + '">ביטול</button></div></form>';
+  openModal(h);
+}
+function reopenPending(newId) {
+  var pf = S.pendingForm;
+  S.pendingForm = null;
+  if (!pf) return dismissModal();
+  if (newId) pf.vals[pf.field] = newId;
+  openForm(pf.ent, pf.id ? byId(pf.ent, pf.id) : null, pf.id ? null : { customer_id: pf.cid }, { vals: pf.vals });
+}
+function formData(form) {
+  var o = {};
+  Array.prototype.forEach.call(form.elements, function (el) {
+    if (!el.name) return;
+    if (el.type === 'checkbox') { (o[el.name] = o[el.name] || []); if (el.checked) o[el.name].push(el.value); return; }
+    if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; else if (!(el.name in o)) o[el.name] = ''; return; }
+    o[el.name] = el.value;
+  });
+  return o;
+}
+function upsert(ent, rec) {
+  var list = S.data[ent] = S.data[ent] || [];
+  if (ent === 'Customers') S.fullCust[rec.id] = rec;
+  for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) { list[i] = ent === 'Customers' ? Object.assign({}, list[i], rec, { _t: undefined }) : rec; return; }
+  list.push(rec);
+}
+function saveForm(form) {
+  var ent = form.dataset.ent, id = form.dataset.id, data = formData(form);
+  if (!id && ent !== 'Customers' && ent !== 'Products') data.customer_id = form.dataset.cid;
+  $('formErr').innerHTML = '';
+  busy(true);
+  api('save', { entity: ent, id: id || '', base: form.dataset.base, data: data }).then(function (r) {
+    busy(false);
+    upsert(ent, r.record);
+    S.hist = null;
+    if (form.dataset.quick) { renderKeepScroll(); reopenPending(r.record.id); toast('המוצר נוסף לקטלוג ונבחר בטופס.'); return; }
+    dismissModal();
+    toast('הנתונים נשמרו.');
+    renderKeepScroll();
+    if (r.suggest) suggestNext(r.suggest);
+    syncSoon();
+  }).catch(function (e) {
+    busy(false);
+    if (e && e.error === 'stale') {
+      if (e.current) upsert(ent, e.current);
+      $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div><button type="button" class="btn" data-a="reopen" data-ent="' + ent + '" data-id="' + esc(id) + '">פתיחה מחדש עם הנתונים העדכניים</button>';
+      renderKeepScroll();
+      return;
+    }
+    $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>';
+  });
+}
+function suggestNext(sg) {
+  var a = byId('Assets', sg.asset_id);
+  openModal('<h2>עדכון מועד הטיפול הבא</h2><p>הטיפול במכשיר <b>' + esc(assetLabel(a)) + '</b> נסגר. מחזור הטיפול במכשיר: כל ' + esc(sg.months) + ' חודשים.</p>' +
+    '<p>מועד הטיפול הבא המוצע: <b>' + esc(fmtDate(sg.next_service_date)) + '</b>.' + (sg.current ? ' <span class="muted">(המועד הרשום כעת: ' + esc(fmtDate(sg.current)) + ')</span>' : '') + '</p>' +
+    '<div class="wiz-nav"><button class="btn primary big" data-a="applyNext" data-id="' + esc(sg.asset_id) + '" data-date="' + esc(sg.next_service_date) + '" data-base="' + esc(sg.base) + '">עדכון המועד</button><button class="btn big" data-a="close">ביטול</button></div>');
+}
+
+/* ======================= עבודות טכנאי ======================= */
+function jobForm(prep) {
+  var c = byId('Customers', S.cid), sites = of('Sites', S.cid);
+  var site = prep && prep.site_id ? prep.site_id : sites[0] ? sites[0].id : '';
+  var types = S.lists.job_type || ['התקנה', 'שירות'], type0 = prep ? 'שירות' : types[0];
+  var h = '<h2>עבודה חדשה לטכנאי</h2><p class="muted" style="margin-top:-6px">' + esc(c.display_name) + '</p>' + (prep ? '<p class="note-box small">העבודה נוצרת מתוך ההכנה לטיפול ' + esc(prep.id) + '. בסיום העבודה ההכנה תיסגר כבוצעה.</p>' : '') + '<form data-form="job" data-prep="' + esc(prep ? prep.id : '') + '">' +
+    '<label class="f"><span>סניף</span><select class="in" name="site_id" data-i="jobSite">' + sites.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === site ? ' selected' : '') + '>' + esc(siteLabel(s)) + '</option>'; }).join('') + '</select></label>' +
+    '<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px">סוג העבודה</span><div class="choice">' +
+    types.map(function (t) { return '<label><input type="radio" name="job_type" value="' + esc(t) + '"' + (t === type0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="cols"><label class="f"><span>מועד</span><input class="in" type="datetime-local" name="scheduled_at" value="' + esc(prep && prep.scheduled_date ? prep.scheduled_date + 'T09:00' : '') + '"></label>' +
+    '<label class="f"><span>שם הטכנאי <i>*</i></span><input class="in" name="technician_name" required></label>' +
+    '<label class="f"><span>טלפון הטכנאי (לשליחת הקישור בוואטסאפ)</span><input class="in" type="tel" dir="ltr" name="technician_phone" placeholder="050-1234567"></label></div>' +
+    '<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px">מכשירים צפויים</span><div id="jobAssets">' + jobAssetsHtml(site, prep ? String(prep.asset_ids || '').split(',') : null) + '</div></div>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">יצירת קישור לטכנאי</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>';
+  openModal(h);
+}
+/* מחזור טיפול: מהמכשיר, ואם ריק מהמוצר, ואם גם שם ריק 12 חודשים (כמו בשרת) */
+function intervalOf(a) {
+  var m = Number(a.service_interval_months);
+  if (m > 0) return m;
+  var p = byId('Products', a.product_id);
+  m = Number(p && p.service_interval_months);
+  return m > 0 ? m : 12;
+}
+function addMonthsC(s, m) {
+  var p = s.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1 + m, 1));
+  var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(p[2], last));
+  return d.toISOString().slice(0, 10);
+}
+function jobNextPreview(j) {
+  var rep = {}; try { rep = JSON.parse(j.report_json || '{}'); } catch (e) {}
+  var base = /^\d{4}-\d{2}-\d{2}/.test(j.completed_at || '') ? j.completed_at.slice(0, 10) : S.today;
+  return (rep.assets || []).map(function (it) { var a = byId('Assets', it.asset_id); return a ? { a: a, m: intervalOf(a), next: addMonthsC(base, intervalOf(a)) } : null; }).filter(Boolean);
+}
+function jobAssetsHtml(siteId, only) {
+  var list = of('Assets', S.cid).filter(function (a) { return a.site_id === siteId && a.status !== 'הוסר'; });
+  if (!list.length) return '<div class="muted small">לא רשומים מכשירים בסניף. הטכנאי יוכל להוסיף מכשירים במהלך העבודה.</div>';
+  return list.map(function (a) { return '<label class="check"><input type="checkbox" name="asset_ids" value="' + esc(a.id) + '"' + (!only || only.indexOf(a.id) >= 0 ? ' checked' : '') + '><span>' + esc(assetLabel(a)) + ' ' + chip(a.status) + '</span></label>'; }).join('');
+}
+function showLink(jobId) {
+  var j = byId('Jobs', jobId), link = S.links[jobId], c = byId('Customers', j.customer_id), s = byId('Sites', j.site_id);
+  var msg = j.technician_name + ', מצורף קישור למילוי דו"ח ה' + j.job_type + ' אצל ' + c.display_name + (s ? ', ' + s.site_name : '') + (j.scheduled_at ? ' (' + fmtDate(j.scheduled_at) + ')' : '') + ':\n' + link;
+  var d = intlDigits(j.technician_phone);
+  openModal('<h2>הקישור לטכנאי נוצר</h2><p>הקישור בתוקף 14 ימים, ונסגר לאחר שליחת הדו"ח.</p>' +
+    '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
+    '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
+    '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>' +
+    (d ? '' : '<p class="muted small">לא נרשם מספר טלפון לטכנאי. וואטסאפ ייפתח ללא נמען, ויש לבחור את הטכנאי ידנית.</p>'));
+}
+function downloadB64(b64, filename, mime) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  downloadBlob(new Blob([arr], { type: mime || 'application/pdf' }), filename);
+}
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+}
+function docReady(r, msg) {
+  if (r.doc) { upsert('Documents', r.doc); }
+  renderKeepScroll();
+  try { downloadB64(r.pdf_b64, r.filename); } catch (e) {}
+  openModal('<h2>' + esc(msg) + '</h2><p>המסמך נשמר בתיקיית הלקוח ב-Drive ונרשם בלשונית מסמכים. הקובץ יורד למחשב.</p>' +
+    '<div class="wiz-nav" style="flex-wrap:wrap"><button class="btn primary big" data-a="redownload">הורדה חוזרת</button>' + (r.doc && safeUrl(r.doc.file_url) ? '<a class="btn big" href="' + esc(r.doc.file_url) + '" target="_blank" rel="noopener">פתיחה ב-Drive</a>' : '') + '</div>' +
+    '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+  S.lastDoc = r;
+}
+
+/* ======================= אשף לקוח חדש ======================= */
+var WIZ_STEPS = ['פרטי הלקוח', 'איש קשר', 'שיוך ושלב', 'סניף ראשון', 'מכשירים', 'תנאים והמשך', 'סיכום'];
+function wizInit() { S.wiz = { step: 0, customer: { status: 'מתעניין', owner: '', deal_source: '' }, contact: {}, site: { country: 'ישראל' }, assets: [], agreement: {} }; }
+function wf(group, k, labelText, type, opts) {
+  var v = S.wiz[group][k] || '', n = 'data-g="' + group + '" name="' + k + '"', inp;
+  type = type || 'text';
+  if (type === 'list') inp = selectHtml(k, S.lists[opts], v, 'לא נבחר', 'data-g="' + group + '"');
+  else if (type === 'choice') inp = '<div class="choice">' + (S.lists[opts] || []).map(function (o) { return '<label><input type="radio" ' + n + ' value="' + esc(o) + '"' + (o === v ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
+  else if (type === 'long') inp = '<textarea class="in" ' + n + '>' + esc(v) + '</textarea>';
+  else inp = '<input class="in" ' + n + ' type="' + (type === 'num' ? 'text' : type) + '"' + (type === 'tel' || type === 'email' || type === 'num' ? ' dir="ltr"' : '') + (type === 'num' ? ' inputmode="decimal"' : '') + ' value="' + esc(v) + '">';
+  return type === 'choice' ? '<div class="f" style="margin-bottom:14px"><span style="display:block;font-weight:500;margin-bottom:6px">' + esc(labelText) + '</span>' + inp + '</div>'
+    : '<label class="f"><span>' + esc(labelText) + '</span>' + inp + '</label>';
+}
+function wizAssetRow(a, i) {
+  var prods = rows('Products').filter(function (p) { return p.item_type === 'מכשיר' || !p.item_type; });
+  var prodSel = '<select class="in" data-wa="' + i + '" name="product_id"><option value="">בחירת מוצר</option>' + prods.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === a.product_id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>';
+  var qty = '<select class="in" data-wa="' + i + '" name="qty">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (String(n) === String(a.qty || 1) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>';
+  var model = '<div class="choice">' + (S.lists.ownership_model || []).map(function (o) { return '<label><input type="radio" data-wa="' + i + '" name="ownership_model_' + i + '" data-k="ownership_model" value="' + esc(o) + '"' + (o === a.ownership_model ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
+  var price = '';
+  if (S.perm.prices && a.ownership_model === 'קנייה') price = '<label class="f"><span>מחיר קנייה ליחידה</span><input class="in" dir="ltr" inputmode="decimal" data-wa="' + i + '" name="purchase_price" value="' + esc(a.purchase_price || '') + '"></label>';
+  if (S.perm.prices && (a.ownership_model === 'שכירות' || a.ownership_model === 'ניסיון')) price = '<label class="f"><span>מחיר חודשי ליחידה</span><input class="in" dir="ltr" inputmode="decimal" data-wa="' + i + '" name="monthly_price" value="' + esc(a.monthly_price || '') + '"></label>';
+  var dateK = a.ownership_model === 'ניסיון' ? ['trial_start', 'תחילת ניסיון'] : a.ownership_model === 'שכירות' ? ['contract_start', 'תחילת חוזה (הסיום יחושב ל-60 חודשים)'] : ['install_date', 'תאריך התקנה'];
+  return '<div class="card soft"><div class="line"><h3>מכשיר ' + (i + 1) + '</h3><button type="button" class="btn danger sm" data-a="wizDelAsset" data-i="' + i + '">הסרה</button></div>' +
+    '<div class="cols"><label class="f"><span>מוצר</span>' + prodSel + '</label><label class="f"><span>מספר יחידות</span>' + qty + '</label>' +
+    '<label class="f"><span>מיקום באתר</span><input class="in" data-wa="' + i + '" name="location_in_site" value="' + esc(a.location_in_site || '') + '" placeholder="לדוגמה: חדר אשפה"></label></div>' +
+    '<div class="f" style="margin-bottom:14px"><span style="display:block;font-weight:500;margin-bottom:6px">סוג התקשרות</span>' + model + '</div>' +
+    '<div class="cols">' + price + '<label class="f"><span>' + dateK[1] + '</span><input class="in" type="date" data-wa="' + i + '" name="' + dateK[0] + '" value="' + esc(a[dateK[0]] || '') + '"></label></div></div>';
+}
+VIEWS.wizard = function () {
+  if (!S.wiz) wizInit();
+  var w = S.wiz, st = w.step, h = backBar() + '<h1>לקוח חדש</h1><div class="muted">שלב ' + (st + 1) + ' מתוך ' + WIZ_STEPS.length + ': <b>' + WIZ_STEPS[st] + '</b></div>' +
+    '<div class="steps">' + WIZ_STEPS.map(function (x, i) { return '<i class="' + (i <= st ? 'on' : '') + '"></i>'; }).join('') + '</div><form data-form="wiz" class="card">';
+  if (st === 0) {
+    h += wf('customer', 'display_name', 'שם הלקוח לתצוגה *') + '<div class="cols">' + wf('customer', 'legal_name', 'שם משפטי') + wf('customer', 'company_number', 'ח.פ. או מספר עוסק') + '</div>' +
+      wf('customer', 'customer_type', 'סוג לקוח', 'choice', 'customer_type') +
+      '<details class="more"><summary>כתובת רשומה (אם שונה מכתובת האתר)</summary><div class="cols">' + wf('customer', 'reg_street', 'רחוב ומספר') + wf('customer', 'reg_city', 'עיר') + wf('customer', 'reg_zip', 'מיקוד') + '</div></details>';
+  } else if (st === 1) {
+    h += '<p class="muted" style="margin-top:0">ניתן לדלג על שלב זה אם אין איש קשר.</p><div class="cols">' + wf('contact', 'full_name', 'שם מלא') + wf('contact', 'role', 'תפקיד') + wf('contact', 'phone', 'טלפון', 'tel') + wf('contact', 'email', 'דוא"ל', 'email') + '</div>';
+  } else if (st === 2) {
+    h += wf('customer', 'deal_source', 'שיוך העסקה', 'choice', 'deal_source') + wf('customer', 'status', 'שלב הקשר', 'choice', 'customer_status') +
+      wf('customer', 'owner', 'אחראי ב-A-Q', 'choice', 'owner') + wf('customer', 'source_ref', 'מקור המידע או אסמכתה');
+  } else if (st === 3) {
+    h += '<div class="cols">' + wf('site', 'site_name', 'שם האתר או הסניף') + wf('site', 'street', 'רחוב ומספר') + wf('site', 'city', 'עיר') + wf('site', 'zip', 'מיקוד') + '</div>' + wf('site', 'access_notes', 'איך מגיעים ונכנסים', 'long');
+  } else if (st === 4) {
+    h += '<p class="muted" style="margin-top:0">שורה לכל סוג מכשיר. ניתן לדלג על שלב זה אם אין ציוד.</p>' + w.assets.map(wizAssetRow).join('') +
+      '<button type="button" class="btn primary" data-a="wizAddAsset">' + ICON.plus + ' הוספת מכשיר</button>';
+  } else if (st === 5) {
+    if (S.perm.prices) {
+      h += '<h3>מחיר ותנאי תשלום שסוכמו</h3><div class="cols">' + wf('agreement', 'item_or_arrangement', 'ההסדר שסוכם (לדוגמה: שכירות 2 מכשירים)') + wf('agreement', 'period_amount', 'סכום', 'num') + '</div>' +
+        wf('agreement', 'cycle', 'מחזור תשלום', 'choice', 'cycle') + wf('agreement', 'price_basis', 'בסיס הסכום', 'choice', 'price_basis') + wf('agreement', 'payment_method', 'אמצעי תשלום', 'choice', 'payment_method') +
+        wf('agreement', 'signed_document', 'מסמך חתום (סוג ותאריך, או "טרם נחתם")') + wf('agreement', 'terms_note', 'הערות לתנאים', 'long');
+    }
+    h += '<h3>פעולת המשך</h3><div class="cols">' + wf('customer', 'next_action', 'הפעולה הבאה') + wf('customer', 'next_action_date', 'מועד יעד', 'date') + '</div>';
+  } else {
+    var c = w.customer, k = w.contact, s = w.site;
+    var prodName = function (id) { var p = byId('Products', id); return p ? p.name : 'לא נבחר מוצר'; };
+    h += '<h3>סיכום לפני שמירה</h3><div class="kv">' +
+      [['שם הלקוח', c.display_name], ['שם משפטי', c.legal_name], ['איש קשר', [k.full_name, k.phone].filter(Boolean).join(', ')], ['שיוך', c.deal_source], ['שלב', c.status], ['אחראי', c.owner],
+        ['סניף', [s.site_name, s.street, s.city].filter(Boolean).join(', ')], ['מכשירים', w.assets.map(function (a) { return (a.qty || 1) + ' x ' + prodName(a.product_id) + (a.ownership_model ? ' (' + a.ownership_model + ')' : ''); }).join(', ')],
+        ['פעולת המשך', [c.next_action, fmtDate(c.next_action_date)].filter(Boolean).join(', ')]]
+        .map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + (x[1] ? esc(x[1]) : '<em class="muted">חסר</em>') + '</div>'; }).join('') + '</div>';
+  }
+  h += '<div id="formErr"></div><div class="wiz-nav">';
+  if (st > 0) h += '<button type="button" class="btn big" data-a="wizBack">הקודם</button>';
+  if (st < WIZ_STEPS.length - 1) h += '<button type="submit" class="btn primary big">הבא</button>';
+  else {
+    h += '<button type="button" class="btn primary big" data-a="wizSave">שמירה</button>';
+    if (S.perm.intake) h += '</div><div class="wiz-nav"><button type="button" class="btn dark big" data-a="wizSave" data-intake="1">שמירה והפקת טופס קליטה</button>';
+  }
+  h += '</div></form><div class="row end"><button class="btn sm" data-a="wizReset">ניקוי הטופס</button></div>';
+  return h;
+};
+function wizCollect() {
+  var form = document.querySelector('form[data-form="wiz"]');
+  if (!form) return;
+  setTimeout(saveWiz, 0);
+  Array.prototype.forEach.call(form.elements, function (el) {
+    if (el.dataset.g) {
+      if (el.type === 'radio') { if (el.checked) S.wiz[el.dataset.g][el.name] = el.value; }
+      else S.wiz[el.dataset.g][el.name] = el.value;
+    } else if (el.dataset.wa !== undefined) {
+      var a = S.wiz.assets[+el.dataset.wa], k = el.dataset.k || el.name;
+      if (!a) return;
+      if (el.type === 'radio') { if (el.checked) a[k] = el.value; } else a[k] = el.value;
+    }
+  });
+}
+function wizValidate() {
+  var w = S.wiz;
+  if (w.step === 0 && !String(w.customer.display_name || '').trim()) return 'לא ניתן להמשיך. יש להשלים את השדה: שם הלקוח.';
+  if (w.step === 0) {
+    var n = w.customer.display_name.trim().toLowerCase();
+    var hit = rows('Customers').filter(function (c) { return c.display_name.trim().toLowerCase() === n; })[0];
+    if (hit) return 'קיים לקוח בשם זה (' + hit.id + ').';
+  }
+  if (w.step === 1 && (w.contact.phone || w.contact.email) && !String(w.contact.full_name || '').trim()) return 'לא ניתן להמשיך. יש להשלים את השדה: שם מלא של איש הקשר.';
+  if (w.step === 1 && w.contact.phone && !intlDigits(w.contact.phone)) return 'מספר הטלפון אינו תקין. יש להזין מספר בפורמט 050-1234567.';
+  if (w.step === 4 && w.assets.some(function (a) { return !a.product_id; })) return 'לא ניתן להמשיך. יש לבחור מוצר בכל שורת מכשיר או להסיר את השורה.';
+  return '';
+}
+
+/* ======================= מוצרים, משתמשים, ייצוא ======================= */
+VIEWS.products = function () {
+  var h = backBar() + '<div class="ph"><div><h1>מוצרים</h1><div class="sub">' + rows('Products').length + ' פריטים בקטלוג</div></div>' + addBtn('Products', 'מוצר חדש') + '</div><div class="grid">';
+  rows('Products').forEach(function (p) {
+    h += '<div class="card"><div class="line"><h3>' + esc(p.name) + '</h3>' + chip(p.item_type) + '</div><div class="meta">' + esc(p.id) + (p.model ? ' · ' + esc(p.model) : '') + (p.product_group ? ' · ' + esc(p.product_group) : '') + '</div>' +
+      (p.description ? '<div class="small pre" style="margin-top:6px">' + esc(p.description) + '</div>' : '') +
+      (p.service_interval_months ? '<div class="meta">מחזור טיפול: כל ' + esc(p.service_interval_months) + ' חודשים</div>' : '') +
+      (p.service_parts ? '<div class="meta">חלקים לטיפול: ' + esc(partsText(p.service_parts)) + '</div>' : '') + dqLine(p) +
+      '<div class="row end">' + editBtn('Products', p.id) + '</div></div>';
+  });
+  return h + '</div>';
+};
+var ROLE_DESC = {
+  'מנהל': 'גישה מלאה: אישור משתמשים, קביעת הרשאות, ייצוא נתונים, וצפייה ועדכון של מחירים ותשלומים.',
+  'משרד': 'עדכון כל הנתונים, כולל מחירים ותשלומים. ללא ניהול משתמשים.',
+  'עובד': 'עדכון לקוחות, סניפים, מכשירים, שירות ומשימות, ושליחת עבודות לטכנאי. ללא צפייה במחירים ובתשלומים.',
+  'צפייה': 'צפייה בלבד, ללא אפשרות עדכון וללא צפייה במחירים ובתשלומים.'
+};
+function roleChoice(name, roles, val) {
+  return '<div class="choice roles">' + roles.map(function (r) {
+    return '<label><input type="radio" name="' + name + '" value="' + esc(r) + '"' + (r === val ? ' checked' : '') + '><span><b>' + esc(r) + '</b><small>' + esc(ROLE_DESC[r] || '') + '</small></span></label>';
+  }).join('') + '</div>';
+}
+VIEWS.users = function () {
+  if (!S.users) {
+    api('listUsers').then(function (r) { S.users = r.users; S.settings = r.settings; S.invites = r.invites || []; if (S.view === 'users') render(); }).catch(function (e) { toast(errText(e), true); });
+    return backBar() + '<h1>הגדרות</h1><div class="skel"></div><div class="skel"></div>';
+  }
+  var newRole = (S.settings && S.settings.new_user_role) || 'צפייה';
+  var pend = S.users.filter(function (u) { return u.status === 'ממתין לאישור'; }), rest = S.users.filter(function (u) { return u.status !== 'ממתין לאישור'; });
+  var card = function (u) {
+    var pending = u.status === 'ממתין לאישור';
+    return '<form class="card" data-form="user" data-id="' + esc(u.id) + '" data-role="' + esc(u.role) + '"><div class="line"><h3>' + esc(u.full_name) + '</h3>' + chip(u.status) + '</div>' +
+      '<div class="meta"><span class="ltr">' + esc(u.username) + '</span>' + (u.email ? ' · <span class="ltr">' + esc(u.email) + '</span>' : '') + (u.last_login ? ' · כניסה אחרונה ' + esc(fmtDate(u.last_login)) : '') + '</div>' +
+      (pending ? '<div class="f" style="margin:12px 0 6px"><span class="lbl-s">הרשאה</span>' + roleChoice('role', S.lists.role || [], newRole) + '</div>'
+        : '<label class="f" style="margin-top:12px"><span>הרשאה</span>' + selectHtml('role', S.lists.role, u.role, 'לא נבחר', 'data-i="roleSel"') + '<small class="muted role-desc">' + esc(ROLE_DESC[u.role] || '') + '</small></label>') +
+      (pending ? '<input type="hidden" name="status" value="פעיל">' : '<label class="f"><span>מצב</span>' + selectHtml('status', S.lists.user_status, u.status) + '</label>') +
+      '<div class="row end">' + (pending ? '<button class="btn primary" type="submit">אישור המשתמש</button><button class="btn danger sm" type="button" data-a="blockUser" data-id="' + esc(u.id) + '">דחיית ההרשמה</button>'
+        : '<button class="btn primary sm" type="submit">שמירה</button><button class="btn sm" type="button" data-a="resetPw" data-id="' + esc(u.id) + '">איפוס סיסמה</button>') + '</div></form>';
+  };
+  return backBar() + '<div class="ph"><div><h1>הגדרות</h1><div class="sub">משתמשים, הזמנות והגדרות מערכת · ' + S.users.length + ' משתמשים רשומים</div></div><button class="btn primary" data-a="inviteNew">' + ICON.mail + ' הזמנת משתמש</button></div>' +
+    '<form class="card soft" data-form="settings"><h3>הגדרות מערכת</h3>' +
+    '<label class="check"><input type="checkbox" name="self_register" value="on"' + (S.settings.self_register ? ' checked' : '') + '><span><b>הרשמה עצמית במסך הכניסה</b><br><span class="muted small">כאשר האפשרות פעילה, כל אדם יכול להירשם ולהמתין לאישור מנהל. כאשר היא כבויה, הצטרפות אפשרית רק באמצעות הזמנה.</span></span></label>' +
+    '<div class="f"><span class="lbl-s">הרשאה למשתמש חדש שמאושר</span><p class="muted small" style="margin-top:0">באישור משתמש חדש, הבחירה מתחילה מהרשאה זו וניתן לשנותה לפני האישור. הרשאת מנהל נקבעת לכל משתמש בנפרד.</p>' +
+    roleChoice('new_user_role', ['משרד', 'עובד', 'צפייה'], newRole) + '</div>' +
+    '<div class="cols"><label class="f"><span>פתיחת הכנה לטיפול (ימים לפני מועד הטיפול)</span><input class="in" name="prep_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.prep_days) + '"></label>' +
+    '<label class="f"><span>תזכורת לשיבוץ טכנאי (ימים לפני מועד הטיפול)</span><input class="in" name="tech_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.tech_days) + '"></label></div>' +
+    '<div class="row end"><button class="btn primary sm" type="submit">שמירת ההגדרות</button></div></form>' +
+    invitesHtml() +
+    '<h2>ממתינים לאישור (' + pend.length + ')</h2>' + (pend.length ? '<div class="grid">' + pend.map(card).join('') + '</div>' : '<div class="card soft muted">אין משתמשים הממתינים לאישור.</div>') +
+    '<h2>כל המשתמשים</h2><div class="grid">' + rest.map(card).join('') + '</div>';
+};
+function invitesHtml() {
+  var list = S.invites || [], open = list.filter(function (v) { return v.status === 'נשלחה'; });
+  var h = '<h2>הזמנות (' + open.length + ' פתוחות)</h2>';
+  if (!list.length) return h + '<div class="empty">לא נשלחו הזמנות. הזמנת משתמש יוצרת קישור הצטרפות אישי שבתוקף 7 ימים.</div>';
+  return h + '<div class="grid">' + list.slice(0, 12).map(function (v) {
+    var cls = v.status === 'נשלחה' ? 'b' : v.status === 'נוצל' ? 'g' : v.status === 'פג תוקף' ? 'a' : '';
+    return '<div class="card"><div class="line"><h3>' + esc(v.full_name) + '</h3><span class="chip ' + cls + '">' + esc(v.status) + '</span></div>' +
+      '<div class="meta"><bdi class="ltr">' + esc(v.email) + '</bdi> · הרשאה: <b>' + esc(v.role) + '</b></div>' +
+      '<div class="meta">' + (v.status === 'נוצל' ? 'החשבון נוצר: <bdi class="ltr">' + esc(v.used_by) + '</bdi>' : v.status === 'נשלחה' ? 'בתוקף עד ' + esc(fmtDate(String(v.expires_at).slice(0, 10))) : 'נוצרה ' + esc(fmtDate(String(v.created_at).slice(0, 10)))) + '</div>' +
+      (v.status === 'נוצל' ? '' : '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="inviteResend" data-id="' + esc(v.id) + '">שליחה מחדש</button>' +
+        (v.status === 'נשלחה' ? '<button class="btn danger sm" data-a="inviteCancel" data-id="' + esc(v.id) + '">ביטול ההזמנה</button>' : '') + '</div>') + '</div>';
+  }).join('') + '</div>';
+}
+function inviteForm(vals) {
+  vals = vals || { role: (S.settings && S.settings.new_user_role) || 'צפייה', send_mail: true };
+  openModal('<h2>הזמנת משתמש</h2><p class="muted small" style="margin-top:-6px">המוזמן יקבל קישור אישי להצטרפות. בקישור יבחר שם משתמש וסיסמה, והחשבון יהיה פעיל מיד בהרשאה שנבחרה כאן.</p>' +
+    '<form data-form="invite"><div class="cols">' +
+    '<label class="f"><span>שם מלא <i>*</i></span><input class="in" name="full_name" autocomplete="off" required value="' + esc(vals.full_name || '') + '"></label>' +
+    '<label class="f"><span>דוא"ל <i>*</i></span><input class="in" type="email" name="email" dir="ltr" autocomplete="off" required value="' + esc(vals.email || '') + '"></label>' +
+    '<label class="f"><span>טלפון (לא חובה)</span><input class="in" type="tel" name="phone" dir="ltr" autocomplete="off" value="' + esc(vals.phone || '') + '"><small class="muted">משמש לשליחת הקישור בוואטסאפ</small></label></div>' +
+    '<div class="f"><span class="lbl-s">הרשאה <i style="color:var(--red);font-style:normal">*</i></span>' + roleChoice('role', S.lists.role || [], vals.role) + '</div>' +
+    '<label class="check"><input type="checkbox" name="send_mail" value="1"' + (vals.send_mail === false ? '' : ' checked') + '><span>שליחת ההזמנה בדוא"ל</span></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">יצירת ההזמנה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function inviteResult(r, name) {
+  var v = r.invite, d = intlDigits(v.phone);
+  var msg = 'שלום ' + v.full_name + ', הוזמנת להצטרף למערכת ניהול הלקוחות של Air-Qualitee. להשלמת ההצטרפות יש להיכנס לקישור הבא (בתוקף 7 ימים, לשימוש חד פעמי):\n' + r.link;
+  openModal('<h2>' + esc(name) + '</h2>' +
+    (r.mailed ? '<div class="ok-box">ההזמנה נשלחה בדוא"ל לכתובת <bdi class="ltr">' + esc(v.email) + '</bdi>.</div>' : '<div class="note-box">ההזמנה לא נשלחה בדוא"ל. יש להעביר את הקישור למוזמן בוואטסאפ או בהעתקה.</div>') +
+    '<p class="small">הקישור בתוקף עד ' + esc(fmtDate(String(v.expires_at).slice(0, 10))) + ' ומיועד לשימוש חד פעמי. יצירת קישור חדש לאותה הזמנה מבטלת את הקישור הקודם.</p>' +
+    '<label class="f"><span>קישור ההצטרפות</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(r.link) + '</textarea></label>' +
+    '<div class="wiz-nav" style="flex-wrap:wrap">' + (d ? '<a class="btn primary big" href="https://wa.me/' + d + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' : '') +
+    '<button class="btn big" data-a="copyLink">' + ICON.copy + ' העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+function inviteDone(r, name) {
+  S.invites = [r.invite].concat((S.invites || []).filter(function (x) { return x.id !== r.invite.id; }).map(function (x) {
+    return x.email === r.invite.email && x.status === 'נשלחה' ? Object.assign({}, x, { status: 'בוטלה' }) : x;
+  }));
+  render();
+  inviteResult(r, name);
+}
+VIEWS['export'] = function () {
+  var ents = ['Customers', 'Sites', 'Contacts', 'Products', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents', 'Users', 'Log', 'Lists'];
+  return backBar() + '<h1>ייצוא נתונים</h1><p class="muted">הקבצים נשמרים במחשב ומשמשים לגיבוי או למעבר למערכת אחרת. סיסמאות אינן מיוצאות.</p>' +
+    '<button class="btn primary big" data-a="exportJson">הורדת כל הנתונים (JSON)</button><h2>קובץ CSV לכל לשונית</h2><div class="grid">' +
+    ents.map(function (e) { return '<button class="btn" data-a="exportCsv" data-ent="' + e + '">' + esc(S.titles[e] || e) + ' <span class="muted small ltr">' + e + '</span></button>'; }).join('') + '</div>';
+};
+function exportData(cb) {
+  if (S.exportCache && Date.now() - S.exportCache.t < 60000) return cb(S.exportCache.r);
+  busy(true, 'הכנת הקבצים מתבצעת...');
+  api('exportAll').then(function (r) { busy(false); S.exportCache = { t: Date.now(), r: r }; cb(r); }).catch(function (e) { busy(false); toast(errText(e), true); });
+}
+function csvCell(v) { v = String(v === null || v === undefined ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+
+/* ======================= אירועים ======================= */
+/* אישור לפעולה רגישה: משפט מלא שמסביר את ההשלכה, וכפתור בשם הפעולה */
+var CONFIRM_CB = null, CONFIRM_NO = null;
+function confirmBox(o) {
+  CONFIRM_CB = o.onOk; CONFIRM_NO = o.onCancel || null;
+  openModal('<h2>' + esc(o.title) + '</h2><p>' + esc(o.text) + '</p><div class="wiz-nav confirm"><button class="btn ' + (o.danger ? 'danger' : 'primary') + ' big" data-a="confirmOk">' + esc(o.ok) + '</button><button class="btn big" data-a="confirmNo">ביטול</button></div>');
+}
+var ACT = {
+  pwToggle: function (el) {
+    var inp = el.parentNode.querySelector('input'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    el.setAttribute('aria-pressed', show ? 'true' : 'false');
+    el.setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה');
+    el.innerHTML = (show ? ICON.eyeOff : ICON.eye) + '<span>' + (show ? 'הסתרה' : 'הצגה') + '</span>';
+  },
+  confirmOk: function () {
+    var f = CONFIRM_CB, cur = hCur(); CONFIRM_CB = null; CONFIRM_NO = null; closeModal(); H.formSnap = null;
+    if (cur && cur.m && hApi()) hAfterPop(f); else if (f) f();
+  },
+  inviteNew: function () { inviteForm(); },
+  inviteResend: function (el) {
+    busy(true, 'יצירת קישור חדש מתבצעת...');
+    api('resendInvite', { id: el.dataset.id }).then(function (r) { busy(false); inviteDone(r, 'נוצר קישור הזמנה חדש'); toast('נוצר קישור חדש. הקישור הקודם בוטל.'); })
+      .catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  inviteCancel: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'ביטול הזמנה', text: 'קישור ההזמנה יפסיק לפעול מיד, והמוזמן לא יוכל להצטרף באמצעותו. לאשר את הפעולה?', ok: 'ביטול ההזמנה', danger: true, onOk: function () {
+      busy(true);
+      api('cancelInvite', { id: id }).then(function (r) {
+        busy(false); S.invites = S.invites.map(function (x) { return x.id === r.invite.id ? r.invite : x; }); toast('ההזמנה בוטלה.'); render();
+      }).catch(function (e) { busy(false); toast(errText(e), true); });
+    } });
+  },
+  toLogin: function () { S.inv = null; clearSearch(); S.token = load('aq_token'); if (S.token) return boot(); S.view = 'login'; render(); hRecord(true); loadAuthConfig(); },
+  confirmNo: function () { var f = CONFIRM_NO; CONFIRM_CB = null; CONFIRM_NO = null; if (f) { closeModal(); f(); } else dismissModal(); },
+  guardStay: function () { var g = GUARD; GUARD = null; hideGuard(); if (g && g.stay) g.stay(); },
+  guardLeave: function () { var g = GUARD; GUARD = null; hideGuard(); if (g && g.leave) g.leave(); },
+  up: function () { if (S.view === 'customer' && S.from === 'list' && !S.drill) S.from = null; go(upTarget()); },
+  drill: function (el) { go('list', { drill: { k: el.dataset.k, v: el.dataset.v || '' } }); },
+  qf: function (el) {
+    var k = el.dataset.k, v = el.dataset.v || '';
+    if (k === 'all') S.f = { status: '', owner: S.f.owner, dq: '' };
+    else if (k === 'dq') S.f = { status: '', owner: S.f.owner, dq: S.f.dq === v ? '' : v };
+    else S.f = { status: S.f.status === v ? '' : v, owner: S.f.owner, dq: '' };
+    renderKeepScroll(); savePlace();
+  },
+  quickProduct: function (el) {
+    var form = el.closest('form');
+    S.pendingForm = { ent: form.dataset.ent, id: form.dataset.id, cid: form.dataset.cid, vals: formData(form), field: el.dataset.field };
+    openForm('Products', null, { item_type: el.dataset.field === 'product_id' ? 'מכשיר' : 'חלק חילוף' }, { quick: true, fields: ['name', 'model', 'item_type', 'service_interval_months', 'service_parts'] });
+  },
+  quickCancel: function () { reopenPending(null); },
+  partAdd: function (el) { var box = el.closest('.parts'); box.querySelector('.prows').insertAdjacentHTML('beforeend', partRow({ qty: 1 })); },
+  partDel: function (el) { var box = el.closest('.parts'); el.closest('.prow').remove(); partsSync(box); },
+  prepJob: function (el) { jobForm(byId('ServicePrep', el.dataset.id)); },
+  reload: function () { boot(); },
+  nav: function (el) {
+    var v = el.dataset.v;
+    closeMenu();
+    if (v === 'logout') return logout(false);
+    if (v === 'chpw') v = 'account';
+    if (v === 'wizard' && !S.wiz) wizInit();
+    if (v === 'users') S.users = null;
+    go(v);
+  },
+  menu: function () { if (menuOpen()) closeMenu(); else openMenu(); },
+  closeMenu: function () { closeMenu(); },
+  cust: function (el) { openCustomer(el.dataset.id, el.dataset.tab); },
+  checkAll: function () { S.f = { status: '', owner: '', dq: 'דורש בדיקה' }; S.q = ''; go('customers'); },
+  tab: function (el) { S.tab = el.dataset.t; if (S.tab === 'history') S.hist = null; renderKeepScroll(); hRecord(); },
+  close: function () { leaveModal(); },
+  edit: function (el) { openForm(el.dataset.ent, byId(el.dataset.ent, el.dataset.id)); },
+  /* טעינת הנתונים העדכניים לטופס: מביאים את הלקוח מהשרת ופותחים את הטופס מחדש */
+  reopen: function (el) {
+    var ent = el.dataset.ent, id = el.dataset.id, rec = byId(ent, id), cid = rec && rec.customer_id ? rec.customer_id : (ent === 'Customers' ? id : '');
+    var then = function () { closeModal(); H.formSnap = null; openForm(ent, byId(ent, id)); };
+    busy(true, 'הנתונים העדכניים נטענים...');
+    (cid ? loadCustomer(cid, true) : boot(true)).then(function () { busy(false); then(); }, function () { busy(false); then(); });
+  },
+  add: function (el) {
+    var d = { customer_id: S.cid };
+    if (el.dataset.site) d.site_id = el.dataset.site;
+    if (el.dataset.asset) { d.asset_id = el.dataset.asset; var a = byId('Assets', el.dataset.asset); if (a) d.site_id = a.site_id; }
+    var ent = el.dataset.ent;
+    if (ent === 'Assets' && !d.site_id) { var s = of('Sites', S.cid); if (s.length === 1) d.site_id = s[0].id; }
+    if (ent === 'Service' || ent === 'Tasks') d.status = 'פתוח';
+    if (ent === 'Service') d.opened_date = S.today;
+    if (ent === 'Products') d = {};
+    openForm(ent, null, d);
+  },
+  done: function (el) {
+    var ent = el.dataset.ent, r = byId(ent, el.dataset.id);
+    busy(true);
+    api('save', { entity: ent, id: r.id, base: r.updated_at, data: { status: 'הושלם' } }).then(function (res) {
+      busy(false); upsert(ent, res.record); S.hist = null; toast('הנתונים נשמרו.'); renderKeepScroll(); if (res.suggest) suggestNext(res.suggest);
+    }).catch(function (e) { busy(false); toast(errText(e), true); if (e && e.current) { upsert(ent, e.current); renderKeepScroll(); } });
+  },
+  applyNext: function (el) {
+    busy(true);
+    api('save', { entity: 'Assets', id: el.dataset.id, base: el.dataset.base, data: { next_service_date: el.dataset.date } }).then(function (r) {
+      busy(false); upsert('Assets', r.record); dismissModal(); toast('הנתונים נשמרו.'); renderKeepScroll();
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  intake: function (el) {
+    busy(true, 'הפקת טופס הקליטה מתבצעת...');
+    api('genIntake', { customer_id: el.dataset.id }).then(function (r) { busy(false); docReady(r, 'טופס הקליטה הופק'); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  redownload: function () { if (S.lastDoc) downloadB64(S.lastDoc.pdf_b64, S.lastDoc.filename); },
+  docOpen: function (el) {
+    busy(true, 'הכנת המסמך מתבצעת...');
+    api('getDocFile', { doc_id: el.dataset.id }).then(function (r) { busy(false); downloadB64(r.pdf_b64, r.filename); toast('הקובץ יורד למחשב.'); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  newJob: function () { if (!of('Sites', S.cid).length) return toast('לא ניתן ליצור עבודה. יש להוסיף סניף ללקוח.', true); jobForm(); },
+  showLink: function (el) { showLink(el.dataset.id); },
+  jobLink: function (el) {
+    var j = byId('Jobs', el.dataset.id), id = el.dataset.id;
+    var run = function () {
+      busy(true, 'יצירת הקישור מתבצעת...');
+      api('newJobLink', { job_id: id }).then(function (r) { busy(false); upsert('Jobs', r.job); S.links[r.job.id] = r.link; renderKeepScroll(); showLink(r.job.id); }).catch(function (e) { busy(false); toast(errText(e), true); });
+    };
+    if (!j.link_active) return run();
+    confirmBox({ title: 'יצירת קישור חדש לטכנאי', text: 'יצירת קישור חדש מבטלת את הקישור הקודם. הטכנאי יוכל להשתמש רק בקישור החדש. לאשר את הפעולה?', ok: 'יצירת קישור חדש', onOk: run });
+  },
+  jobUnlink: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'ביטול הקישור לטכנאי', text: 'לאחר ביטול הקישור הטכנאי לא יוכל לפתוח אותו. ניתן ליצור קישור חדש בכל עת. לאשר את הפעולה?', ok: 'ביטול הקישור', danger: true, onOk: function () {
+      busy(true);
+      api('cancelJobLink', { job_id: id }).then(function (r) { busy(false); upsert('Jobs', r.job); delete S.links[r.job.id]; toast('הקישור בוטל.'); renderKeepScroll(); }).catch(function (e) { busy(false); toast(errText(e), true); });
+    } });
+  },
+  jobCancel: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'ביטול העבודה', text: 'ביטול העבודה סוגר את הקישור לטכנאי. העבודה תישאר ברשימה במצב "בוטל", והכנה לטיפול שקשורה אליה תחזור למצב "בהכנה". לאשר את הפעולה?', ok: 'ביטול העבודה', danger: true, onOk: function () {
+      busy(true);
+      api('cancelJob', { job_id: id }).then(function (r) { busy(false); upsert('Jobs', r.job); toast('העבודה בוטלה.'); renderKeepScroll(); }).catch(function (e) { busy(false); toast(errText(e), true); });
+    } });
+  },
+  jobReport: function (el) {
+    busy(true, 'הפקת הדו"ח מתבצעת...');
+    api('genInstallReport', { job_id: el.dataset.id }).then(function (r) { busy(false); docReady(r, 'הדו"ח הופק'); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  copyLink: function () {
+    var t = $('linkText');
+    t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { toast('הקישור הועתק.'); }, function () { toast('לא ניתן להעתיק אוטומטית. יש לסמן את הקישור ולהעתיק ידנית.', true); });
+    else toast(ok ? 'הקישור הועתק.' : 'לא ניתן להעתיק אוטומטית. יש לסמן את הקישור ולהעתיק ידנית.', !ok);
+  },
+  wizBack: function () { wizCollect(); S.wiz.step--; render(); window.scrollTo(0, 0); hRecord(); },
+  wizAddAsset: function () { wizCollect(); S.wiz.assets.push({ qty: 1, ownership_model: '' }); renderKeepScroll(); },
+  wizDelAsset: function (el) { wizCollect(); S.wiz.assets.splice(+el.dataset.i, 1); renderKeepScroll(); },
+  wizReset: function () { confirmBox({ title: 'ניקוי הטופס', text: 'כל הנתונים שהוזנו בטופס יימחקו. לאשר את הפעולה?', ok: 'ניקוי הטופס', danger: true, onOk: function () { wizInit(); render(); } }); },
+  wizSave: function (el) {
+    wizCollect();
+    var w = S.wiz, intake = !!el.dataset.intake;
+    if (!String(w.customer.display_name || '').trim()) { w.step = 0; render(); $('formErr').innerHTML = '<div class="err-box">לא ניתן להמשיך. יש להשלים את השדה: שם הלקוח.</div>'; return; }
+    busy(true, 'שמירת הלקוח מתבצעת...');
+    api('createCustomer', { customer: w.customer, contact: w.contact, site: w.site, assets: w.assets, agreement: w.agreement }).then(function (r) {
+      return boot(true).then(function () {
+        S.wiz = null; saveWiz();
+        openCustomer(r.customer_id, intake ? 'docs' : 'details');
+        toast('הלקוח נשמר במערכת.');
+        if (intake) ACT.intake({ dataset: { id: r.customer_id } });
+      });
+    }).catch(function (e) { busy(false); $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; });
+  },
+  blockUser: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'דחיית הרשמה', text: 'המשתמש יסומן כחסום ולא יוכל להתחבר למערכת. לאשר את הפעולה?', ok: 'דחיית ההרשמה', danger: true, onOk: function () {
+      busy(true);
+      api('updateUser', { id: id, status: 'חסום' }).then(function (r) {
+        busy(false); S.users = S.users.map(function (x) { return x.id === r.user.id ? r.user : x; }); toast('ההרשמה נדחתה.'); render();
+      }).catch(function (x) { busy(false); toast(errText(x), true); });
+    } });
+  },
+  jobNext: function (el) {
+    var j = byId('Jobs', el.dataset.id), list = jobNextPreview(j);
+    openModal('<h2>עדכון מועד הטיפול הבא</h2><p>ביקור השירות הסתיים ב-' + esc(fmtDate(String(j.completed_at).slice(0, 10))) + '. מועד הטיפול הבא המוצע לכל מכשיר:</p>' +
+      list.map(function (x) { return '<div class="item" style="cursor:default"><span><b>' + esc(assetLabel(x.a)) + '</b><br><span class="muted small">כל ' + x.m + ' חודשים' + (x.a.next_service_date ? ', המועד הרשום כעת: ' + esc(fmtDate(x.a.next_service_date)) : '') + '</span></span><b>' + esc(fmtDate(x.next)) + '</b></div>'; }).join('') +
+      '<div class="wiz-nav"><button class="btn primary big" data-a="jobNextApply" data-id="' + esc(j.id) + '">עדכון המועדים</button><button class="btn big" data-a="close">ביטול</button></div>');
+  },
+  jobNextApply: function (el) {
+    busy(true);
+    api('jobNextService', { job_id: el.dataset.id }).then(function (r) {
+      busy(false); r.assets.forEach(function (a) { upsert('Assets', a); }); S.hist = null; dismissModal(); toast('הנתונים נשמרו.'); renderKeepScroll();
+    }).catch(function (x) { busy(false); toast(errText(x), true); });
+  },
+  resetPw: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'איפוס סיסמה', text: 'איפוס הסיסמה מבטל את הסיסמה הנוכחית ומנתק את המשתמש מהמערכת. תוצג סיסמה זמנית, והמשתמש יידרש לבחור סיסמה חדשה בכניסה הבאה. לאשר את הפעולה?', ok: 'איפוס הסיסמה', danger: true, onOk: function () { ACT.doResetPw(id); } });
+  },
+  doResetPw: function (id) {
+    busy(true);
+    api('resetPassword', { id: id }).then(function (r) {
+      busy(false);
+      openModal('<h2>סיסמה זמנית</h2><p>הסיסמה הזמנית מוצגת פעם אחת בלבד ויש למסור אותה למשתמש. בכניסה הבאה יידרש המשתמש לבחור סיסמה חדשה.</p>' +
+        '<div class="card soft" style="font-size:28px;font-weight:700;text-align:center;letter-spacing:2px" dir="ltr">' + esc(r.temp) + '</div><div class="wiz-nav"><button class="btn primary big" data-a="close">סגירה</button></div>');
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  exportJson: function () {
+    exportData(function (r) {
+      var out = { exported_at: r.exported_at, source: 'Air-Qualitee CRM', entities: {} };
+      Object.keys(r.tables).forEach(function (e) { var t = r.tables[e]; out.entities[e] = t.rows.map(function (row) { var o = {}; t.keys.forEach(function (k, i) { o[k] = row[i]; }); return o; }); });
+      downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), 'air-qualitee-crm-' + S.today + '.json');
+      toast('הקובץ יורד למחשב.');
+    });
+  },
+  exportCsv: function (el) {
+    exportData(function (r) {
+      var t = r.tables[el.dataset.ent];
+      var csv = '﻿' + [t.keys].concat(t.rows).map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), el.dataset.ent + '-' + S.today + '.csv');
+      toast('הקובץ יורד למחשב.');
+    });
+  }
+};
+
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-a]');
+  if (!el) {
+    if (menuOpen() && !e.target.closest('#umenu')) closeMenu();
+    if (e.target.classList && e.target.classList.contains('modal') && !$('guard').innerHTML) leaveModal();
+    return;
+  }
+  var fn = ACT[el.dataset.a];
+  if (menuOpen() && !el.closest('#umenu') && el.dataset.a !== 'menu') closeMenu();
+  if (fn) { e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el.dataset.i === 'q') { S.q = el.value; drawResults(); clearTimeout(savePlace.t); savePlace.t = setTimeout(savePlace, 400); }
+  if (el.closest && el.closest('form[data-form="wiz"]')) { clearTimeout(saveWiz.t); saveWiz.t = setTimeout(wizCollect, 500); }
+  var pf = el.form;
+  if (pf && pf.dataset.pwform) pwUpdate(pf);
+});
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.dataset.i === 'f') { S.f[el.name] = el.value; drawResults(); savePlace(); }
+  if (el.dataset.i === 'jobSite') $('jobAssets').innerHTML = jobAssetsHtml(el.value);
+  if (el.dataset.part) partsSync(el.closest('.parts'));
+  if (el.dataset.i === 'roleSel') { var d = el.parentNode.querySelector('.role-desc'); if (d) d.textContent = ROLE_DESC[el.value] || ''; }
+  if (el.dataset.wa !== undefined && (el.dataset.k === 'ownership_model' || el.name === 'product_id')) { wizCollect(); renderKeepScroll(); }
+});
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'TR' && e.target.dataset.a) { e.preventDefault(); e.target.click(); return; }
+  if (e.key !== 'Escape') return;
+  if (menuOpen()) { closeMenu(); $('ubtn').focus(); return; }
+  if ($('guard').innerHTML) return ACT.guardStay();
+  if (modalOpen()) leaveModal();
+});
+document.addEventListener('submit', function (e) {
+  var form = e.target, kind = form.dataset.form;
+  e.preventDefault();
+  var err = function (m) { var b = $('authErr') || $('formErr'); if (b) b.innerHTML = '<div class="err-box">' + esc(m) + '</div>'; };
+  if (form.querySelector('.pw')) pwHideAll(form);
+  if (kind === 'login') {
+    busy(true, 'ההתחברות מתבצעת...');
+    gs('login', form.elements.ident.value, form.elements.pw.value).then(function (r) {
+      busy(false);
+      if (!r.ok) return err(r.message);
+      S.token = r.token; store('aq_token', r.token); S.authMsg = ''; S.view = 'home';
+      /* קישור ישיר (למשל לכרטיס לקוח) שנפתח לפני הכניסה: ממשיכים אליו אחרי הכניסה */
+      if (S.deep) { try { history.replaceState(null, '', '#' + hashOf(S.deep)); } catch (x) {} S.deep = null; S.placeDone = false; boot(false, true); } else boot();
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'register') {
+    var d = formData(form);
+    if (d.password !== d.password2) return err('הסיסמאות שהוזנו אינן תואמות.');
+    if (pwFailures(d.password, d.username, d.email).length) return err('הסיסמה אינה עומדת בדרישות. יש לעבור על רשימת הדרישות שמתחת לשדה הסיסמה.');
+    busy(true);
+    gs('register', d).then(function (r) {
+      busy(false);
+      if (!r.ok) return err(r.message);
+      S.view = 'login';
+      S.authMsg = r.first ? 'ההרשמה הושלמה. המשתמש הוגדר כמנהל הראשון של המערכת, וניתן להתחבר.' : 'ההרשמה התקבלה. הכניסה למערכת תתאפשר לאחר אישור מנהל.';
+      render(); hRecord(true); loadAuthConfig();
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'chpw') {
+    var c = formData(form);
+    if (c.password !== c.password2) return err('הסיסמאות החדשות שהוזנו אינן תואמות.');
+    busy(true);
+    api('changePassword', { old: c.old, password: c.password }).then(function (r) {
+      busy(false); S.token = r.token; store('aq_token', r.token); toast('הסיסמה הוחלפה.');
+      if (S.me && S.me.mustChange) { S.me.mustChange = false; S.view = 'home'; boot(); } else { form.reset(); pwUpdate(form); }
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'save') {
+    saveForm(form);
+  } else if (kind === 'job') {
+    var j = formData(form);
+    if (!j.technician_name.trim()) return err('לא ניתן ליצור קישור. יש להשלים את השדה: שם הטכנאי.');
+    busy(true, 'יצירת הקישור מתבצעת...');
+    api('createJob', { customer_id: S.cid, site_id: j.site_id, job_type: j.job_type, scheduled_at: j.scheduled_at, technician_name: j.technician_name, technician_phone: j.technician_phone, asset_ids: j.asset_ids || [], prep_id: form.dataset.prep || '' }).then(function (r) {
+      busy(false); upsert('Jobs', r.job); if (r.prep) upsert('ServicePrep', r.prep); S.links[r.job.id] = r.link; S.hist = null; renderKeepScroll(); showLink(r.job.id);
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'wiz') {
+    wizCollect();
+    var m = wizValidate();
+    if (m) return err(m);
+    S.wiz.step++;
+    render(); window.scrollTo(0, 0); hRecord();
+  } else if (kind === 'invite') {
+    var iv = formData(form);
+    var payload = { full_name: iv.full_name, email: iv.email, phone: iv.phone, role: iv.role, send_mail: (iv.send_mail || []).length > 0 };
+    var sendInv = function (confirmAdmin) {
+      payload.confirm_admin = confirmAdmin;
+      busy(true, 'יצירת ההזמנה מתבצעת...');
+      api('createInvite', payload).then(function (r) { busy(false); H.formSnap = null; inviteDone(r, 'ההזמנה נוצרה'); })
+        .catch(function (x) { busy(false); if ($('formErr')) err(errText(x)); else { toast(errText(x), true); inviteForm(payload); } });
+    };
+    if (!iv.role) return err('לא ניתן ליצור הזמנה. יש לבחור הרשאה.');
+    if (iv.role === 'מנהל') {
+      return confirmBox({ title: 'הזמנה בהרשאת מנהל', text: 'הרשאת מנהל מאפשרת ניהול משתמשים והרשאות, צפייה בכל הנתונים הכספיים וייצוא מלא של הנתונים. לאשר יצירת הזמנה בהרשאת מנהל?', ok: 'אישור ההזמנה',
+        onOk: function () { sendInv(true); }, onCancel: function () { inviteForm(payload); } });
+    }
+    sendInv(false);
+  } else if (kind === 'inviteAccept') {
+    var ia = formData(form);
+    if (ia.password !== ia.password2) return err('הסיסמאות שהוזנו אינן תואמות.');
+    if (pwFailures(ia.password, ia.username, form.dataset.email).length) return err('הסיסמה אינה עומדת בדרישות. יש לעבור על רשימת הדרישות שמתחת לשדה הסיסמה.');
+    busy(true, 'יצירת החשבון מתבצעת...');
+    gs('inviteAccept', S.inv.token, { username: ia.username, password: ia.password }).then(function (r) {
+      busy(false);
+      if (!r.ok) return err(r.message);
+      S.inv = null; clearSearch();
+      S.token = r.token; store('aq_token', r.token); S.view = 'home';
+      boot().then(function () { toast('החשבון נוצר והכניסה למערכת בוצעה.'); });
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'settings') {
+    var st = formData(form);
+    busy(true);
+    api('setSettings', { new_user_role: st.new_user_role, prep_days: st.prep_days, tech_days: st.tech_days, self_register: (st.self_register || []).length > 0 }).then(function (r) {
+      busy(false); S.settings = r.settings; toast('ההגדרות נשמרו.'); render();
+    }).catch(function (x) { busy(false); toast(errText(x), true); });
+  } else if (kind === 'user') {
+    var u = formData(form), uid = form.dataset.id;
+    var send = function (confirmAdmin) {
+      busy(true);
+      api('updateUser', { id: uid, role: u.role, status: u.status, confirm_admin: confirmAdmin }).then(function (r) {
+        busy(false);
+        S.users = S.users.map(function (x) { return x.id === r.user.id ? r.user : x; });
+        toast('הנתונים נשמרו.'); render();
+      }).catch(function (x) { busy(false); toast(errText(x), true); });
+    };
+    if (u.role === 'מנהל' && form.dataset.role !== 'מנהל') {
+      return confirmBox({ title: 'הענקת הרשאת מנהל', text: 'הענקת הרשאת מנהל מאפשרת ניהול משתמשים והרשאות, צפייה בכל הנתונים הכספיים וייצוא מלא של הנתונים. לאשר את הפעולה?', ok: 'אישור הענקת הרשאה', onOk: function () { send(true); } });
+    }
+    send(false);
+  }
+});
+
+/* ======================= סנכרון בין משתמשים =======================
+   כל 20 שניות, רק כשהלשונית גלויה, נשלחת בדיקה קלה (changes) עם מספר הגרסה האחרון.
+   אין שינוי: חוזר רק מספר הגרסה. יש שינוי: מתעדכנים ברקע הרשימה, לוח הבקרה והלקוח הפתוח, בלי לקטוע הקלדה.
+   טופס פתוח שהרשומה שלו השתנתה אצל משתמש אחר מקבל אזהרה, ומה שהוקלד נשאר עד שהמשתמש בוחר. */
+var SYNC = { busy: false, ms: window.__AQ_POLL_MS || 20000, viewers: [] };
+function myLabel() { return S.me ? (S.me.full_name || S.me.username) : ''; }
+function syncSoon() { setTimeout(function () { syncNow(true); }, 300); }
+function syncNow(force) {
+  if (!S.token || !S.me || S.me.mustChange || SYNC.busy) return;
+  if (!force && document.visibilityState !== 'visible') return;
+  SYNC.busy = true;
+  var cid = S.view === 'customer' ? S.cid : '';
+  gs('api', S.token, 'changes', { since: S.ver, cid: cid || '' }).then(function (r) {
+    SYNC.busy = false;
+    if (!r || !r.ok) { if (r && r.error === 'auth') logout(true); return; }
+    if (cid && S.view === 'customer' && S.cid === cid) showPresence(r.viewers || []);
+    if (r.ver === S.ver) return;
+    applyChanges(r);
+  }, function () { SYNC.busy = false; });
+}
+function applyChanges(r) {
+  var ch = r.changes || [], me = myLabel(), full = !!r.full;
+  formStaleCheck(ch);
+  /* לקוחות אחרים שנטענו בעבר יתרעננו בפתיחה הבאה */
+  ch.forEach(function (x) { if (x.c && S.loaded[x.c] && x.c !== S.cid) S.loaded[x.c] = -1; });
+  if (full) Object.keys(S.loaded).forEach(function (k) { if (k !== S.cid) S.loaded[k] = -1; });
+  var open = S.view === 'customer' ? S.cid : '';
+  var mine = ch.filter(function (x) { return open && x.c === open; });
+  var others = mine.filter(function (x) { return x.by && x.by !== me; });
+  boot(true).then(function () {
+    if (open && (full || mine.length)) {
+      loadCustomer(open, true).then(function () {
+        if (others.length && S.view === 'customer' && S.cid === open) toast('הנתונים עודכנו על ידי ' + others[others.length - 1].by + ' לפני רגע.');
+      }).catch(function () {});
+    }
+  });
+}
+/* אזהרה בתוך טופס פתוח כשהרשומה עודכנה אצל משתמש אחר */
+function formStaleCheck(ch) {
+  var f = document.querySelector('#modal form[data-form="save"]');
+  if (!f || !f.dataset.id) return;
+  var hit = null, me = myLabel();
+  ch.forEach(function (x) { if (x.e === f.dataset.ent && x.id === f.dataset.id && x.by !== me && x.at !== f.dataset.base) hit = x; });
+  if (!hit || f.querySelector('.stale-warn')) return;
+  var w = document.createElement('div');
+  w.className = 'stale-warn';
+  w.setAttribute('role', 'alert');
+  w.innerHTML = '<b>רשומה זו עודכנה על ידי ' + esc(hit.by) + ' בזמן שערכת.</b> שמירה תידחה. ניתן לטעון את הנתונים העדכניים.' +
+    '<div class="row" style="margin-top:8px"><button type="button" class="btn sm dark" data-a="reopen" data-ent="' + esc(f.dataset.ent) + '" data-id="' + esc(f.dataset.id) + '">טעינת הנתונים העדכניים</button></div>';
+  f.insertBefore(w, f.firstChild);
+}
+/* נוכחות: מי עוד צופה כרגע בכרטיס הלקוח */
+function presenceHtml() {
+  var v = SYNC.viewers || [];
+  if (!v.length || S.view !== 'customer') return '';
+  return '<div class="presence"><span class="dot" aria-hidden="true"></span>' + esc(v.join(', ')) + (v.length > 1 ? ' צופים' : ' צופה') + ' בלקוח זה</div>';
+}
+function showPresence(list) {
+  var same = JSON.stringify(list) === JSON.stringify(SYNC.viewers);
+  SYNC.viewers = list;
+  if (!same && $('presence')) $('presence').innerHTML = presenceHtml();
+}
+setInterval(function () { syncNow(false); }, SYNC.ms);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(true); });
+window.addEventListener('focus', function () { syncNow(false); });
+
+start();
 </script>
 </body>
 </html>

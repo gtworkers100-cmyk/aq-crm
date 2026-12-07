@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-Qualitee: דו"ח טכנאי</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1d30;--navy3:#22466b;--teal:#16B39A;--teal-soft:#e3f6f2;--blue:#1a73c8;--blue-soft:#e8f1fb;--bg:#f4f6f9;--line:#dfe5ec;--surface:#f6f8fb;--muted:#4a5b6d;--shadow:0 1px 2px rgba(11,29,48,.06),0 1px 1px rgba(11,29,48,.04);--red:#b42318;--red-soft:#fdecea;--green:#0b6b4f;--green-soft:#e2f5ec;--amber-soft:#fff3d1}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--navy)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+body{font-family:'Heebo',Arial,sans-serif;font-size:19px;line-height:1.5;direction:rtl;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--navy);color:#fff;padding:12px 16px;font-weight:700;font-size:21px;display:flex;align-items:center;gap:10px;min-height:56px}
+.top .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--blue));display:inline-block}
+.top b{color:var(--teal)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:26px;margin:6px 0}
+h2{font-size:22px;margin:0 0 10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;background:#fff;box-shadow:var(--shadow)}
+.card.soft{background:var(--surface);box-shadow:none}
+.muted{color:var(--muted)}
+.small{font-size:16px}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+.kv div{padding:5px 0;border-bottom:1px solid #eceff3;overflow-wrap:anywhere}
+.kv span{display:block;font-size:14px;color:var(--muted);font-weight:500}
+.btn{display:block;width:100%;min-height:60px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:19px;box-shadow:var(--shadow);cursor:pointer;text-align:center;text-decoration:none;margin:8px 0}
+.btn.primary{background:var(--teal);border-color:var(--teal)}
+.btn:hover{border-color:var(--navy3)}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.sm{display:inline-block;width:auto;min-height:48px;font-size:17px;padding:8px 16px;margin:4px 0}
+.btn.danger{border-color:#e7b4ae;color:var(--red)}
+label.f{display:block;margin:0 0 14px}
+label.f>span,.lbl{display:block;font-weight:500;margin-bottom:6px}
+.in{width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:19px}
+.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+textarea.in{min-height:110px}
+.choice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.choice label{flex:1 1 130px;position:relative}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:500;cursor:pointer;background:#fff}
+.choice input:checked+span{border-color:var(--teal);background:var(--teal-soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--teal)}
+.choice input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.thumbs .ph{border-top:1px solid var(--line);padding:12px 0}
+.thumbs .ph:first-child{border-top:0;padding-top:0}
+.thumbs img{display:block;width:100%;height:200px;object-fit:contain;border-radius:10px;background:#eceff3;margin-bottom:10px}
+.thumbs .num{font-weight:700;margin-bottom:6px}
+.sig{width:100%;height:180px;border:2px dashed var(--navy);border-radius:12px;background:#fff;touch-action:none;display:block}
+.err{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:500;margin:10px 0}
+.ok{background:var(--green-soft);color:var(--green);border-radius:12px;padding:16px;font-weight:700;font-size:22px;text-align:center}
+.note{background:var(--amber-soft);border-radius:12px;padding:10px 14px;margin:10px 0}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.progress{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+.progress div{border:2px solid var(--teal);border-radius:16px;padding:20px 24px;font-size:22px;font-weight:700;background:#fff;max-width:420px}
+.bar{height:12px;background:#eceff3;border-radius:12px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:0}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="top"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
+<div class="wrap" id="app"><div class="card soft">פרטי העבודה נטענים...</div></div>
+<div id="progress" class="progress hidden"><div><span id="progText">השליחה מתבצעת...</span><div class="bar"><i id="progBar"></i></div></div></div>
+
+<script>
+/* הגנה מהטמעה: הדף לא פועל בתוך מסגרת של אתר אחר. מוצג קישור לפתיחה בחלון מלא (לחיצה נדרשת בדפדפנים חדשים),
+   ובמקביל נעשה ניסיון לעבור לחלון הראשי. הטעינה נעצרת, כך שהמערכת עצמה לא רצה בתוך המסגרת. */
+(function () {
+  if (window.top === window.self) return;
+  window.__AQ_BLOCKED = true;
+  var u = window.location.href.replace(/[<>"']/g, '');
+  document.write('<div style="font-family:Arial;direction:rtl;padding:24px;max-width:460px;margin:auto;text-align:center"><p>דו"ח הטכנאי אינו זמין בתוך מסגרת של אתר אחר.</p>' +
+    '<a id="openTop" href="' + u + '" target="_top" rel="noopener" style="display:block;padding:14px;border-radius:10px;background:#16B39A;color:#0b1d30;font-weight:bold;text-decoration:none">פתיחה בחלון מלא</a></div>');
+  try { window.top.location.href = u; } catch (e) {}
+  if (window.stop) window.stop();
+})();
+</script>
+<script>
+/* מסך הטכנאי. כתוב ב-JavaScript פשוט כדי שיעבוד גם בטלפונים ישנים. */
+var TOKEN = (/[?&]job=([a-f0-9]{64})(?:&|$)/.exec(window.location.search) || [])[1] || (/[?&]job=/.test(window.location.search) ? 'bad' : '');
+var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
+/* קריאה לשרת: POST אחד עם text/plain (בלי preflight ובלי עוגיות), ב-XMLHttpRequest כדי שיעבוד גם בטלפונים ישנים.
+   אותו ממשק כמו קודם: RUN().withSuccessHandler(..).withFailureHandler(..).techLoad(TOKEN).
+   טעינת העבודה מקבלת ניסיון חוזר אחד בשגיאת רשת. שליחה לא חוזרת אוטומטית. */
+function rpc(fn, args, ok, bad, retry) {
+  var x = new XMLHttpRequest();
+  x.open('POST', API, true);
+  x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+  x.withCredentials = false;
+  x.timeout = fn === 'techLoad' ? 30000 : 120000;
+  var failed = function () { if (retry) { setTimeout(function () { rpc(fn, args, ok, bad, false); }, 900); } else if (bad) bad(); };
+  x.onload = function () {
+    var j = null;
+    try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status !== 200 || !j) { failed(); return; }
+    if (!j.ok) { if (ok) ok({ ok: false, message: j.message }); return; }
+    if (ok) ok(j.result);
+  };
+  x.onerror = failed;
+  x.ontimeout = failed;
+  x.send(JSON.stringify({ fn: fn, args: args }));
+}
+function RUN() {
+  var h = { ok: null, bad: null }, b = {};
+  b.withSuccessHandler = function (f) { h.ok = f; return b; };
+  b.withFailureHandler = function (f) { h.bad = f; return b; };
+  b.techLoad = function () { rpc('techLoad', Array.prototype.slice.call(arguments), h.ok, h.bad, true); };
+  b.uploadJobPhoto = function () { rpc('uploadJobPhoto', Array.prototype.slice.call(arguments), h.ok, h.bad, false); };
+  b.techFinalize = function () { rpc('techFinalize', Array.prototype.slice.call(arguments), h.ok, h.bad, false); };
+  return b;
+}
+var J = null;
+var T = { assets: [], extra: [], photos: [], install_status: '', function_check: '', training: '', notes: '', installer_name: '', receiver_name: '', no_sig_reason: '' };
+var SIG = {};
+var UP = {};
+var DRAFT_KEY = 'aq_tech_' + TOKEN.slice(0, 16);
+var CAPTIONS = ['מבט רחב על מיקום ההתקנה', 'תקריב של המכשיר המותקן', 'לוחית זיהוי ומספר יצרן', 'תמונה נוספת'];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4].replace(/^\s+/, '').slice(0, 5) : '') : String(s || ''); }
+function fmtPhone(p) { var m = /^\+972(\d{8,9})$/.exec(String(p || '')); if (!m) return String(p || ''); var d = '0' + m[1]; return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 2) + '-' + d.slice(2); }
+function telDigits(p) { var d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) return d; if (d.charAt(0) === '0') return '972' + d.slice(1); return ''; }
+function choice(name, list, val) {
+  var h = '<div class="choice" role="radiogroup">';
+  for (var i = 0; i < list.length; i++) h += '<label><input type="radio" name="' + name + '" value="' + esc(list[i]) + '"' + (list[i] === val ? ' checked' : '') + '><span>' + esc(list[i]) + '</span></label>';
+  return h + '</div>';
+}
+function saveDraft() {
+  try {
+    var d = { assets: T.assets, extra: T.extra, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes, installer_name: T.installer_name, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {}
+}
+function loadDraft() {
+  try { var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) for (var k in d) T[k] = d[k]; } catch (e) {}
+}
+
+function fail(msg) {
+  $('app').innerHTML = '<h1>לא ניתן לפתוח את העבודה</h1><div class="err">' + esc(msg) + '</div><p class="muted">ניתן לפנות למשרד לקבלת קישור חדש.</p>';
+}
+function start() {
+  if (!/^[a-f0-9]{64}$/.test(TOKEN)) { fail('הקישור אינו תקין.'); return; }
+  RUN().withSuccessHandler(function (r) {
+    if (!r || !r.ok) { fail(r && r.message ? r.message : 'הקישור אינו בתוקף.'); return; }
+    J = r.job;
+    T.assets = [];
+    for (var i = 0; i < J.assets.length; i++) {
+      var a = J.assets[i];
+      T.assets.push({ asset_id: a.asset_id, serial_number: a.serial_number || '', location_in_site: a.location_in_site || '', result: '', note: '' });
+    }
+    T.installer_name = J.technician_name || '';
+    loadDraft();
+    render();
+  }).withFailureHandler(function () { fail('אין חיבור לאינטרנט. יש לנסות שנית בעוד מספר דקות.'); }).techLoad(TOKEN);
+}
+
+function assetCard(a, i, isExtra) {
+  var info = '';
+  if (isExtra) {
+    var opts = '<option value="">בחירת מוצר</option>';
+    for (var p = 0; p < J.products.length; p++) opts += '<option value="' + esc(J.products[p].id) + '"' + (J.products[p].id === a.product_id ? ' selected' : '') + '>' + esc(J.products[p].name) + '</option>';
+    info = '<label class="f"><span>מכשיר</span><select class="in" data-x="' + i + '" name="product_id">' + opts + '</select></label>';
+  }
+  var pa = isExtra ? null : J.assets[i];
+  var key = isExtra ? 'data-x="' + i + '"' : 'data-d="' + i + '"';
+  return '<div class="card"><h2>' + (isExtra ? 'מכשיר שנוסף בשטח' : esc(pa.product_name || 'מכשיר')) + '</h2>' +
+    (isExtra ? '' : '<div class="muted small" style="margin:-6px 0 10px">' + esc(pa.asset_id) + (pa.model && pa.model !== pa.product_name ? ' · ' + esc(pa.model) : '') + '</div>') + info +
+    '<label class="f"><span>מספר יצרן (מלוחית הזיהוי)</span><input class="in" dir="ltr" ' + key + ' name="serial_number" value="' + esc(a.serial_number) + '" autocomplete="off"></label>' +
+    '<label class="f"><span>מיקום מדויק (קומה, חדר ונקודה)</span><input class="in" ' + key + ' name="location_in_site" value="' + esc(a.location_in_site) + '" placeholder="לדוגמה: מעל פינת הטיגון"></label>' +
+    '<span class="lbl">תוצאה</span>' + choice((isExtra ? 'xres_' : 'dres_') + i, J.lists.device_result, a.result) +
+    '<label class="f"><span>הערה (רשות)</span><input class="in" ' + key + ' name="note" value="' + esc(a.note) + '"></label>' +
+    (isExtra ? '<button type="button" class="btn sm danger" data-act="delExtra" data-i="' + i + '">הסרת המכשיר</button>' : '') + '</div>';
+}
+function photoList() {
+  if (!T.photos.length) return '<p class="muted small">לא צורפו תמונות.</p>';
+  var h = '';
+  for (var i = 0; i < T.photos.length; i++) {
+    var p = T.photos[i], opts = '';
+    for (var c = 0; c < CAPTIONS.length; c++) opts += '<option' + (CAPTIONS[c] === p.preset ? ' selected' : '') + '>' + esc(CAPTIONS[c]) + '</option>';
+    h += '<div class="ph"><div class="num">תמונה ' + (i + 1) + '</div><img src="' + p.data + '" alt="תמונה ' + (i + 1) + '"><div>' +
+      '<label class="f" style="margin-bottom:8px"><span>תיאור התמונה</span><select class="in" data-p="' + i + '" name="preset">' + opts + '</select></label>' +
+      '<label class="f" style="margin-bottom:8px"><span>מכשיר או מיקום</span><input class="in" data-p="' + i + '" name="detail" value="' + esc(p.detail) + '"></label>' +
+      '<button type="button" class="btn sm danger" data-act="delPhoto" data-i="' + i + '">מחיקת התמונה</button></div></div>';
+  }
+  return h;
+}
+function render() {
+  var isService = J.job_type === 'שירות';
+  var phone = telDigits(J.contact_phone);
+  var h = '<h1>דו"ח ' + (isService ? 'שירות' : 'התקנה') + '</h1>' +
+    '<div class="card soft"><div class="kv">' +
+    '<div><span>לקוח</span><b>' + esc(J.customer_name) + '</b></div>' +
+    '<div><span>סניף</span>' + esc(J.site_name) + '</div>' +
+    '<div><span>כתובת</span>' + (J.address ? esc(J.address) : '<em class="muted">לא צוינה</em>') + '</div>' +
+    (J.access_notes ? '<div><span>איך מגיעים</span>' + esc(J.access_notes) + '</div>' : '') +
+    '<div><span>איש קשר באתר</span>' + (J.contact_name ? esc(J.contact_name) : '<em class="muted">לא צוין</em>') + (J.contact_phone ? '<div dir="ltr" style="text-align:right">' + esc(fmtPhone(J.contact_phone)) + '</div>' : '') + '</div>' +
+    (J.scheduled_at ? '<div><span>מועד</span>' + esc(fmtDate(J.scheduled_at)) + '</div>' : '') + '</div>' +
+    (phone ? '<a class="btn" href="tel:+' + phone + '">חיוג לאיש הקשר</a>' : '') + '</div>' +
+    '<form id="f" autocomplete="off">' +
+    '<h2>1. המכשירים</h2>';
+  for (var i = 0; i < T.assets.length; i++) h += assetCard(T.assets[i], i, false);
+  for (var x = 0; x < T.extra.length; x++) h += assetCard(T.extra[x], x, true);
+  h += '<button type="button" class="btn" data-act="addExtra">הוספת מכשיר שאינו ברשימה</button>' +
+    '<h2 style="margin-top:22px">2. בדיקות</h2><div class="card">' +
+    '<span class="lbl">מצב ' + (isService ? 'העבודה' : 'ההתקנה') + '</span>' + choice('install_status', J.lists.install_status, T.install_status) +
+    '<span class="lbl">הפעלה ובדיקת תפקוד</span>' + choice('function_check', J.lists.function_check, T.function_check) +
+    '<span class="lbl">הדרכה לאיש הקשר</span>' + choice('training', J.lists.training, T.training) + '</div>' +
+    '<h2>3. הערות</h2><div class="card"><label class="f"><span>הערות, ליקויים ופעולת המשך</span><textarea class="in" name="notes" data-t="1">' + esc(T.notes) + '</textarea></label></div>' +
+    '<h2>4. תמונות (עד ' + J.max_photos + ')</h2><div class="card">' + (T.photoErr ? '<div class="err">' + esc(T.photoErr) + '</div>' : '') + '<div class="thumbs" id="thumbs">' + photoList() + '</div>' +
+    (T.photos.length < J.max_photos ? '<div class="btn primary file-btn">צילום תמונה<input type="file" accept="image/*" capture="environment" id="cam"></div>' +
+      '<div class="btn file-btn">בחירה מהגלריה<input type="file" accept="image/*" id="gal" multiple></div>' : '<p class="muted small">צורף המספר המרבי של תמונות.</p>') + '</div>' +
+    '<h2>5. אישור מסירה</h2><div class="card">' +
+    '<label class="f"><span>שם המתקין</span><input class="in" name="installer_name" data-t="1" value="' + esc(T.installer_name) + '"></label>' +
+    '<span class="lbl">חתימת המתקין (באצבע)</span><canvas class="sig" id="sig_installer"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_installer">ניקוי החתימה</button>' +
+    '<label class="f" style="margin-top:16px"><span>שם מקבל הציוד</span><input class="in" name="receiver_name" data-t="1" value="' + esc(T.receiver_name) + '"></label>' +
+    '<span class="lbl">חתימת מקבל הציוד (באצבע)</span><canvas class="sig" id="sig_receiver"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_receiver">ניקוי החתימה</button>' +
+    '<label class="f" style="margin-top:16px"><span>סיבה להיעדר חתימה (אם אין חתימה)</span><input class="in" name="no_sig_reason" data-t="1" value="' + esc(T.no_sig_reason) + '" placeholder="לדוגמה: מקבל הציוד לא נכח במקום"></label></div>' +
+    '<div id="err"></div><button type="submit" class="btn dark" style="min-height:70px;font-size:22px">שליחת הדו"ח</button>' +
+    '<p class="muted small" style="text-align:center">לאחר השליחה הדו"ח מועבר למשרד והקישור נסגר.</p></form>';
+  $('app').innerHTML = h;
+  initSig('sig_installer');
+  initSig('sig_receiver');
+}
+
+/* ---------- חתימה באצבע ---------- */
+function initSig(id) {
+  var c = $(id), old = SIG[id];
+  var w = c.clientWidth || 300, hgt = c.clientHeight || 180;
+  c.width = w; c.height = hgt;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hgt);
+  ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1d30';
+  var s = { canvas: c, ctx: ctx, has: false, dirty: false, drawing: false, last: null };
+  if (old && old.has && old.image) {
+    var im = new Image();
+    im.onload = function () { ctx.drawImage(im, 0, 0, w, hgt); };
+    im.src = old.image;
+    s.has = true; s.image = old.image; s.dirty = old.dirty;
+  }
+  SIG[id] = s;
+  function pos(e) {
+    var r = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  }
+  function down(e) { e.preventDefault(); s.drawing = true; s.last = pos(e); ctx.beginPath(); ctx.arc(s.last.x, s.last.y, 1.2, 0, 6.3); ctx.fill(); }
+  function move(e) {
+    if (!s.drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    ctx.beginPath(); ctx.moveTo(s.last.x, s.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    s.last = p; s.has = true; s.dirty = true;
+  }
+  function up() { if (s.drawing) { s.drawing = false; if (s.has) s.image = c.toDataURL('image/png'); } }
+  ctx.fillStyle = '#0b1d30';
+  if (window.PointerEvent) {
+    c.addEventListener('pointerdown', function (e) { try { c.setPointerCapture(e.pointerId); } catch (x) {} down(e); });
+    c.addEventListener('pointermove', move);
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  } else {
+    c.addEventListener('touchstart', down); c.addEventListener('touchmove', move); c.addEventListener('touchend', up);
+    c.addEventListener('mousedown', down); c.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  }
+}
+function clearSig(id) {
+  SIG[id] = null;
+  UP[id] = false;
+  initSig(id);
+}
+
+/* ---------- תמונות: הקטנה ל-1600px JPEG בטלפון לפני השליחה ---------- */
+function freeKind() {
+  for (var i = 0; i < 8; i++) {
+    var used = false;
+    for (var j = 0; j < T.photos.length; j++) if (T.photos[j].kind === 'p' + i) used = true;
+    if (!used) return 'p' + i;
+  }
+  return '';
+}
+function compress(file, cb) {
+  var url = null, img = new Image();
+  img.onload = function () {
+    try {
+      var max = 1600, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      var q = 0.82, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 1400000 && q > 0.4) { q -= 0.12; data = c.toDataURL('image/jpeg', q); }
+      if (url && window.URL) URL.revokeObjectURL(url);
+      cb(null, data, c.width, c.height);
+    } catch (e) { cb(e); }
+  };
+  img.onerror = function () { cb('bad'); };
+  if (window.URL && URL.createObjectURL) { url = URL.createObjectURL(file); img.src = url; }
+  else { var r = new FileReader(); r.onload = function () { img.src = r.result; }; r.readAsDataURL(file); }
+}
+function addFiles(files) {
+  T.photoErr = '';
+  var list = [];
+  for (var i = 0; i < files.length; i++) list.push(files[i]);
+  var next = function () {
+    if (!list.length || T.photos.length >= J.max_photos) { collect(); render(); return; }
+    var f = list.shift();
+    showProgress('עיבוד התמונה מתבצע...', 0);
+    compress(f, function (err, data, w, h) {
+      hideProgress();
+      if (err) { T.photoErr = 'לא ניתן לקרוא את אחת התמונות. יש לנסות שנית.'; next(); return; }
+      var kind = freeKind();
+      if (kind) T.photos.push({ kind: kind, data: data, w: w, h: h, preset: CAPTIONS[Math.min(T.photos.length, 3)], detail: '' });
+      next();
+    });
+  };
+  collect();
+  next();
+}
+
+/* ---------- איסוף ושמירה ---------- */
+function collect() {
+  var f = $('f');
+  if (!f) return;
+  var els = f.elements;
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i], n = el.name;
+    if (!n) continue;
+    if (el.type === 'radio') {
+      if (!el.checked) continue;
+      var m = /^(dres|xres)_(\d+)$/.exec(n);
+      if (m) (m[1] === 'dres' ? T.assets : T.extra)[+m[2]].result = el.value;
+      else T[n] = el.value;
+      continue;
+    }
+    if (el.getAttribute('data-d') !== null) T.assets[+el.getAttribute('data-d')][n] = el.value;
+    else if (el.getAttribute('data-x') !== null) T.extra[+el.getAttribute('data-x')][n] = el.value;
+    else if (el.getAttribute('data-p') !== null) T.photos[+el.getAttribute('data-p')][n] = el.value;
+    else if (el.getAttribute('data-t') !== null) T[n] = el.value;
+  }
+  saveDraft();
+}
+function showProgress(text, pct) { $('progText').textContent = text; $('progBar').style.width = (pct || 0) + '%'; $('progress').className = 'progress'; }
+function hideProgress() { $('progress').className = 'progress hidden'; }
+function showErr(msg) { $('err').innerHTML = '<div class="err">' + esc(msg) + '</div>'; $('err').scrollIntoView(); }
+
+function validate() {
+  if (!T.install_status) return 'לא ניתן לשלוח. יש לבחור את מצב ' + (J.job_type === 'שירות' ? 'העבודה' : 'ההתקנה') + ' (בשלב 2).';
+  for (var i = 0; i < T.extra.length; i++) if (!T.extra[i].product_id) return 'לא ניתן לשלוח. יש לבחור מוצר במכשיר שנוסף או להסיר אותו.';
+  var a = SIG.sig_installer, b = SIG.sig_receiver;
+  if ((!a || !a.has || !b || !b.has) && !T.no_sig_reason.replace(/\s/g, '')) return 'לא ניתן לשלוח. יש להוסיף את שתי החתימות או לציין סיבה להיעדר חתימה.';
+  return '';
+}
+function submit() {
+  collect();
+  var m = validate();
+  if (m) { showErr(m); return; }
+  $('err').innerHTML = '';
+  var steps = [];
+  for (var i = 0; i < T.photos.length; i++) if (!UP[T.photos[i].kind + ':' + T.photos[i].data.length]) steps.push({ kind: T.photos[i].kind, data: T.photos[i].data, key: T.photos[i].kind + ':' + T.photos[i].data.length, label: 'שליחת תמונה ' + (i + 1) + ' מתוך ' + T.photos.length });
+  var sigs = ['sig_installer', 'sig_receiver'];
+  for (var s = 0; s < sigs.length; s++) {
+    var g = SIG[sigs[s]];
+    if (g && g.has && (g.dirty || !UP[sigs[s]])) steps.push({ kind: sigs[s], data: g.canvas.toDataURL('image/png'), key: sigs[s], sig: g, label: 'שליחת החתימות' });
+  }
+  var total = steps.length + 1, done = 0;
+  var next = function () {
+    if (!steps.length) { finalize(done, total); return; }
+    var st = steps[0];
+    showProgress(st.label + '...', Math.round(done / total * 100));
+    RUN().withSuccessHandler(function (r) {
+      if (!r || !r.ok) { hideProgress(); showErr((r && r.message) || 'השליחה נכשלה. יש לנסות שנית.'); return; }
+      UP[st.key] = true;
+      if (st.sig) st.sig.dirty = false;
+      steps.shift(); done++;
+      next();
+    }).withFailureHandler(function () { hideProgress(); showErr('אין חיבור לאינטרנט. החלקים שכבר נשלחו נשמרו. יש ללחוץ שנית על "שליחת הדו"ח".'); })
+      .uploadJobPhoto(TOKEN, st.kind, st.data);
+  };
+  next();
+}
+function finalize(done, total) {
+  showProgress('שליחת הדו"ח מתבצעת...', Math.round(done / total * 100));
+  var assets = [];
+  for (var i = 0; i < T.assets.length; i++) assets.push(T.assets[i]);
+  for (var x = 0; x < T.extra.length; x++) assets.push(T.extra[x]);
+  var photos = [];
+  for (var p = 0; p < T.photos.length; p++) photos.push({ kind: T.photos[p].kind, w: T.photos[p].w, h: T.photos[p].h, caption: T.photos[p].preset + (T.photos[p].detail ? ': ' + T.photos[p].detail : '') });
+  var report = { assets: assets, photos: photos, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes,
+    installer_name: T.installer_name, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason,
+    has_sig_installer: !!(SIG.sig_installer && SIG.sig_installer.has), has_sig_receiver: !!(SIG.sig_receiver && SIG.sig_receiver.has) };
+  RUN().withSuccessHandler(function (r) {
+    hideProgress();
+    if (!r || !r.ok) { showErr((r && r.message) || 'השליחה נכשלה. יש לנסות שנית.'); return; }
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    $('app').innerHTML = '<h1>הדו"ח נשלח</h1><div class="ok">הדו"ח נשלח בהצלחה ונקלט במערכת.</div>' +
+      '<div class="card soft" style="margin-top:14px">' + esc(J.customer_name) + ', ' + esc(J.site_name) + '<br>' + assets.length + ' מכשירים, ' + photos.length + ' תמונות.</div>' +
+      '<p class="muted">ניתן לסגור את הדף. הקישור אינו פעיל עוד.</p>';
+    window.scrollTo(0, 0);
+  }).withFailureHandler(function () { hideProgress(); showErr('אין חיבור לאינטרנט. יש ללחוץ שנית על "שליחת הדו"ח".'); })
+    .techFinalize(TOKEN, report);
+}
+
+/* ---------- אירועים ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target;
+  while (el && el !== document && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+  if (!el || el === document) return;
+  var a = el.getAttribute('data-act'), i = +el.getAttribute('data-i');
+  if (a === 'addExtra') { collect(); T.extra.push({ product_id: '', serial_number: '', location_in_site: '', result: '', note: '' }); render(); }
+  if (a === 'delExtra') { collect(); T.extra.splice(i, 1); render(); }
+  // מחיקת תמונה: לחיצה ראשונה מבקשת אישור, לחיצה שנייה מוחקת
+  if (a === 'delPhoto') {
+    if (el.getAttribute('data-armed') !== '1') { el.setAttribute('data-armed', '1'); el.textContent = 'אישור מחיקת התמונה'; return; }
+    collect(); T.photos.splice(i, 1); render();
+  }
+  if (a === 'clearSig') clearSig(el.getAttribute('data-k'));
+});
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.id === 'cam' || el.id === 'gal') { if (el.files && el.files.length) addFiles(el.files); return; }
+  collect();
+});
+document.addEventListener('input', function (e) { if (e.target.name) collect(); });
+document.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+
+start();
+</script>
+</body>
+</html>
