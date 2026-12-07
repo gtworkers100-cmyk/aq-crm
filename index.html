@@ -59,6 +59,15 @@ a{color:var(--blue-ink)}
 .mi.out{border-top:1px solid var(--line2);border-radius:0 0 10px 10px;margin-top:6px}
 .mi.out b{color:var(--red)}
 .mi.mob{display:none}
+.irow{display:flex;align-items:stretch;border-top:1px solid var(--line2)}
+.irow .item{border-top:0;flex:1 1 auto;min-width:0}
+.xbtn{flex:none;width:44px;min-height:44px;border:0;background:none;cursor:pointer;color:var(--faint);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.xbtn:hover,.xbtn:focus-visible{background:var(--surface);color:var(--navy)}
+.xbtn svg{width:18px;height:18px}
+.vbanner{position:fixed;top:60px;inset-inline:0;z-index:80;background:var(--amber-soft);border-bottom:2px solid #d4a017;color:#4d3500;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600}
+.guide h2{margin-top:20px}
+.guide ol,.guide ul{padding-inline-start:22px;margin:6px 0 12px}
+.guide li{margin-bottom:6px}
 .aff{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
 .atag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap;border:1px solid transparent}
 .atag.aq{background:var(--gray-soft);color:var(--ink)}
@@ -298,6 +307,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
   .ubtn{display:none}
   .mbox{top:auto;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto}
   .mi.mob{display:block}
+  .vbanner{top:54px}
   .top-in{padding:8px 16px;min-height:54px}
   main{padding:var(--s4) 16px 112px}
   h1{font-size:23px}
@@ -340,6 +350,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 <div id="modal"></div>
 <div id="guard"></div>
 <div id="umenu"></div>
+<div id="vbanner"></div>
 <div id="toast"></div>
 <div id="busy" class="busy hidden"><div id="busyText">השמירה מתבצעת...</div></div>
 
@@ -372,6 +383,7 @@ var ICON = {
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>',
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
@@ -441,6 +453,12 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* ======================= תקשורת עם השרת ======================= */
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
+/* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
+var APP_VERSION = 9;
+function versionCheck(v) {
+  if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
+  $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
+}
 var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
 var MSG_NET = 'אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולנסות שנית.';
 function call(fn, args, opt) {
@@ -453,6 +471,7 @@ function call(fn, args, opt) {
       .then(function (res) { if (!res.ok) throw { net: 1 }; return res.json(); })
       .then(function (j) {
         clearTimeout(timer);
+        if (j && j.v) versionCheck(j.v);
         if (!j || !j.ok) throw { error: 'request', message: (j && j.message) || 'אירעה שגיאה בשרת. יש לנסות שנית.' };
         return j.result;
       }, function (e) {
@@ -718,7 +737,7 @@ var HIST = {
   }
 };
 function hApi() { return HIST; }
-var ROUTES = { home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
+var ROUTES = { guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
 function hashOf(st) {
   var e = encodeURIComponent;
   if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
@@ -855,7 +874,7 @@ function renderNav() {
 }
 /* תפריט משתמש: החשבון שלי, הגדרות (מנהל), יציאה. בטלפון נפתח מ"עוד" ומציג גם את המסכים שאין בניווט התחתון. */
 function openMenu() {
-  var items = [['account', 'החשבון שלי', 'פרטים והחלפת סיסמה']];
+  var items = [['account', 'החשבון שלי', 'פרטים והחלפת סיסמה'], ['guide', 'מדריך שימוש', 'הסבר קצר לפי ההרשאה שלך']];
   if (S.perm.users) items.push(['users', 'הגדרות', 'משתמשים, הזמנות והגדרות מערכת']);
   var mob = [];
   if (S.perm.products) mob.push(['products', 'מוצרים', 'קטלוג המוצרים']);
@@ -936,6 +955,41 @@ VIEWS.account = function () {
 };
 VIEWS.chpw = VIEWS.account;
 
+/* מדריך שימוש קצר, לפי ההרשאה של המשתמש */
+VIEWS.guide = function () {
+  var role = S.me.role, P = S.perm, sec = function (t, items) { return '<h2>' + esc(t) + '</h2><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; };
+  var h = backBar() + '<div class="guide"><h1>מדריך שימוש</h1><p class="muted">ההסבר מותאם להרשאה שלך: <b>' + esc(role) + '</b>.</p><div class="card">';
+  h += sec('התמצאות', [
+    'בית: לוח בקרה עם מספרים מרכזיים, "דורש טיפול" ותמונת מצב. לחיצה על מספר או על גרף פותחת את הרשימה המלאה.',
+    'חיפוש לקוח לפי שם, טלפון, עיר או מזהה, מהבית או ממסך הלקוחות. במסך הלקוחות יש סינון מהיר לפי שלב ולפי שייכות.',
+    'כפתור "חזרה" בראש כל מסך, וכפתור החזרה של הטלפון, מחזירים צעד אחד. רענון הדף נשאר באותו מסך.',
+    'המערכת מתעדכנת לבד כל 20 שניות. כשמישהו אחר משנה לקוח שפתוח אצלך מופיעה הודעה, ואם הוא שינה רשומה שאתה עורך, מופיעה אזהרה בטופס.'
+  ]);
+  if (role === 'צפייה') {
+    h += sec('ההרשאה שלך', ['צפייה בכל נתוני הלקוחות, הסניפים, המכשירים, השירות והמשימות, בלי אפשרות לשנות.', 'מחירים ותשלומים אינם מוצגים בהרשאה זו.', 'לשינוי נתונים יש לפנות למשרד או למנהל.']);
+  } else {
+    h += sec('עבודה יומית', [
+      '"דורש טיפול" בבית: לחיצה על שורה פותחת את הלקוח. הכפתור ✕ בצד השורה מסמן "טופל". השורה נעלמת לכל הצוות, וחוזרת רק אם המצב משתנה (למשל תאריך יעד חדש).',
+      'לקוח חדש: כפתור "לקוח חדש". בדרך המערכת בודקת כפילויות לפי טלפון, דוא"ל וח.פ., ומציגה לקוח דומה אם קיים.',
+      'לקוח בשלב "הצעה נשלחה" חייב פעולת המשך עם תאריך. בלי תאריך, נקבע מעקב בעוד 4 ימים.',
+      'לכל לקוח יש אחראי. לקוח חדש בלי אחראי משויך למי שיצר אותו. האחראי מקבל את המייל היומי עם מה ששלו.',
+      'עבודה לטכנאי: בכרטיס הלקוח, לשונית "מסמכים". הקישור נשלח בוואטסאפ, והדו"ח חוזר למערכת. עבודה שהמועד שלה עבר ולא הושלמה מופיעה ב"דורש טיפול".',
+      'הכנה לטיפול נפתחת לבד לפני מועד הטיפול. מעדכנים בה חלקים, תיאום ושיבוץ טכנאי.'
+    ]);
+    if (P.prices) h += sec('מחירים, מוצרים ושייכות', ['לשונית "מחירים ותשלומים" בכרטיס הלקוח: תנאים שסוכמו ותשלומים שהתקבלו.', 'מוצרים: הקטלוג, כולל מחזור טיפול וחלקים לטיפול.', 'שייכות הלקוח (Air-Qualitee, גלעד טל שיווק, ארגמן): בכרטיס הלקוח, לשונית "פרטים".']);
+    if (P.users) h += sec('ניהול (מנהל)', [
+      'הגדרות (תפריט המשתמש): הזמנת משתמשים, אישור, הרשאות, הרשמה עצמית, וימי ההכנה לטיפול.',
+      '"לקוחות בלי אחראי" מופיע בבית רק למנהל.',
+      'מייל בוקר: מנהלים מקבלים סיכום כללי, וכל אחראי מקבל את שלו. בשבת ובחג לא נשלחים מיילים, ומייל יום שישי כולל גם את יום ראשון.',
+      'ייצוא: קובץ JSON מלא או CSV לכל לשונית, לגיבוי.',
+      'לקוח שעובר ל"לא פעיל" כשיש לו עבודה או הכנה פתוחות: המערכת שואלת אם לבטל אותן.'
+    ]);
+    if (role === 'עובד') h += sec('מה לא בהרשאה שלך', ['מחירים ותשלומים, שינוי שייכות של לקוח וניהול משתמשים. לבקשות כאלה יש לפנות למשרד או למנהל.']);
+  }
+  h += sec('כשמשהו לא עובד', ['הודעת שגיאה אומרת מה קרה ומה לעשות. ברוב המקרים מספיק לנסות שנית.', 'אם מופיע באנר "קיימת גרסה חדשה", לוחצים "רענון".', 'שכחת סיסמה: מנהל מאפס אותה בהגדרות, ובכניסה הבאה בוחרים סיסמה חדשה.']);
+  return h + '</div></div>';
+};
+
 /* ======================= מדיניות סיסמה (בדיקה חיה במסך. השרת בודק שוב בכל מקרה) ======================= */
 var PW_MIN = 10, PW_MAX = 128;
 var PW_COMMON = ['password1!', 'password123!', 'passw0rd!', 'p@ssw0rd', 'p@ssw0rd1', 'p@ssword1', 'aa123456!', 'aa1234567!',
@@ -1009,11 +1063,12 @@ function pwHideAll(form) {
 /* ======================= בית: לוח בקרה =======================
    הסיכומים מחושבים בשרת (dash ב-boot) מכל הגיליון. רשימה מלאה ללחיצה נטענת מהשרת (drill). */
 function todoBlock(title, grp, noLate, drillKey) {
-  var list = grp.items || [], n = grp.n || 0;
+  var list = grp.items || [], n = grp.n || 0, canX = S.me && S.me.role !== 'צפייה';
   var h = '<div class="card todo"><h3>' + esc(title) + ' <span class="badge' + (n ? '' : ' zero') + '">' + n + '</span></h3>';
   list.forEach(function (i) {
-    h += '<button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text.length > 90 ? i.text.slice(0, 90) + '...' : i.text) + '</span></span>' +
-      (i.date ? '<span class="when ' + (i.date < S.today && !noLate ? 'chip r' : 'muted') + '">' + esc(fmtDate(i.date)) + '<br>' + esc(whenText(i.date)) + '</span>' : '') + '</button>';
+    h += '<div class="irow"><button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text.length > 110 ? i.text.slice(0, 110) + '...' : i.text) + '</span></span>' +
+      (i.date ? '<span class="when ' + (i.date < S.today && !noLate ? 'chip r' : 'muted') + '">' + esc(fmtDate(i.date)) + '<br>' + esc(whenText(i.date)) + '</span>' : '') + '</button>' +
+      (canX && i.key ? '<button class="xbtn" data-a="dismiss" data-key="' + esc(i.key) + '" data-cid="' + esc(i.cid) + '" data-text="' + esc(i.text.slice(0, 160)) + '" title="סימון כטופל" aria-label="סימון כטופל: ' + esc(custName(i.cid)) + ', ' + esc(i.text.slice(0, 60)) + '">' + ICON.x + '</button>' : '') + '</div>';
   });
   if (n > list.length) h += '<button class="btn sm" style="margin-top:10px" data-a="drill" data-k="' + drillKey + '">הצגת כל ' + n + ' הפריטים</button>';
   return h + '</div>';
@@ -1116,11 +1171,14 @@ VIEWS.home = function () {
   h += '</div>';
 
   /* דורש טיפול: קבוצות עם פריטים מוצגות במלואן, קבוצות ריקות מרוכזות בשורה אחת */
-  var T = D.todo, groups = [['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
-    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['מכשירים בניסיון', T.trials, 'trials', true], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
+  var T = D.todo, Z = { n: 0, items: [] }, groups = [['עבודות טכנאי שהמועד שלהן עבר', T.jobsLate || Z, 'jobsLate', false], ['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false],
+    ['פעולות המשך שהגיע מועדן', T.followups || Z, 'followups', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
+    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['מכשירים בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
+  if (S.perm.users) groups.push(['לקוחות בלי אחראי', T.noOwner || Z, 'noOwner', true]);
   var full = groups.filter(function (g) { return g[1].n; }), empty = groups.filter(function (g) { return !g[1].n; });
   h += '<h2>דורש טיפול</h2>' + (full.length ? '<div class="grid">' + full.map(function (g) { return todoBlock(g[0], g[1], g[3], g[2]); }).join('') + '</div>' : '<div class="ok-box">אין פריטים שדורשים טיפול.</div>') +
-    (empty.length && full.length ? '<p class="muted small">ללא פריטים: ' + esc(empty.map(function (g) { return g[0]; }).join(', ')) + '.</p>' : '');
+    (empty.length && full.length ? '<p class="muted small">ללא פריטים: ' + esc(empty.map(function (g) { return g[0]; }).join(', ')) + '.</p>' : '') +
+    (D.dismissed ? '<p class="muted small">' + D.dismissed + ' תזכורות סומנו כטופלו ומוסתרות עד שהמצב שלהן ישתנה.</p>' : '');
 
   /* תמונת מצב */
   var cols = D.months.map(function (m) {
@@ -1641,9 +1699,13 @@ function saveForm(form) {
   if (!id && ent !== 'Customers' && ent !== 'Products') data.customer_id = form.dataset.cid;
   $('formErr').innerHTML = '';
   busy(true);
-  api('save', { entity: ent, id: id || '', base: form.dataset.base, data: data }).then(function (r) {
+  var extra = { entity: ent, id: id || '', base: form.dataset.base, data: data };
+  if (form.dataset.force) extra.force = true;
+  if (form.dataset.cascade) extra.cascade = form.dataset.cascade;
+  api('save', extra).then(function (r) {
     busy(false);
     upsert(ent, r.record);
+    if (r.notice) setTimeout(function () { toast(r.notice); }, 2700);
     S.hist = null;
     if (form.dataset.quick) { renderKeepScroll(); reopenPending(r.record.id); toast('המוצר נוסף לקטלוג ונבחר בטופס.'); return; }
     dismissModal();
@@ -1659,8 +1721,28 @@ function saveForm(form) {
       renderKeepScroll();
       return;
     }
+    if (e && e.error === 'dup') { $('formErr').innerHTML = dupHtml(e, 'saveForce'); return; }
+    if (e && e.error === 'cascade') return cascadeBox(e, form);
     $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>';
   });
+}
+/* אזהרת כפילות: מעבר ללקוח הקיים, או המשך בכל זאת */
+function dupHtml(e, act) {
+  var d = e.dup || {};
+  return '<div class="note-box" role="alert"><b>' + esc(errText(e)) + '</b><div class="row" style="margin-top:10px">' +
+    (d.id ? '<button type="button" class="btn sm dark" data-a="dupGo" data-id="' + esc(d.id) + '">מעבר אל ' + esc(d.name || d.id) + '</button>' : '') +
+    '<button type="button" class="btn sm" data-a="' + act + '">המשך בכל זאת</button></div></div>';
+}
+/* לקוח שעובר ל"לא פעיל" כשיש לו עבודות או הכנות פתוחות: שכבה מעל הטופס, שלוש אפשרויות */
+function cascadeBox(e, form) {
+  var list = (e.jobs || []).map(function (x) { return 'עבודת טכנאי ' + x.id + ': ' + x.text; }).concat((e.preps || []).map(function (x) { return x.text + ' (' + x.id + ')'; }));
+  GUARD = { form: form };
+  $('guard').innerHTML = '<div class="modal" style="z-index:58" role="alertdialog" aria-modal="true" aria-labelledby="cascT"><div class="box" style="max-width:560px">' +
+    '<h2 id="cascT">ללקוח יש עבודות פתוחות</h2><p>הלקוח עובר למצב "לא פעיל". עדיין פתוחות אצלו:</p><ul>' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+    '<p>מומלץ לבטל אותן, כדי שהטכנאי לא יגיע ושלא יישלחו תזכורות. ביטול עבודה סוגר גם את הקישור שנשלח לטכנאי.</p>' +
+    '<div class="wiz-nav confirm"><button class="btn danger big" data-a="cascade" data-v="cancel">ביטול העבודות ושמירה</button><button class="btn big" data-a="cascade" data-v="keep">שמירה בלי לבטל</button></div>' +
+    '<div class="wiz-nav"><button class="btn big" data-a="guardStay">חזרה לטופס</button></div></div></div>';
+  var b = document.querySelector('#guard .btn'); if (b) b.focus();
 }
 function suggestNext(sg) {
   var a = byId('Assets', sg.asset_id);
@@ -1989,6 +2071,9 @@ var ACT = {
   },
   toLogin: function () { S.inv = null; clearSearch(); S.token = load('aq_token'); if (S.token) return boot(); S.view = 'login'; render(); hRecord(true); loadAuthConfig(); },
   confirmNo: function () { var f = CONFIRM_NO; CONFIRM_CB = null; CONFIRM_NO = null; if (f) { closeModal(); f(); } else dismissModal(); },
+  saveForce: function (el) { var f = el.closest('form'); f.dataset.force = '1'; saveForm(f); },
+  dupGo: function (el) { var id = el.dataset.id; hideGuard(); closeModal(); H.formSnap = null; openCustomer(id); },
+  cascade: function (el) { var g = GUARD, f = g && g.form; GUARD = null; hideGuard(); if (!f) return; f.dataset.cascade = el.dataset.v; saveForm(f); },
   guardStay: function () { var g = GUARD; GUARD = null; hideGuard(); if (g && g.stay) g.stay(); },
   guardLeave: function () { var g = GUARD; GUARD = null; hideGuard(); if (g && g.leave) g.leave(); },
   up: function () { if (S.view === 'customer' && S.from === 'list' && !S.drill) S.from = null; go(upTarget()); },
@@ -2026,6 +2111,15 @@ var ACT = {
     var k = el.dataset.k, on = el.getAttribute('aria-checked') === 'true', d = {};
     d[k] = on ? 'לא' : 'כן';
     saveAff(S.cid, d);
+  },
+  /* רענון מלא: כתובת חדשה עוקפת מטמון של הדפדפן ושל GitHub Pages */
+  hardReload: function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); },
+  dismiss: function (el) {
+    var key = el.dataset.key, cid = el.dataset.cid, text = el.dataset.text || '';
+    busy(true);
+    api('dismiss', { key: key, cid: cid, text: text }).then(function () {
+      busy(false); toast('התזכורת סומנה כטופלה. היא תחזור אם המצב ישתנה.'); boot(true);
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
   menu: function () { if (menuOpen()) closeMenu(); else openMenu(); },
   closeMenu: function () { closeMenu(); },
@@ -2118,17 +2212,23 @@ var ACT = {
   wizSave: function (el) {
     wizCollect();
     var w = S.wiz, intake = !!el.dataset.intake;
+    S.wizIntake = intake;
     if (!String(w.customer.display_name || '').trim()) { w.step = 0; render(); $('formErr').innerHTML = '<div class="err-box">לא ניתן להמשיך. יש להשלים את השדה: שם הלקוח.</div>'; return; }
     busy(true, 'שמירת הלקוח מתבצעת...');
-    api('createCustomer', { customer: w.customer, contact: w.contact, site: w.site, assets: w.assets, agreement: w.agreement }).then(function (r) {
+    api('createCustomer', { customer: w.customer, contact: w.contact, site: w.site, assets: w.assets, agreement: w.agreement, force: !!el.dataset.force }).then(function (r) {
       return boot(true).then(function () {
         S.wiz = null; saveWiz();
         openCustomer(r.customer_id, intake ? 'docs' : 'details');
-        toast('הלקוח נשמר במערכת.');
+        toast('הלקוח נשמר במערכת.' + (r.notice ? ' ' + r.notice : ''));
         if (intake) ACT.intake({ dataset: { id: r.customer_id } });
       });
-    }).catch(function (e) { busy(false); $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; });
+    }).catch(function (e) {
+      busy(false);
+      if (e && e.error === 'dup') { $('formErr').innerHTML = dupHtml(e, 'wizForce') ; return; }
+      $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>';
+    });
   },
+  wizForce: function () { ACT.wizSave({ dataset: { force: '1', intake: S.wizIntake ? '1' : '' } }); },
   blockUser: function (el) {
     var id = el.dataset.id;
     confirmBox({ title: 'דחיית הרשמה', text: 'המשתמש יסומן כחסום ולא יוכל להתחבר למערכת. לאשר את הפעולה?', ok: 'דחיית ההרשמה', danger: true, onOk: function () {
@@ -2329,6 +2429,8 @@ function syncNow(force) {
     SYNC.busy = false;
     if (!r || !r.ok) { if (r && r.error === 'auth') logout(true); return; }
     if (cid && S.view === 'customer' && S.cid === cid) showPresence(r.viewers || []);
+    /* עבר חצות (לפי שעון ישראל, מהשרת): מחשבים מחדש "היום", "באיחור" ולוח הבקרה */
+    if (r.today && S.today && r.today !== S.today) { boot(true); return; }
     if (r.ver === S.ver) return;
     applyChanges(r);
   }, function () { SYNC.busy = false; });

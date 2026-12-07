@@ -194,6 +194,10 @@ function render() {
   var isService = J.job_type === 'שירות';
   var phone = telDigits(J.contact_phone);
   var h = '<h1>דו"ח ' + (isService ? 'שירות' : 'התקנה') + '</h1>' +
+    '<details class="note" style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;min-height:32px">איך ממלאים את הדו"ח</summary>' +
+    '<ol style="margin:8px 0 0;padding-inline-start:20px"><li>לכל מכשיר: מספר יצרן, מיקום מדויק ותוצאה.</li><li>מכשיר שלא היה ברשימה: "הוספת מכשיר".</li>' +
+    '<li>תמונות: מבט רחב, תקריב ולוחית זיהוי. התמונות מוקטנות אוטומטית.</li><li>חתימות הטכנאי והלקוח, או סיבה לכך שאין חתימה.</li>' +
+    '<li>"שליחת הדו"ח". הנתונים נשמרים בטלפון עד השליחה, כך שאפשר לסגור ולחזור. אחרי השליחה הקישור נסגר.</li></ol></details>' +
     '<div class="card soft"><div class="kv">' +
     '<div><span>לקוח</span><b>' + esc(J.customer_name) + '</b></div>' +
     '<div><span>סניף</span>' + esc(J.site_name) + '</div>' +
