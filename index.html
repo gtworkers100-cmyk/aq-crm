@@ -17,12 +17,15 @@
 <body>
 <iframe id="app" title="Air-Qualitee" allow="camera; clipboard-write; fullscreen"></iframe>
 <script>
-  // כתובת המערכת ב-Google Apps Script. הפרמטר job (קישור לטכנאי) מועבר כפי שהוא.
+  // כתובת המערכת ב-Google Apps Script.
   var APP = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
-  var job = new URLSearchParams(location.search).get('job');
-  var src = APP + (job && /^[a-f0-9]{64}$/.test(job) ? '?job=' + job : '');
+  // הפרמטרים job (קישור לטכנאי) ו-invite (הזמנת משתמש) מועברים רק אם הם בפורמט תקין.
+  var q = new URLSearchParams(location.search), HEX = /^[a-f0-9]{64}$/;
+  var job = q.get('job'), invite = q.get('invite');
+  var src = APP;
+  if (job && HEX.test(job)) { src += '?job=' + job; document.title = 'Air-Qualitee: דו"ח טכנאי'; }
+  else if (invite && HEX.test(invite)) { src += '?invite=' + invite; document.title = 'Air-Qualitee: השלמת הרשמה'; }
   document.getElementById('app').src = src;
-  if (job) document.title = 'Air-Qualitee: דו"ח טכנאי';
 </script>
 </body>
 </html>
