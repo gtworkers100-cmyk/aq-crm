@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Air-Qualitee: ניהול לקוחות</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#0b1d30">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+  html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Air-Qualitee" allow="camera; clipboard-write; fullscreen"></iframe>
+<script>
+  // כתובת המערכת ב-Google Apps Script. הפרמטר job (קישור לטכנאי) מועבר כפי שהוא.
+  var APP = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
+  var job = new URLSearchParams(location.search).get('job');
+  var src = APP + (job && /^[a-f0-9]{64}$/.test(job) ? '?job=' + job : '');
+  document.getElementById('app').src = src;
+  if (job) document.title = 'Air-Qualitee: דו"ח טכנאי';
+</script>
+</body>
+</html>
