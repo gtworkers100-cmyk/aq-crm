@@ -59,6 +59,20 @@ a{color:var(--blue-ink)}
 .mi.out{border-top:1px solid var(--line2);border-radius:0 0 10px 10px;margin-top:6px}
 .mi.out b{color:var(--red)}
 .mi.mob{display:none}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}
+.pg{border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff;text-align:center}
+.pg img{display:block;width:100%;height:150px;object-fit:contain;background:var(--surface);border-radius:8px}
+.pg .row{justify-content:center;gap:4px;margin-top:6px}
+.pg .btn{min-height:40px;padding:4px 8px;font-size:13px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;background:var(--surface)}
+.fbtn{position:relative;overflow:hidden}
+.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dicon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);font-weight:700;font-size:12px;flex:none}
+.dicon.img{background:var(--teal-soft);color:var(--teal-ink)}
+.drow{display:flex;gap:12px;align-items:flex-start}
+.prog{height:10px;border-radius:10px;background:var(--gray-soft);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--teal);width:0}
+.sysbox .kv b{font-size:18px}
 .irow{display:flex;align-items:stretch;border-top:1px solid var(--line2)}
 .irow .item{border-top:0;flex:1 1 auto;min-width:0}
 .xbtn{flex:none;width:44px;min-height:44px;border:0;background:none;cursor:pointer;color:var(--faint);border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -454,7 +468,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 9;
+var APP_VERSION = 10;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -543,7 +557,7 @@ function loadInvite() {
 }
 function applyBoot(r) {
   S.me = r.me; S.perm = r.perm; S.settings = Object.assign({}, S.settings || {}, r.settings || {}); S.schema = r.schema; S.lists = r.lists; S.today = r.today; S.ver = r.ver; S.titles = r.titles;
-  S.dash = r.dash;
+  S.dash = r.dash; S.sys = r.sys || null;
   /* לקוחות: רשימה מצומצמת מהשרת, ולקוחות שנטענו במלואם שומרים את הפרטים המלאים */
   var keep = {};
   Object.keys(S.data || {}).forEach(function (e) { if (e !== 'Customers' && e !== 'Products') keep[e] = S.data[e]; });
@@ -976,13 +990,21 @@ VIEWS.guide = function () {
       'עבודה לטכנאי: בכרטיס הלקוח, לשונית "מסמכים". הקישור נשלח בוואטסאפ, והדו"ח חוזר למערכת. עבודה שהמועד שלה עבר ולא הושלמה מופיעה ב"דורש טיפול".',
       'הכנה לטיפול נפתחת לבד לפני מועד הטיפול. מעדכנים בה חלקים, תיאום ושיבוץ טכנאי.'
     ]);
+    h += sec('סריקה והעלאת מסמכים', [
+      'בכרטיס הלקוח, לשונית "מסמכים", כפתור "הוספת מסמך".',
+      'סריקה במצלמה: "צילום עמוד" לכל עמוד, או "בחירה מהגלריה". אפשר לסובב, למחוק ולשנות סדר. העמודים מאוחדים לקובץ PDF אחד.',
+      'קובץ קיים: PDF, JPG או PNG, עד 10MB. תמונת HEIC מאייפון צריך לשמור קודם כ-JPG.',
+      'לכל מסמך: שם, סוג (חוזה, הצעת מחיר, חשבונית, תעודת אחריות, תמונה מהשטח, אחר), סניף והערה. הקובץ נשמר בתיקיית הלקוח ב-Google Drive.',
+      'חשבוניות והצעות מחיר מוצגות ומועלות רק על ידי משרד ומנהל. הסרת מסמך (משרד ומנהל) מעבירה את הקובץ לתיקיית _archive ולא מוחקת אותו.'
+    ]);
     if (P.prices) h += sec('מחירים, מוצרים ושייכות', ['לשונית "מחירים ותשלומים" בכרטיס הלקוח: תנאים שסוכמו ותשלומים שהתקבלו.', 'מוצרים: הקטלוג, כולל מחזור טיפול וחלקים לטיפול.', 'שייכות הלקוח (Air-Qualitee, גלעד טל שיווק, ארגמן): בכרטיס הלקוח, לשונית "פרטים".']);
     if (P.users) h += sec('ניהול (מנהל)', [
       'הגדרות (תפריט המשתמש): הזמנת משתמשים, אישור, הרשאות, הרשמה עצמית, וימי ההכנה לטיפול.',
       '"לקוחות בלי אחראי" מופיע בבית רק למנהל.',
       'מייל בוקר: מנהלים מקבלים סיכום כללי, וכל אחראי מקבל את שלו. בשבת ובחג לא נשלחים מיילים, ומייל יום שישי כולל גם את יום ראשון.',
       'ייצוא: קובץ JSON מלא או CSV לכל לשונית, לגיבוי.',
-      'לקוח שעובר ל"לא פעיל" כשיש לו עבודה או הכנה פתוחות: המערכת שואלת אם לבטל אותן.'
+      'לקוח שעובר ל"לא פעיל" כשיש לו עבודה או הכנה פתוחות: המערכת שואלת אם לבטל אותן.',
+      'מצב המערכת (בהגדרות): נפח Drive, מכסת מיילים, תאים בגיליון ומשתמשים. כשמתקרבים לגבול מופיעה אזהרה בבית ונשלח מייל שבועי.'
     ]);
     if (role === 'עובד') h += sec('מה לא בהרשאה שלך', ['מחירים ותשלומים, שינוי שייכות של לקוח וניהול משתמשים. לבקשות כאלה יש לפנות למשרד או למנהל.']);
   }
@@ -1134,6 +1156,28 @@ function colChart(title, cap, cols, k) {
   }).join('') + '</div><div class="colx" aria-hidden="true">' + cols.map(function (c) { return '<span>' + esc(c.short) + '</span>'; }).join('') + '</div>';
   return h + '</section>';
 }
+/* אזהרת גבולות למנהל: "המערכת מתקרבת לגבול" עם המספרים */
+function sysBanner() {
+  var st = S.sys;
+  if (!S.perm.users || !st || !st.warn || !st.warn.length) return '';
+  var red = st.warn.some(function (w) { return w.level === 'red'; });
+  return '<div class="' + (red ? 'err-box' : 'note-box') + '" role="status" style="margin-top:14px"><b>המערכת מתקרבת לגבול ' + esc(st.warn.map(function (w) { return w.what; }).join(', ')) + '. מומלץ לעבור לחשבון Google Workspace של החברה.</b>' +
+    '<ul style="margin:6px 0 0;padding-inline-start:20px">' + st.warn.map(function (w) { return '<li>' + esc(w.what) + ': ' + esc(w.text) + '</li>'; }).join('') + '</ul>' +
+    '<div class="small" style="margin-top:6px">נבדק ב-' + esc(fmtDate(st.at)) + '. הפירוט בתפריט המשתמש ← הגדרות ← מצב המערכת.</div></div>';
+}
+function sysCard() {
+  var st = S.sys, gb = function (b) { return (Math.round(b / 1073741824 * 10) / 10) + 'GB'; };
+  var h = '<div class="card sysbox"><div class="line"><h3>מצב המערכת</h3><button class="btn sm" data-a="sysRefresh">בדיקה עכשיו</button></div>';
+  if (!st) return h + '<p class="muted">טרם נבדק. הבדיקה רצה פעם ביום בבוקר, או בלחיצה על "בדיקה עכשיו".</p></div>';
+  h += '<div class="kv">' +
+    '<div><span>נפח Google Drive</span><b>' + (st.drive ? st.drive.pct + '%' : 'לא ידוע') + '</b>' + (st.drive ? ' <span class="muted small">' + gb(st.drive.used) + ' מתוך ' + gb(st.drive.limit) + '</span>' : '') + '</div>' +
+    '<div><span>מיילים שנשארו להיום</span><b>' + st.mail.remaining + '</b>' + (st.mail.blocks ? ' <span class="muted small">נחסמו השבוע: ' + st.mail.blocks + '</span>' : '') + '</div>' +
+    '<div><span>תאים בגיליון</span><b>' + st.cells.pct + '%</b> <span class="muted small">' + Number(st.cells.used).toLocaleString('en-US') + ' מתוך 10,000,000</span></div>' +
+    '<div><span>משתמשים פעילים</span><b>' + st.users + '</b></div><div><span>לקוחות</span><b>' + st.customers + '</b></div><div><span>מסמכים</span><b>' + st.documents + '</b></div>' +
+    '<div><span>גרסה</span><b>' + esc(st.version) + '</b> <span class="muted small">בדף: ' + APP_VERSION + '</span></div><div><span>נבדק</span>' + esc(fmtDate(st.at)) + '</div></div>';
+  h += st.warn && st.warn.length ? sysBanner().replace('margin-top:14px', 'margin-top:12px').replace(/ הפירוט בתפריט המשתמש[^<]*/, '') : '<div class="ok-box" style="margin-top:12px">כל הערכים בטווח התקין.</div>';
+  return h + '</div>';
+}
 function contractsCard(grp) {
   var list = grp.items, total = grp.n;
   var h = '<section class="chart"><h3>חוזים שמסתיימים ב-90 הימים הקרובים <span class="badge' + (total ? '' : ' zero') + '">' + total + '</span></h3><div class="cap">מכשירים בשכירות או בניסיון' + (S.perm.prices ? ' והסכמים' : '') + ' לפי תאריך הסיום</div>';
@@ -1151,6 +1195,7 @@ VIEWS.home = function () {
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
     '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
     '<div id="results" class="results"></div>';
+  h += sysBanner();
   /* בורר אחד לפילוח מספרי המכשירים וההכנסה לפי שייכות */
   if (D.seg) h += '<div class="row" style="margin-top:16px"><span class="lbl-s" style="margin:0">הצגת מכשירים והכנסה עבור:</span><div class="segsel" role="group" aria-label="פילוח לפי שייכות">' +
     [['', 'כל הלקוחות'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (sg === x[0] ? 'on' : '') + '" aria-pressed="' + (sg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
@@ -1539,14 +1584,19 @@ TAB_VIEWS.docs = function (c) {
     }
     h += '</div></div>';
   });
-  var docs = of('Documents', c.id).slice().reverse();
-  h += '<h2>מסמכים</h2>';
-  if (!docs.length) h += '<div class="card soft muted">אין מסמכים.</div>';
+  var docs = of('Documents', c.id).filter(function (d) { return d.status !== 'בוטל'; }).slice().reverse();
+  h += '<div class="line"><h2>מסמכים</h2>' + (canEdit('Customers') ? '<button class="btn primary sm" data-a="docNew">' + ICON.plus + ' הוספת מסמך</button>' : '') + '</div>';
+  if (!docs.length) h += '<div class="empty">אין מסמכים. ' + (canEdit('Customers') ? 'ניתן לסרוק מסמך במצלמה או להעלות קובץ PDF או תמונה.' : '') + '</div>';
   docs.forEach(function (d) {
-    var locked = d.doc_type === 'קליטת לקוח' && !S.perm.prices;
-    h += '<div class="card"><div class="line"><h3>' + esc(d.title) + '</h3>' + chip(d.doc_type) + '</div><div class="meta">' + esc(fmtDate(d.created_at)) + ' · ' + esc(d.created_by) + '</div>' +
-      '<div class="row end">' + (locked ? '<span class="muted small">המסמך כולל מחירים</span>' : '<button class="btn sm" data-a="docOpen" data-id="' + esc(d.id) + '">הורדת המסמך</button>') +
-      (safeUrl(d.file_url) ? '<a class="btn sm" href="' + esc(d.file_url) + '" target="_blank" rel="noopener">פתיחה ב-Drive</a>' : '') + '</div></div>';
+    var locked = d.doc_type === 'קליטת לקוח' && !S.perm.prices, img = /^image\//.test(d.mime_type || ''), site = d.site_id && byId('Sites', d.site_id);
+    h += '<div class="card"><div class="drow"><span class="dicon' + (img ? ' img' : '') + '" aria-hidden="true">' + (img ? 'IMG' : 'PDF') + '</span><div style="flex:1;min-width:0">' +
+      '<div class="line"><h3>' + esc(d.title) + '</h3>' + chip(d.doc_type) + '</div>' +
+      '<div class="meta">' + esc(fmtDate(d.created_at)) + ' · ' + esc(d.created_by) + (d.file_size ? ' · ' + fmtSize(+d.file_size) : '') + (site ? ' · ' + esc(site.site_name) : '') + '</div>' +
+      (d.note ? '<div class="meta pre">' + esc(d.note) + '</div>' : '') +
+      '<div class="row end" style="margin-top:8px">' + (locked ? '<span class="muted small">המסמך כולל מחירים</span>' :
+        '<button class="btn sm" data-a="docView" data-id="' + esc(d.id) + '">פתיחה</button><button class="btn sm" data-a="docOpen" data-id="' + esc(d.id) + '">הורדה</button>') +
+      (S.perm.users && safeUrl(d.file_url) ? '<a class="btn sm" href="' + esc(d.file_url) + '" target="_blank" rel="noopener">פתיחה ב-Drive</a>' : '') +
+      (S.perm.aff && d.doc_type !== 'קליטת לקוח' && d.doc_type !== 'דו"ח התקנה' ? '<button class="btn danger sm" data-a="docRemove" data-id="' + esc(d.id) + '">הסרה</button>' : '') + '</div></div></div></div>';
   });
   return h;
 };
@@ -1801,6 +1851,131 @@ function showLink(jobId) {
     '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>' +
     (d ? '' : '<p class="muted small">לא נרשם מספר טלפון לטכנאי. וואטסאפ ייפתח ללא נמען, ויש לבחור את הטכנאי ידנית.</p>'));
 }
+/* ======================= הוספת מסמך: סריקה במצלמה או קובץ קיים ======================= */
+var UP_TYPES = ['חוזה', 'הצעת מחיר', 'חשבונית', 'תעודת אחריות', 'תמונה מהשטח', 'אחר'], UP_PRICE = ['חשבונית', 'הצעת מחיר'];
+var UP_MAX = 10 * 1024 * 1024, UP_CHUNK = 2800000;
+function fmtSize(b) { return b >= 1048576 ? (Math.round(b / 104857.6) / 10) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+function docForm() {
+  S.up = { mode: 'scan', pages: [], file: null };
+  var types = UP_TYPES.filter(function (t) { return S.perm.prices || UP_PRICE.indexOf(t) < 0; });
+  openModal('<h2>הוספת מסמך</h2><form data-form="docUp">' +
+    '<div class="segsel" role="group" aria-label="אופן ההוספה" style="margin-bottom:14px"><button type="button" class="on" data-a="upMode" data-v="scan">סריקה במצלמה</button><button type="button" data-a="upMode" data-v="file">קובץ קיים</button></div>' +
+    '<div id="upScan"><p class="muted small" style="margin-top:0">מצלמים כל עמוד בנפרד. אפשר לסובב, למחוק ולשנות את הסדר. העמודים יאוחדו לקובץ PDF אחד.</p>' +
+    '<div class="row"><span class="btn primary fbtn">צילום עמוד<input type="file" id="scanCam" accept="image/*" capture="environment" aria-label="צילום עמוד"></span>' +
+    '<span class="btn fbtn">בחירה מהגלריה<input type="file" id="scanGal" accept="image/*" multiple aria-label="בחירת תמונות מהגלריה"></span></div><input type="hidden" name="_pages" value="0"><div id="scanPages" class="pages"></div></div>' +
+    '<div id="upFile" class="hidden"><div class="drop"><span class="btn fbtn">בחירת קובץ<input type="file" id="docFile" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png,.heic,.heif" aria-label="בחירת קובץ"></span>' +
+    '<p class="muted small" style="margin-bottom:0">PDF, JPG או PNG, עד 10MB.</p><div id="fileInfo" class="meta"></div></div></div>' +
+    '<div class="cols" style="margin-top:14px"><label class="f"><span>שם המסמך <i>*</i></span><input class="in" name="title" required maxlength="120"></label>' +
+    '<label class="f"><span>סניף (לא חובה)</span>' + selectHtml('site_id', [], '', 'ללא סניף') + '</label></div>' +
+    '<div class="f"><span class="lbl-s">סוג המסמך <i style="color:var(--red);font-style:normal">*</i></span><div class="choice">' + types.map(function (t) { return '<label><input type="radio" name="doc_type" value="' + esc(t) + '"><span>' + esc(t) + '</span></label>'; }).join('') + '</div>' +
+    (S.perm.prices ? '' : '<small class="muted">חשבוניות והצעות מחיר מעלים משרד או מנהל.</small>') + '</div>' +
+    '<label class="f"><span>הערה (לא חובה)</span><textarea class="in" name="note" maxlength="500" style="min-height:70px"></textarea></label>' +
+    '<div id="upProg"></div><div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירת המסמך</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+  var sel = document.querySelector('.modal select[name="site_id"]');
+  of('Sites', S.cid).forEach(function (st) { var o = document.createElement('option'); o.value = st.id; o.textContent = siteLabel(st); sel.appendChild(o); });
+  H.formSnap = JSON.stringify(formData(document.querySelector('#modal form')));
+}
+function loadImg(src) { return new Promise(function (ok, bad) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = bad; i.src = src; }); }
+function readAs(file, how) { return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = bad; if (how === 'buf') r.readAsArrayBuffer(file); else r.readAsDataURL(file); }); }
+/* הקטנה ל-2000px לכל היותר ודחיסה ל-JPEG, וסיבוב ב-90 מעלות */
+function toJpeg(src, rotate) {
+  return loadImg(src).then(function (img) {
+    var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 2000 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+    var c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = rotate ? ch : cw; c.height = rotate ? cw : ch;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    if (rotate) { x.translate(c.width, 0); x.rotate(Math.PI / 2); }
+    x.drawImage(img, 0, 0, cw, ch);
+    return c.toDataURL('image/jpeg', 0.82);
+  });
+}
+function addPages(files) {
+  var list = Array.prototype.slice.call(files || []);
+  if (S.up.pages.length + list.length > 20) { toast('ניתן לסרוק עד 20 עמודים במסמך אחד.', true); list = list.slice(0, 20 - S.up.pages.length); }
+  busy(true, 'הכנת העמודים...');
+  var chain = Promise.resolve();
+  list.forEach(function (f) {
+    chain = chain.then(function () {
+      if (/heic|heif/i.test(f.type + f.name) && !/^image\/(jpeg|png)/.test(f.type)) throw { heic: 1 };
+      return readAs(f).then(function (d) { return toJpeg(d, false); }).then(function (j) { S.up.pages.push(j); });
+    }).catch(function (e) { toast(e && e.heic ? 'התמונה בפורמט HEIC ולא ניתן לקרוא אותה בדפדפן. יש לצלם שוב מתוך המערכת, או לשמור אותה כ-JPG.' : 'לא ניתן לקרוא את התמונה. יש לצלם שוב.', true); });
+  });
+  chain.then(function () { busy(false); renderPages(); });
+}
+function renderPages() {
+  var n = S.up.pages.length, hp = document.querySelector('.modal input[name="_pages"]');
+  if (hp) hp.value = String(n) + ':' + S.up.pages.map(function (x) { return x.length; }).join(',');
+  $('scanPages').innerHTML = S.up.pages.map(function (src, i) {
+    return '<div class="pg"><img src="' + src + '" alt="עמוד ' + (i + 1) + '"><b class="small">עמוד ' + (i + 1) + '</b><div class="row">' +
+      '<button type="button" class="btn" data-a="upRot" data-i="' + i + '" aria-label="סיבוב עמוד ' + (i + 1) + '">סיבוב</button>' +
+      (i > 0 ? '<button type="button" class="btn" data-a="upMove" data-i="' + i + '" data-d="-1" aria-label="הזזת עמוד ' + (i + 1) + ' קדימה">קודם</button>' : '') +
+      (i < n - 1 ? '<button type="button" class="btn" data-a="upMove" data-i="' + i + '" data-d="1" aria-label="הזזת עמוד ' + (i + 1) + ' אחורה">הבא</button>' : '') +
+      '<button type="button" class="btn danger" data-a="upDel" data-i="' + i + '" aria-label="מחיקת עמוד ' + (i + 1) + '">מחיקה</button></div></div>';
+  }).join('') + (n ? '' : '<p class="muted small">עדיין לא נוספו עמודים.</p>');
+}
+function pickFile(f) {
+  S.up.file = null;
+  var info = $('fileInfo'), err = '';
+  if (!f) { info.textContent = ''; return; }
+  if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name)) err = 'קובץ HEIC אינו נתמך. יש לשמור את התמונה כ-JPG (בטלפון: שיתוף ושמירה כתמונה רגילה) ולנסות שנית.';
+  else if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) err = 'ניתן להעלות קבצי PDF, JPG או PNG בלבד.';
+  else if (f.size > UP_MAX) err = 'הקובץ גדול מ-10MB (' + fmtSize(f.size) + '). יש לצמצם אותו ולנסות שנית.';
+  if (err) { info.innerHTML = '<div class="err-box">' + esc(err) + '</div>'; return; }
+  S.up.file = f;
+  info.textContent = f.name + ' · ' + fmtSize(f.size);
+  var t = document.querySelector('.modal input[name="title"]');
+  if (t && !t.value) t.value = f.name.replace(/\.[^.]+$/, '').slice(0, 120);
+}
+function b64FromBuf(buf) {
+  var bytes = new Uint8Array(buf), out = '', step = 0x8000;
+  for (var i = 0; i < bytes.length; i += step) out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  return btoa(out);
+}
+function upProgress(done, total, text) { $('upProg').innerHTML = '<div class="meta">' + esc(text) + '</div><div class="prog" role="progressbar" aria-valuenow="' + Math.round(done / total * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + Math.round(done / total * 100) + '%"></i></div>'; }
+function submitDoc(form) {
+  var d = formData(form), err = function (m) { $('formErr').innerHTML = '<div class="err-box">' + esc(m) + '</div>'; };
+  if (!String(d.title || '').trim()) return err('יש להזין שם למסמך.');
+  if (!d.doc_type) return err('יש לבחור סוג מסמך.');
+  var meta = { customer_id: S.cid, title: d.title, doc_type: d.doc_type, site_id: d.site_id || '', note: d.note || '', mode: S.up.mode };
+  var parts;
+  var prep = S.up.mode === 'scan' ? (S.up.pages.length ? Promise.resolve(S.up.pages.slice()) : Promise.reject({ message: 'יש לצלם או לבחור לפחות עמוד אחד.' }))
+    : (S.up.file ? readAs(S.up.file, 'buf').then(function (buf) {
+      var b = b64FromBuf(buf), out = [];
+      for (var i = 0; i < b.length; i += UP_CHUNK) out.push(b.slice(i, i + UP_CHUNK));
+      meta.mime = S.up.file.type; meta.size = S.up.file.size;
+      return out;
+    }) : Promise.reject({ message: 'יש לבחור קובץ.' }));
+  $('formErr').innerHTML = '';
+  form.querySelector('button[type="submit"]').disabled = true;
+  var upId = '';
+  prep.then(function (list) {
+    parts = list;
+    if (S.up.mode === 'scan') meta.size = parts.reduce(function (a, x) { return a + Math.round(x.length * 0.75); }, 0);
+    meta.parts = parts.length;
+    upProgress(0, parts.length + 1, 'ההעלאה מתחילה...');
+    return api('docUploadStart', meta);
+  }).then(function (r) {
+    upId = r.upload_id;
+    var i = 0;
+    var next = function () {
+      if (i >= parts.length) return Promise.resolve();
+      upProgress(i, parts.length + 1, S.up.mode === 'scan' ? 'שליחת עמוד ' + (i + 1) + ' מתוך ' + parts.length : 'שליחת חלק ' + (i + 1) + ' מתוך ' + parts.length);
+      return api('docUploadChunk', { upload_id: upId, index: i, data: parts[i] }).then(function () { i++; return next(); });
+    };
+    return next();
+  }).then(function () {
+    upProgress(parts.length, parts.length + 1, S.up.mode === 'scan' ? 'איחוד העמודים לקובץ PDF...' : 'שמירת הקובץ...');
+    return api('docUploadFinish', { upload_id: upId });
+  }).then(function (r) {
+    (r.docs || []).forEach(function (x) { upsert('Documents', x); });
+    H.formSnap = null; dismissModal(); renderKeepScroll();
+    toast(r.notice ? r.notice : 'המסמך נשמר בתיקיית הלקוח.', !!r.notice);
+  }).catch(function (e) {
+    var b = form.querySelector('button[type="submit"]'); if (b) b.disabled = false;
+    if ($('upProg')) $('upProg').innerHTML = '';
+    err(errText(e));
+  });
+}
 function downloadB64(b64, filename, mime) {
   var bin = atob(b64), arr = new Uint8Array(bin.length);
   for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -1970,6 +2145,7 @@ VIEWS.users = function () {
         : '<button class="btn primary sm" type="submit">שמירה</button><button class="btn sm" type="button" data-a="resetPw" data-id="' + esc(u.id) + '">איפוס סיסמה</button>') + '</div></form>';
   };
   return backBar() + '<div class="ph"><div><h1>הגדרות</h1><div class="sub">משתמשים, הזמנות והגדרות מערכת · ' + S.users.length + ' משתמשים רשומים</div></div><button class="btn primary" data-a="inviteNew">' + ICON.mail + ' הזמנת משתמש</button></div>' +
+    sysCard() +
     '<form class="card soft" data-form="settings"><h3>הגדרות מערכת</h3>' +
     '<label class="check"><input type="checkbox" name="self_register" value="on"' + (S.settings.self_register ? ' checked' : '') + '><span><b>הרשמה עצמית במסך הכניסה</b><br><span class="muted small">כאשר האפשרות פעילה, כל אדם יכול להירשם ולהמתין לאישור מנהל. כאשר היא כבויה, הצטרפות אפשרית רק באמצעות הזמנה.</span></span></label>' +
     '<div class="f"><span class="lbl-s">הרשאה למשתמש חדש שמאושר</span><p class="muted small" style="margin-top:0">באישור משתמש חדש, הבחירה מתחילה מהרשאה זו וניתן לשנותה לפני האישור. הרשאת מנהל נקבעת לכל משתמש בנפרד.</p>' +
@@ -2114,6 +2290,38 @@ var ACT = {
   },
   /* רענון מלא: כתובת חדשה עוקפת מטמון של הדפדפן ושל GitHub Pages */
   hardReload: function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); },
+  docNew: function () { docForm(); },
+  upMode: function (el) {
+    S.up.mode = el.dataset.v;
+    Array.prototype.forEach.call(el.parentNode.children, function (b) { b.classList.toggle('on', b === el); });
+    $('upScan').classList.toggle('hidden', S.up.mode !== 'scan'); $('upFile').classList.toggle('hidden', S.up.mode !== 'file');
+  },
+  upRot: function (el) { var i = +el.dataset.i; busy(true, 'סיבוב העמוד...'); toJpeg(S.up.pages[i], true).then(function (j) { S.up.pages[i] = j; busy(false); renderPages(); }, function () { busy(false); }); },
+  upDel: function (el) { S.up.pages.splice(+el.dataset.i, 1); renderPages(); },
+  upMove: function (el) { var i = +el.dataset.i, j = i + Number(el.dataset.d), p = S.up.pages; var t = p[i]; p[i] = p[j]; p[j] = t; renderPages(); },
+  docView: function (el) {
+    var w = window.open('', '_blank');
+    busy(true, 'הכנת המסמך מתבצעת...');
+    api('getDocFile', { doc_id: el.dataset.id }).then(function (r) {
+      busy(false);
+      var bin = atob(r.b64 || r.pdf_b64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.mime || 'application/pdf' }));
+      if (w) w.location.href = url; else downloadBlob(new Blob([arr], { type: r.mime || 'application/pdf' }), r.filename);
+    }).catch(function (e) { busy(false); if (w) w.close(); toast(errText(e), true); });
+  },
+  docRemove: function (el) {
+    var id = el.dataset.id, d = byId('Documents', id);
+    confirmBox({ title: 'הסרת מסמך', text: 'המסמך "' + (d ? d.title : id) + '" יוסר מכרטיס הלקוח. הקובץ לא נמחק: הוא עובר לתיקיית _archive של הלקוח ב-Drive, והפעולה נרשמת ביומן. לאשר את הפעולה?', ok: 'הסרת המסמך', danger: true, onOk: function () {
+      busy(true);
+      api('docRemove', { doc_id: id }).then(function (r) { busy(false); upsert('Documents', r.doc); renderKeepScroll(); toast('המסמך הוסר והקובץ הועבר לארכיון.'); })
+        .catch(function (e) { busy(false); toast(errText(e), true); });
+    } });
+  },
+  sysRefresh: function () {
+    busy(true, 'בדיקת מצב המערכת...');
+    api('systemStatus', { refresh: true }).then(function (r) { busy(false); S.sys = r.status; render(); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
   dismiss: function (el) {
     var key = el.dataset.key, cid = el.dataset.cid, text = el.dataset.text || '';
     busy(true);
@@ -2166,7 +2374,7 @@ var ACT = {
   redownload: function () { if (S.lastDoc) downloadB64(S.lastDoc.pdf_b64, S.lastDoc.filename); },
   docOpen: function (el) {
     busy(true, 'הכנת המסמך מתבצעת...');
-    api('getDocFile', { doc_id: el.dataset.id }).then(function (r) { busy(false); downloadB64(r.pdf_b64, r.filename); toast('הקובץ יורד למחשב.'); }).catch(function (e) { busy(false); toast(errText(e), true); });
+    api('getDocFile', { doc_id: el.dataset.id }).then(function (r) { busy(false); downloadB64(r.b64 || r.pdf_b64, r.filename, r.mime); toast('הקובץ יורד למחשב.'); }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
   newJob: function () { if (!of('Sites', S.cid).length) return toast('לא ניתן ליצור עבודה. יש להוסיף סניף ללקוח.', true); jobForm(); },
   showLink: function (el) { showLink(el.dataset.id); },
@@ -2300,6 +2508,8 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) {
   var el = e.target;
+  if (el.id === 'scanCam' || el.id === 'scanGal') { addPages(el.files); el.value = ''; return; }
+  if (el.id === 'docFile') { pickFile(el.files[0]); return; }
   if (el.dataset.i === 'f') { S.f[el.name] = el.value; drawResults(); savePlace(); }
   if (el.dataset.i === 'jobSite') $('jobAssets').innerHTML = jobAssetsHtml(el.value);
   if (el.dataset.part) partsSync(el.closest('.parts'));
@@ -2390,6 +2600,8 @@ document.addEventListener('submit', function (e) {
       S.token = r.token; store('aq_token', r.token); S.view = 'home';
       boot().then(function () { toast('החשבון נוצר והכניסה למערכת בוצעה.'); });
     }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'docUp') {
+    submitDoc(form);
   } else if (kind === 'settings') {
     var st = formData(form);
     busy(true);
