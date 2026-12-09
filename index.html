@@ -307,6 +307,10 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .cols3 .qty{font-size:20px;font-weight:700;padding-top:8px}
 @media (max-width:520px){.cols3{grid-template-columns:70px 1fr 1fr}}
 .ltot{text-align:left;margin-top:4px}
+.tierline{margin:-4px 0 8px}
+.cust{display:inline-block;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;margin-inline-start:4px}
+.tiers td,.tiers th{padding:4px 6px;text-align:center;font-size:14px}.tiers th{color:var(--muted);font-weight:500}.tiers{border-collapse:collapse;width:100%;margin-top:8px}.tiers tr+tr td{border-top:1px solid var(--line2)}
+.cols5{display:grid;grid-template-columns:repeat(5,1fr);gap:0 8px}@media (max-width:520px){.cols5{grid-template-columns:repeat(3,1fr)}}
 .tot{background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;margin:var(--s3) 0}
 .tot div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:3px 0}
 .tot b{font-size:19px}
@@ -520,7 +524,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 13;
+var APP_VERSION = 14;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -639,7 +643,7 @@ function toLoginScreen(expired) {
   closeModal(); hideGuard(); render(); hRecord(true);
 }
 function resetLocal() {
-  S.devices = null; PF.q = []; S.prodPrices = null; S.draftList = null; S.draftsN = 0; S.conv = null; S.sendDocs = null;
+  S.devices = null; PF.q = []; S.prodPrices = null; S.tiers = null; S.odCfg = null; S.draftList = null; S.draftsN = 0; S.conv = null; S.sendDocs = null;
   S.token = null; S.me = null; S.data = {}; S.fullCust = {}; S.loaded = {}; S.dash = null; S.ver = 0; store('aq_token', null); clearLocal(); closeMenu();
 }
 /* שלד המסך בזמן הטעינה הראשונה (אין עדיין נתונים בדפדפן) */
@@ -667,6 +671,7 @@ function applyBoot(r) {
   S.data = keep;
   /* מחירון המוצרים מגיע רק למורשי מחירים, נשמר בזיכרון בלבד ולא בדפדפן */
   if (r.prodPrices) S.prodPrices = r.prodPrices;
+  if (r.tiers) S.tiers = r.tiers;
   S.draftsN = r.drafts || 0;
   S.data.Products = (r.data.Products || []).map(function (p) { var pp = S.prodPrices && S.prodPrices[p.id]; return pp ? Object.assign({}, p, { list_monthly_price: pp.m, list_purchase_price: pp.p }) : p; });
   S.data.Customers = (r.data.Customers || []).map(function (c) { return S.fullCust[c.id] ? Object.assign({}, S.fullCust[c.id], c) : c; });
@@ -718,7 +723,7 @@ function safeRender() {
 }
 
 /* ---------- נתוני לקוח: נטענים בפתיחת כרטיס ---------- */
-var CUST_ENTS = ['Sites', 'Contacts', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents'];
+var CUST_ENTS = ['Sites', 'Contacts', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents', 'OneDrive'];
 function applyCustomer(r, fromCache) {
   var cid = r.cid;
   CUST_ENTS.forEach(function (e) {
@@ -769,7 +774,7 @@ function writeBootCache(r) {
   try {
     var x = JSON.parse(JSON.stringify(r));
     if (x.dash) delete x.dash.money;
-    delete x.prodPrices;
+    delete x.prodPrices; delete x.tiers;
     store('aq_boot', JSON.stringify({ t: Date.now(), boot: x }));
   } catch (e) {}
 }
@@ -1162,10 +1167,12 @@ VIEWS.guide = function () {
   } else {
     h += sec('עבודה יומית', [
       '"דורש טיפול" בבית: לחיצה על שורה פותחת את הלקוח. הכפתור ✕ בצד השורה מסמן "טופל". השורה נעלמת לכל הצוות, וחוזרת רק אם המצב משתנה (למשל תאריך יעד חדש).',
-      'לקוח חדש: כפתור "לקוח חדש", ובוחרים "לקוח קבוע" או "לקוח ניסיון". בלקוח ניסיון ממלאים רק פרטים, אתר, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 30 יום). המערכת בודקת כפילויות לפי טלפון, דוא"ל וח.פ.',
+      'לקוח חדש: כפתור "לקוח חדש", ובוחרים "לקוח קבוע" או "לקוח ניסיון". בלקוח ניסיון ממלאים רק פרטים, אתר, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 7 ימים, עד 14 יום). תזכורת מופיעה יום לפני סיום הניסיון וביום הסיום. המערכת בודקת כפילויות לפי טלפון, דוא"ל וח.פ.',
       'באשף אפשר לחזור לכל שלב שכבר מולא בלחיצה על מספר השלב, בלי לאבד נתונים. "שמירה כטיוטה" שומרת בשרת, ואפשר להמשיך מכל מכשיר במסך "לקוח חדש".',
       'כתובת: מקלידים כתובת או שם מקום ולוחצים "חיפוש". בחירה ממלאת רחוב, עיר ומיקוד. כשאין מיקוד, יש קישור לאיתור מיקוד באתר דואר ישראל.',
       'לקוח ניסיון שהחליט להמשיך: בכרטיס הלקוח, "המרה ללקוח קבוע". בוחרים שכירות או קנייה ומחיר לכל סוג מכשיר.',
+      'מחיר שכירות מוצע לפי טבלת הנחות הכמות: הכמות נספרת לכל מוצר בנפרד, וההנחה חלה על כל היחידות (3+, 5+, 10+, 20+). אפשר לשנות את המחיר או את האחוז, ואז מופיעה התווית "מחיר מותאם". קנייה: מחיר ידני.',
+      'OneDrive של הלקוח: בלשונית "מסמכים" מנהל או משרד שולחים ללקוח קישור חיבור. אחרי שהלקוח מאשר, כל מסמך חדש מועתק אוטומטית לתיקייה Apps/Air-Qualitee ב-OneDrive שלו.',
       'שליחת מסמכים ללקוח: בכרטיס הלקוח, לשונית "מסמכים", "שליחת מסמכים ללקוח". בוחרים מסמכים ונמען, רואים תצוגה מקדימה ומאשרים. לא נשלח בשבת ובחג.',
       'לקוח בשלב "הצעה נשלחה" חייב פעולת המשך עם תאריך. בלי תאריך, נקבע מעקב בעוד 4 ימים.',
       'לכל לקוח יש אחראי. לקוח חדש בלי אחראי משויך למי שיצר אותו. האחראי מקבל את המייל היומי עם מה ששלו.',
@@ -1770,6 +1777,7 @@ TAB_VIEWS.docs = function (c) {
     h += '</div></div>';
   });
   var docs = of('Documents', c.id).filter(function (d) { return d.status !== 'בוטל'; }).slice().reverse();
+  h += odHtml(c);
   h += '<div class="line"><h2>מסמכים</h2><div class="row">' + (canEdit('Customers') && docs.length ? '<button class="btn sm" data-a="sendDocs">שליחת מסמכים ללקוח</button>' : '') + (canEdit('Customers') ? '<button class="btn primary sm" data-a="docNew">' + ICON.plus + ' הוספת מסמך</button>' : '') + '</div></div>';
   if (!docs.length) h += '<div class="empty">אין מסמכים. ' + (canEdit('Customers') ? 'ניתן לסרוק מסמך במצלמה או להעלות קובץ PDF או תמונה.' : '') + '</div>';
   docs.forEach(function (d) {
@@ -2086,6 +2094,7 @@ function showLink(jobId) {
   var d = intlDigits(j.technician_phone);
   openModal('<h2>הקישור לטכנאי נוצר</h2><p>הקישור בתוקף 14 ימים, ונסגר לאחר שליחת הדו"ח.</p>' +
     '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
+    '<div class="f"><span class="lbl-s">ההודעה שתישלח בוואטסאפ</span><div class="mail-prev" id="waPrev">' + esc(msg) + '</div></div>' +
     '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
     '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>' +
     (d ? '' : '<p class="muted small">לא נרשם מספר טלפון לטכנאי. וואטסאפ ייפתח ללא נמען, ויש לבחור את הטכנאי ידנית.</p>'));
@@ -2246,7 +2255,9 @@ var TRIAL_STATUS = 'ניסיון', WIZ_STATUS = ['לקוח פעיל', 'לא פע
 var POST_ZIP_URL = 'https://doar.israelpost.co.il/locatezip';
 function wizSteps() { return S.wiz && S.wiz.kind === 'trial' ? WIZ_TRIAL : WIZ_REG; }
 function wizKey() { var st = wizSteps(); return (st[S.wiz.step] || st[0])[0]; }
-function trialDays() { return Number(S.settings && S.settings.trial_days) || 30; }
+function trialDays() { return Number(S.settings && S.settings.trial_days) || 7; }
+function trialMax() { return Number(S.settings && S.settings.trial_max) || 14; }
+function daysHe(n) { return n === 1 ? 'יום אחד' : n > 1 && n <= 10 ? n + ' ימים' : n + ' יום'; }
 function wizInit(kind) {
   S.wiz = { kind: kind || '', step: 0, max: 0, draft_id: '', customer: { status: kind === 'trial' ? TRIAL_STATUS : 'לקוח פעיל', owner: '', aff_gilad_tal: 'כן', aff_argaman: 'לא' },
     contacts: [{}], site: { country: 'ישראל' }, assets: [], lines: {}, agreement: {}, trial: {} };
@@ -2324,29 +2335,44 @@ function wizAssetRow(a, i) {
 function numVal(v) { var n = Number(String(v === undefined || v === null ? '' : v).replace(/[,\s₪%]/g, '')); return isNaN(n) ? NaN : n; }
 function round2(n) { return Math.round(n * 100) / 100; }
 function catPrice(pid, model) { var p = S.prodPrices && S.prodPrices[pid]; if (!p) return ''; return (model === 'שכירות' ? p.m : p.p) || ''; }
-function calcLine(qty, unit, disc) {
-  var u = numVal(unit), d = numVal(disc || 0);
-  if (isNaN(u) || String(unit).trim() === '') return { net: NaN, total: NaN };
-  if (isNaN(d) || d < 0 || d > 100) d = 0;
-  var net = round2(u * (1 - d / 100));
-  return { net: net, total: round2(net * qty) };
+/* מדרגות מחיר (מסבב 14): 1-2 מחיר רגיל, ואחר כך 3+, 5+, 10+, 20+. ההנחה חלה על כל היחידות, והכמות נספרת לכל מוצר בנפרד. */
+var TIER_MIN = [1, 3, 5, 10, 20];
+function tierInfo(pid, scope, qty) {
+  var t = S.tiers && S.tiers[pid] && (S.tiers[pid][scope] || S.tiers[pid].single);
+  if (!t || !t[0]) return null;
+  var idx = 0;
+  for (var i = 0; i < TIER_MIN.length; i++) if (qty >= TIER_MIN[i] && t[i] > 0) idx = i;
+  return { price: t[idx], idx: idx, base: t[0], label: idx ? TIER_MIN[idx] + '+' : 'רגיל', pct: Math.round((1 - t[idx] / t[0]) * 100) };
+}
+function scopeHe(scope) { return scope === 'multi' ? 'כמה מיקומים' : 'מיקום אחד'; }
+/* שורת מחיר: מחיר מחירון מהמדרגה (או מהקטלוג), ומחיר בפועל שאפשר לשנות ישירות או דרך אחוז הנחה ממחיר הרגיל.
+   st = מה שהמשתמש הקליד בשורה: { net } או { disc }. קנייה: אין מחירון, מחיר ידני. */
+function priceLine(pid, model, qty, scopeQty, scope, st) {
+  st = st || {};
+  var p = byId('Products', pid), rent = model === 'שכירות';
+  var tier = rent ? tierInfo(pid, scope, scopeQty) : null;
+  var list = tier ? tier.price : rent ? numVal(catPrice(pid, model)) : NaN;
+  if (isNaN(list) || !list) list = NaN;
+  var base = tier ? tier.base : list, net;
+  if (st.net !== undefined && String(st.net).trim() !== '') net = numVal(st.net);
+  else if (st.disc !== undefined && String(st.disc).trim() !== '' && !isNaN(base)) { var d = numVal(st.disc); net = isNaN(d) ? NaN : round2(base * (1 - d / 100)); }
+  else net = list;
+  var disc = !isNaN(base) && !isNaN(net) && base ? Math.round((1 - net / base) * 1000) / 10 : NaN;
+  return { key: pid + '|' + model, product_id: pid, name: p ? p.name : pid, model: model, qty: qty, tier: tier, list: list, base: base, net: net,
+    disc: st.disc !== undefined && String(st.disc).trim() !== '' && (st.net === undefined || String(st.net).trim() === '') ? st.disc : isNaN(disc) || disc === 0 ? '' : String(disc),
+    total: isNaN(net) ? NaN : round2(net * qty), custom: !isNaN(list) && !isNaN(net) && Math.abs(net - list) >= 0.005, scope: scope };
 }
 function wizLines() {
-  var g = {}, order = [], w = S.wiz;
+  var g = {}, order = [], w = S.wiz, perProd = {};
   w.assets.forEach(function (a) {
     if (!a.product_id || ['שכירות', 'קנייה'].indexOf(a.ownership_model) < 0) return;
-    var key = a.product_id + '|' + a.ownership_model;
-    if (!g[key]) { g[key] = { key: key, product_id: a.product_id, model: a.ownership_model, qty: 0 }; order.push(key); }
-    g[key].qty += Number(a.qty) || 1;
+    var key = a.product_id + '|' + a.ownership_model, n = Number(a.qty) || 1;
+    if (!g[key]) { g[key] = { product_id: a.product_id, model: a.ownership_model, qty: 0 }; order.push(key); }
+    g[key].qty += n;
+    if (a.ownership_model === 'שכירות') perProd[a.product_id] = (perProd[a.product_id] || 0) + n;
   });
-  return order.map(function (k) {
-    var l = g[k], s = w.lines[k] || {}, cat = catPrice(l.product_id, l.model), p = byId('Products', l.product_id);
-    l.name = p ? p.name : l.product_id; l.cat = cat;
-    l.unit = s.unit_price !== undefined && s.unit_price !== '' ? s.unit_price : cat;
-    l.disc = s.discount_pct || '';
-    var c = calcLine(l.qty, l.unit, l.disc); l.net = c.net; l.total = c.total;
-    return l;
-  });
+  /* באשף יש סניף אחד, ולכן המחירון הוא "מיקום אחד" */
+  return order.map(function (k) { var l = g[k]; return priceLine(l.product_id, l.model, l.qty, perProd[l.product_id] || l.qty, 'single', w.lines[k]); });
 }
 function nis(n) { return isNaN(n) ? '' : (Math.round(n * 100) / 100).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ש"ח'; }
 function totalsHtml(lines, basis) {
@@ -2357,19 +2383,31 @@ function totalsHtml(lines, basis) {
     (miss ? '<div class="muted small">שורה בלי מחיר לא נכללת בסיכום.</div>' : '') + '</div>';
 }
 function lineCard(l, i, attr) {
-  var canCat = S.perm.products;
+  var canCat = S.perm.products, rent = l.model === 'שכירות';
+  var tierTxt = l.tier ? 'מדרגה: <b>' + (l.tier.idx ? l.tier.label + ' יחידות' : 'מחיר רגיל (1-2 יחידות)') + '</b> · ' + scopeHe(l.scope) + ' · מחיר מחירון <b>' + nis(l.list) + '</b>' + (l.tier.pct ? ' (הנחה ' + l.tier.pct + '% מ-' + nis(l.base) + ')' : '')
+    : rent && !isNaN(l.list) ? 'מחיר מחירון מהקטלוג: <b>' + nis(l.list) + '</b>' : '';
   return '<div class="card soft pline"><div class="line"><h3>' + esc(l.name) + '</h3>' + chip(l.model) + '</div>' +
+    (tierTxt ? '<div class="meta tierline">' + tierTxt + '</div>' : '') +
     '<div class="cols3"><div class="f"><span>כמות</span><div class="qty">' + l.qty + '</div></div>' +
-    '<label class="f"><span>מחיר ליחידה' + (l.model === 'שכירות' ? ' לחודש' : '') + '</span><input class="in" ' + attr + '="' + esc(l.key) + '" name="unit_price" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(l.unit) + '"></label>' +
-    '<label class="f"><span>הנחה (%)</span><input class="in" ' + attr + '="' + esc(l.key) + '" name="discount_pct" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(l.disc) + '" placeholder="0"></label></div>' +
-    (!l.cat ? '<div class="note-box small">חסר מחיר בקטלוג. ניתן להזין מחיר ידנית' + (canCat ? ', ולעדכן אותו בקטלוג: <button type="button" class="btn sm" data-a="catSave" data-pid="' + esc(l.product_id) + '" data-model="' + esc(l.model) + '" data-key="' + esc(l.key) + '" data-src="' + attr + '">עדכון המחיר בקטלוג</button>' : '.') + '</div>' : '') +
+    '<label class="f"><span>מחיר ליחידה' + (rent ? ' לחודש' : '') + ' <span class="cust ' + (l.custom ? '' : 'hidden') + '" data-cu="' + esc(l.key) + '">מחיר מותאם</span></span><input class="in" ' + attr + '="' + esc(l.key) + '" name="net" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(isNaN(l.net) ? '' : String(l.net)) + '"></label>' +
+    (rent && !isNaN(l.base) ? '<label class="f"><span>הנחה מהמחיר הרגיל (%)</span><input class="in" ' + attr + '="' + esc(l.key) + '" name="disc" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(l.disc) + '" placeholder="0"></label>' : '<div></div>') + '</div>' +
+    (rent && isNaN(l.list) ? '<div class="note-box small">חסר מחיר בקטלוג. ניתן להזין מחיר ידנית' + (canCat ? ', ולעדכן אותו בקטלוג: <button type="button" class="btn sm" data-a="catSave" data-pid="' + esc(l.product_id) + '" data-model="' + esc(l.model) + '" data-key="' + esc(l.key) + '" data-src="' + attr + '">עדכון המחיר בקטלוג</button>' : '.') + '</div>' : '') +
+    (!rent ? '<div class="meta">קנייה: אין מחירון. מזינים את המחיר שסוכם.</div>' : '') +
     '<div class="ltot">סה"כ לשורה: <b data-lt="' + esc(l.key) + '">' + (isNaN(l.total) ? 'חסר מחיר' : nis(l.total)) + '</b></div></div>';
 }
-function wizPaint() {
-  var lines = wizLines();
-  lines.forEach(function (l) { var b = document.querySelector('[data-lt="' + l.key + '"]'); if (b) b.textContent = isNaN(l.total) ? 'חסר מחיר' : nis(l.total); });
-  if ($('wizTot')) $('wizTot').innerHTML = totalsHtml(lines, S.wiz.agreement.price_basis);
+/* עדכון חי של שורה: המחיר, האחוז, התווית והסכומים, בלי לבנות מחדש את השדה שמקלידים בו */
+function paintLines(lines, root, attr, totId, basis) {
+  lines.forEach(function (l) {
+    var q = function (sel) { return root.querySelector(sel); };
+    var b = q('[data-lt="' + l.key + '"]'); if (b) b.textContent = isNaN(l.total) ? 'חסר מחיר' : nis(l.total);
+    var cu = q('[data-cu="' + l.key + '"]'); if (cu) cu.classList.toggle('hidden', !l.custom);
+    var ni = q('[' + attr + '="' + l.key + '"][name="net"]'), di = q('[' + attr + '="' + l.key + '"][name="disc"]');
+    if (ni && document.activeElement !== ni) ni.value = isNaN(l.net) ? '' : String(l.net);
+    if (di && document.activeElement !== di) di.value = l.disc;
+  });
+  if ($(totId)) $(totId).innerHTML = totalsHtml(lines, basis);
 }
+function wizPaint() { paintLines(wizLines(), document, 'data-ln', 'wizTot', S.wiz.agreement.price_basis); }
 function draftsHtml() {
   if (!canEdit('Customers')) return '';
   if (!S.draftList) { if (!S.draftLoading) loadDrafts(); return '<h2>טיוטות</h2><div class="skel" style="height:60px"></div>'; }
@@ -2392,7 +2430,7 @@ VIEWS.wizard = function () {
   if (!w.kind) {
     return backBar() + '<h1>לקוח חדש</h1><p class="muted">בוחרים את סוג הלקוח. אפשר לשנות את הבחירה בהמשך בלי לאבד את מה שהוקלד.</p><div class="kinds">' +
       '<button class="kind" data-a="wizKindPick" data-v="regular"><b>לקוח קבוע</b><span>שכירות או קנייה: פרטים, אתר וכתובת, אנשי קשר, מכשירים, ומחיר שמחושב אוטומטית.</span></button>' +
-      '<button class="kind" data-a="wizKindPick" data-v="trial"><b>לקוח ניסיון</b><span>מכשירים לתקופת ניסיון של ' + trialDays() + ' יום, בלי מחירים ותנאים. בסיום אפשר להמיר ללקוח קבוע מכרטיס הלקוח.</span></button></div>' + draftsHtml();
+      '<button class="kind" data-a="wizKindPick" data-v="trial"><b>לקוח ניסיון</b><span>מכשירים לתקופת ניסיון קצרה: ' + daysHe(trialDays()) + ' כברירת מחדל, ועד ' + daysHe(trialMax()) + '. בלי מחירים ותנאים. בסיום אפשר להמיר ללקוח קבוע מכרטיס הלקוח.</span></button></div>' + draftsHtml();
   }
   var steps = wizSteps(), st = w.step, key = wizKey(), trial = w.kind === 'trial';
   var h = backBar() + '<div class="line"><h1>לקוח חדש</h1><div class="row">' + chip(trial ? 'לקוח ניסיון' : 'לקוח קבוע') + '<button class="btn sm" data-a="wizKind">שינוי סוג הלקוח</button></div></div>' +
@@ -2400,7 +2438,7 @@ VIEWS.wizard = function () {
       var cls = i === st ? 'cur' : i <= w.max ? 'done' : '';
       return '<li><button type="button" data-a="wizGo" data-i="' + i + '" class="' + cls + '"' + (i === st || i > w.max ? ' disabled' : '') + (i === st ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(x[1]) + '</span></button></li>';
     }).join('') + '</ol><div class="muted">שלב ' + (st + 1) + ' מתוך ' + steps.length + ': <b>' + esc(steps[st][1]) + '</b></div>' +
-    '<form data-form="wiz" class="card" autocomplete="off">';
+    '<form data-form="wiz" class="card" autocomplete="off" novalidate>';
   if (key === 'customer') {
     h += wf('customer', 'display_name', 'שם הלקוח לתצוגה *') + '<div class="cols">' + wf('customer', 'legal_name', 'שם משפטי') + wf('customer', 'company_number', 'ח.פ. או מספר עוסק') + '</div>' +
       wf('customer', 'customer_type', 'סוג לקוח', 'choice', 'customer_type') +
@@ -2430,7 +2468,7 @@ VIEWS.wizard = function () {
       var ts = w.trial.start || S.today, te = w.trial.end || plusDaysFrom(ts, trialDays());
       h += '<div class="card soft"><h3 style="margin-top:0">תקופת הניסיון</h3><div class="cols">' +
         '<label class="f"><span>תחילת הניסיון</span><input class="in" type="date" data-g="trial" name="start" value="' + esc(ts) + '"></label>' +
-        '<label class="f"><span>סיום הניסיון</span><input class="in" type="date" data-g="trial" name="end" value="' + esc(te) + '"></label></div>' +
+        '<label class="f"><span>סיום הניסיון (עד ' + daysHe(trialMax()) + ')</span><input class="in" type="date" data-g="trial" name="end" value="' + esc(te) + '" min="' + esc(ts) + '" max="' + esc(plusDaysFrom(ts, trialMax())) + '"></label></div>' +
         '<div class="muted" id="trialLen">' + trialLenText(ts, te) + '</div></div>';
     }
     h += '<p class="muted">שורה לכל סוג מכשיר. ' + (trial ? '' : 'המחיר מחושב בשלב הבא לפי הכמות וסוג ההתקשרות. ') + 'ניתן לדלג על שלב זה אם אין ציוד.</p>' + w.assets.map(wizAssetRow).join('') +
@@ -2465,7 +2503,9 @@ function plusDaysFrom(ds, n) { return new Date((dayNum(ds) + n) * 864e5).toISOSt
 function trialLenText(s, e) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '') || !/^\d{4}-\d{2}-\d{2}$/.test(e || '')) return '';
   var n = Math.round(dayNum(e) - dayNum(s));
-  return n < 0 ? '<span style="color:var(--red)">הסיום לפני ההתחלה</span>' : 'משך הניסיון: <b>' + n + ' יום</b>' + (n === trialDays() ? ' (ברירת המחדל)' : '');
+  if (n < 0) return '<span style="color:var(--red)">הסיום לפני ההתחלה</span>';
+  if (n > trialMax()) return '<span style="color:var(--red)">משך הניסיון: ' + daysHe(n) + '. תקופת ניסיון היא עד ' + daysHe(trialMax()) + '.</span>';
+  return 'משך הניסיון: <b>' + daysHe(n) + '</b>' + (n === trialDays() ? ' (ברירת המחדל)' : '') + '. תזכורת תופיע יום לפני הסיום וביום הסיום.';
 }
 function geoResHtml() {
   var w = S.wiz, h = '';
@@ -2488,7 +2528,7 @@ function wizSummaryHtml() {
   var h = '<h3 style="margin-top:0">סיכום לפני שמירה</h3><div class="kv">' + rowsKv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + (x[1] ? esc(x[1]) : '<em class="muted">חסר</em>') + '</div>'; }).join('') + '</div>';
   if (!trial && S.perm.prices) {
     var lines = wizLines();
-    if (lines.length) h += '<h3>מחיר</h3><ul class="small">' + lines.map(function (l) { return '<li>' + esc(l.name) + ' (' + esc(l.model) + '): ' + l.qty + ' x ' + (isNaN(l.net) ? 'חסר מחיר' : nis(l.net)) + (l.disc ? ' (הנחה ' + esc(l.disc) + '%)' : '') + ' = <b>' + (isNaN(l.total) ? 'חסר' : nis(l.total)) + '</b></li>'; }).join('') + '</ul>' + totalsHtml(lines, w.agreement.price_basis);
+    if (lines.length) h += '<h3>מחיר</h3><ul class="small">' + lines.map(function (l) { return '<li>' + esc(l.name) + ' (' + esc(l.model) + (l.tier && l.tier.idx ? ', מדרגה ' + l.tier.label : '') + '): ' + l.qty + ' x ' + (isNaN(l.net) ? 'חסר מחיר' : nis(l.net)) + (l.disc ? ' (הנחה ' + esc(l.disc) + '%)' : '') + (l.custom ? ' <span class="cust">מחיר מותאם</span>' : '') + ' = <b>' + (isNaN(l.total) ? 'חסר' : nis(l.total)) + '</b></li>'; }).join('') + '</ul>' + totalsHtml(lines, w.agreement.price_basis);
   }
   return h;
 }
@@ -2510,8 +2550,9 @@ function wizCollect() {
       var k2 = S.wiz.contacts[+el.dataset.c];
       if (k2) k2[el.name] = el.value.trim();
     } else if (el.dataset.ln !== undefined) {
+      /* רק השדה שהמשתמש שינה נשמר: מחיר בפועל או אחוז הנחה */
       var l = S.wiz.lines[el.dataset.ln] = S.wiz.lines[el.dataset.ln] || {};
-      l[el.name] = el.value.trim();
+      if (el === document.activeElement || el.dataset.dirty) { l.net = undefined; l.disc = undefined; l[el.name] = el.value.trim(); delete el.dataset.dirty; }
     }
   });
   if (S.wiz.site.room_sel !== undefined) S.wiz.site.room_type = roomValue(S.wiz.site.room_sel, S.wiz.site.room_other);
@@ -2542,13 +2583,14 @@ function wizValidate() {
       var ts = w.trial.start || S.today, te = w.trial.end || plusDaysFrom(ts, trialDays());
       if (!/^\d{4}-\d{2}-\d{2}$/.test(ts) || !/^\d{4}-\d{2}-\d{2}$/.test(te)) return 'יש להזין תאריך תחילה ותאריך סיום לניסיון.';
       if (te < ts) return 'סיום הניסיון חייב להיות אחרי תחילתו.';
+      if (Math.round(dayNum(te) - dayNum(ts)) > trialMax()) return 'תקופת ניסיון היא עד ' + daysHe(trialMax()) + '. יש לקצר את התקופה.';
     }
   }
   if (key === 'terms' && S.perm.prices) {
     var bad = wizLines().filter(function (l) { return isNaN(l.total); })[0];
     if (bad) return 'יש להזין מחיר ליחידה עבור ' + bad.name + ' (' + bad.model + '), או לחזור לשלב המכשירים ולהסיר אותו.';
-    var bd = wizLines().filter(function (l) { var d = numVal(l.disc || 0); return isNaN(d) || d < 0 || d > 100; })[0];
-    if (bd) return 'ההנחה עבור ' + bd.name + ' חייבת להיות מספר בין 0 ל-100.';
+    var bd = wizLines().filter(function (l) { return l.net < 0 || (l.disc !== '' && (isNaN(numVal(l.disc)) || numVal(l.disc) > 100)); })[0];
+    if (bd) return 'המחיר או ההנחה עבור ' + bd.name + ' אינם תקינים. ההנחה היא אחוז בין 0 ל-100.';
   }
   return '';
 }
@@ -2585,33 +2627,38 @@ function wizPayload(force) {
     assets: w.assets.map(function (a) { var o = {}; Object.keys(a).forEach(function (k) { if (k !== 'monthly_price' && k !== 'purchase_price') o[k] = a[k]; }); return o; }) };
   if (trial) { p.trial_start = w.trial.start || S.today; p.trial_end = w.trial.end || plusDaysFrom(p.trial_start, trialDays()); }
   else if (S.perm.prices) {
-    p.lines = wizLines().map(function (l) { return { product_id: l.product_id, model: l.model, unit_price: l.unit, discount_pct: l.disc }; });
+    p.lines = wizLines().map(function (l) { return { product_id: l.product_id, model: l.model, net_price: isNaN(l.net) ? '' : String(l.net) }; });
     p.agreement = w.agreement;
   }
   return p;
 }
 
 /* ---------- המרת לקוח ניסיון ללקוח קבוע ---------- */
+function custScope(cid, extraSite) {
+  var sites = {};
+  of('Assets', cid).forEach(function (a) { if (a.status !== 'הוסר' && a.site_id) sites[a.site_id] = 1; });
+  if (extraSite) sites[extraSite] = 1;
+  return Object.keys(sites).length > 1 ? 'multi' : 'single';
+}
 function convertInit(cid) {
   var g = {}, order = [];
   of('Assets', cid).filter(function (a) { return a.ownership_model === TRIAL_STATUS && a.status !== 'הוסר'; }).forEach(function (a) {
-    if (!g[a.product_id]) { g[a.product_id] = { product_id: a.product_id, qty: 0, model: 'שכירות' }; order.push(a.product_id); }
+    if (!g[a.product_id]) { g[a.product_id] = { product_id: a.product_id, qty: 0, model: 'שכירות', st: {} }; order.push(a.product_id); }
     g[a.product_id].qty++;
   });
-  S.conv = { cid: cid, rows: order.map(function (k) { return g[k]; }), agreement: { start_date: S.today }, edited: {} };
+  S.conv = { cid: cid, scope: custScope(cid), rows: order.map(function (k) { return g[k]; }), agreement: { start_date: S.today } };
 }
 function convLines() {
   return S.conv.rows.map(function (r) {
-    var p = byId('Products', r.product_id), cat = catPrice(r.product_id, r.model), key = r.product_id;
-    var unit = S.conv.edited[key + '|' + r.model] !== undefined ? S.conv.edited[key + '|' + r.model] : cat;
-    var c = calcLine(r.qty, unit, r.disc || '');
-    return { key: key, product_id: r.product_id, name: p ? p.name : r.product_id, model: r.model, qty: r.qty, cat: cat, unit: unit, disc: r.disc || '', net: c.net, total: c.total };
+    var l = priceLine(r.product_id, r.model, r.qty, r.qty, S.conv.scope, r.st);
+    l.key = r.product_id;
+    return l;
   });
 }
 function convertHtml() {
   var c = byId('Customers', S.conv.cid), lines = convLines(), ag = S.conv.agreement;
   var rad = function (name, list, val) { return '<div class="choice">' + list.map(function (o) { return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + (o === val ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>'; };
-  return '<h2>המרה ללקוח קבוע</h2><p class="muted" style="margin-top:-6px">' + esc(c ? c.display_name : '') + '. לכל סוג מכשיר בניסיון בוחרים שכירות או קנייה ומחיר. המכשירים, השורות בלשונית התנאים ושלב הלקוח מתעדכנים יחד.</p>' +
+  return '<h2>המרה ללקוח קבוע</h2><p class="muted" style="margin-top:-6px">' + esc(c ? c.display_name : '') + '. לכל סוג מכשיר בניסיון בוחרים שכירות או קנייה ומחיר. המחיר מוצע לפי מדרגת הכמות (' + scopeHe(S.conv.scope) + '), ואפשר לשנות אותו. המכשירים, התנאים ושלב הלקוח מתעדכנים יחד.</p>' +
     '<form data-form="convert" autocomplete="off">' + (lines.length ? lines.map(function (l, i) {
       return '<div class="f"><span class="lbl-s">' + esc(l.name) + ': סוג התקשרות</span>' + rad('cm_' + i, ['שכירות', 'קנייה'], l.model).replace(/name="cm_/g, 'data-cm="' + i + '" name="cm_') + '</div>' + lineCard(l, i, 'data-cv');
     }).join('') : '<div class="empty">אין ללקוח מכשירים בניסיון.</div>') +
@@ -2626,21 +2673,15 @@ function convCollect() {
   var f = document.querySelector('form[data-form="convert"]');
   if (!f) return;
   Array.prototype.forEach.call(f.elements, function (el) {
-    if (el.dataset.cm !== undefined) { if (el.checked) S.conv.rows[+el.dataset.cm].model = el.value; }
+    if (el.dataset.cm !== undefined) { if (el.checked && S.conv.rows[+el.dataset.cm].model !== el.value) { S.conv.rows[+el.dataset.cm].model = el.value; S.conv.rows[+el.dataset.cm].st = {}; } }
     else if (el.dataset.cv !== undefined) {
       var r = S.conv.rows.filter(function (x) { return x.product_id === el.dataset.cv; })[0];
-      if (!r) return;
-      if (el.name === 'discount_pct') r.disc = el.value.trim();
-      else if (el.name === 'unit_price' && el.value.trim() !== String(catPrice(r.product_id, r.model))) S.conv.edited[r.product_id + '|' + r.model] = el.value.trim();
+      if (r && (el === document.activeElement || el.dataset.dirty)) { r.st = {}; r.st[el.name] = el.value.trim(); delete el.dataset.dirty; }
     } else if (['price_basis', 'payment_method'].indexOf(el.name) >= 0) { if (el.checked) S.conv.agreement[el.name] = el.value; }
     else if (el.name === 'start_date' || el.name === 'signed_document') S.conv.agreement[el.name] = el.value;
   });
 }
-function convPaint() {
-  var lines = convLines();
-  lines.forEach(function (l) { var b = document.querySelector('#modal [data-lt="' + l.key + '"]'); if (b) b.textContent = isNaN(l.total) ? 'חסר מחיר' : nis(l.total); });
-  if ($('convTot')) $('convTot').innerHTML = totalsHtml(lines, S.conv.agreement.price_basis);
-}
+function convPaint() { var m = document.querySelector('#modal'); if (m) paintLines(convLines(), m, 'data-cv', 'convTot', S.conv.agreement.price_basis); }
 function convRerender() { var box = document.querySelector('#modal .box'); if (box) box.innerHTML = convertHtml(); }
 
 /* ---------- שליחת מסמכים ללקוח ---------- */
@@ -2701,11 +2742,91 @@ VIEWS.products = function () {
     h += '<div class="card"><div class="line"><h3>' + esc(p.name) + '</h3>' + chip(p.item_type) + '</div><div class="meta">' + esc(p.id) + (p.model ? ' · ' + esc(p.model) : '') + (p.product_group ? ' · ' + esc(p.product_group) : '') + '</div>' +
       (p.description ? '<div class="small pre" style="margin-top:6px">' + esc(p.description) + '</div>' : '') +
       (p.service_interval_months ? '<div class="meta">מחזור טיפול: כל ' + esc(p.service_interval_months) + ' חודשים</div>' : '') +
-      (p.service_parts ? '<div class="meta">חלקים לטיפול: ' + esc(partsText(p.service_parts)) + '</div>' : '') + dqLine(p) +
-      '<div class="row end">' + editBtn('Products', p.id) + '</div></div>';
+      (p.service_parts ? '<div class="meta">חלקים לטיפול: ' + esc(partsText(p.service_parts)) + '</div>' : '') + dqLine(p) + tiersHtml(p) +
+      '<div class="row end">' + (S.tiers && S.perm.products && (p.item_type === 'מכשיר' || !p.item_type) ? '<button class="btn sm" data-a="tiersEdit" data-id="' + esc(p.id) + '">' + (S.tiers[p.id] ? 'עריכת מדרגות מחיר' : 'הוספת מדרגות מחיר') + '</button>' : '') + editBtn('Products', p.id) + '</div></div>';
   });
   return h + '</div>';
 };
+/* מדרגות מחיר במסך המוצרים: רק למורשי מחירים */
+function tiersHtml(p) {
+  var t = S.tiers && S.tiers[p.id];
+  if (!t) return '';
+  var row = function (sc) {
+    var v = t[sc]; if (!v) return '';
+    return '<tr><th style="text-align:right">' + scopeHe(sc) + '</th>' + v.map(function (x, i) { return '<td>' + (x ? Math.round(x) : '-') + (i && x && v[0] ? '<br><span class="muted small">' + Math.round((1 - x / v[0]) * 100) + '%</span>' : '') + '</td>'; }).join('') + '</tr>';
+  };
+  return '<table class="tiers" aria-label="מדרגות מחיר"><tr><th></th><th>1-2</th><th>3+</th><th>5+</th><th>10+</th><th>20+</th></tr>' + row('single') + row('multi') + '</table><div class="muted small">מחיר חודשי ליחידה בשכירות, לפני מע"מ, בש"ח.</div>';
+}
+function tiersForm(pid) {
+  var p = byId('Products', pid), t = (S.tiers && S.tiers[pid]) || {};
+  var inputs = function (sc) {
+    var v = t[sc] || [];
+    return '<h3>' + scopeHe(sc) + '</h3><div class="cols5">' + ['מחיר רגיל (1-2)', '3+', '5+', '10+', '20+'].map(function (lb, i) {
+      return '<label class="f"><span>' + lb + '</span><input class="in" name="' + sc + i + '" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(v[i] || '') + '"></label>';
+    }).join('') + '</div>';
+  };
+  openModal('<h2>מדרגות מחיר: ' + esc(p ? p.name : pid) + '</h2><p class="muted small" style="margin-top:-6px">מחיר חודשי ליחידה בשכירות, לפני מע"מ. ההנחה חלה על כל היחידות, והכמות נספרת לכל מוצר בנפרד. "מיקום אחד": כל המכשירים באתר אחד. "כמה מיקומים": הכמות נספרת מכל הסניפים יחד.</p>' +
+    '<form data-form="tiers" data-pid="' + esc(pid) + '" autocomplete="off">' + inputs('single') + inputs('multi') +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירת המדרגות</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+/* הוספת מכשיר ללקוח קיים: הצעה בלבד של המדרגה החדשה, למורשי מחירים */
+function tierHint(form) {
+  var box = form.querySelector('#tierHint');
+  if (!box) { box = document.createElement('div'); box.id = 'tierHint'; var e = form.querySelector('#formErr'); form.insertBefore(box, e); }
+  var el = form.elements, pid = el.product_id && el.product_id.value, model = el.ownership_model && el.ownership_model.value, cid = form.dataset.cid;
+  box.innerHTML = '';
+  if (!S.tiers || !pid || model !== 'שכירות' || form.dataset.id) return;
+  var have = of('Assets', cid).filter(function (a) { return a.product_id === pid && a.ownership_model === 'שכירות' && a.status !== 'הוסר'; }).length, n = have + 1;
+  var scope = custScope(cid, el.site_id && el.site_id.value), t = tierInfo(pid, scope, n), p = byId('Products', pid);
+  if (!t) return;
+  box.innerHTML = '<div class="note-box small"><b>הצעה בלבד:</b> עם המכשיר הזה יהיו ללקוח ' + n + ' יחידות ' + esc(p ? p.name : '') + ' בשכירות (' + scopeHe(scope) + '). ' +
+    'מדרגה ' + (t.idx ? t.label : 'רגילה') + ': ' + nis(t.price) + ' ליחידה לחודש' + (t.pct ? ' (הנחה ' + t.pct + '% מהמחיר הרגיל)' : '') + '. התנאים הקיימים לא משתנים אוטומטית.</div>';
+}
+
+/* ---------- OneDrive של הלקוח (לשונית מסמכים) ---------- */
+function odHtml(c) {
+  if (!S.settings || !S.settings.od_ready) return ''; /* מוסתר עד שהחיבור מוגדר (סבב 15 משנה לחיבור של בעלי החברה) */
+  var r = of('OneDrive', c.id)[0], staff = S.me && (S.me.role === 'מנהל' || S.me.role === 'משרד');
+  var ready = S.settings && S.settings.od_ready;
+  if (!r && !staff) return '';
+  var h = '<div class="card soft od"><div class="line"><h3>OneDrive של הלקוח</h3>' + (r ? chip(r.status) : chip('לא מחובר')) + '</div>';
+  if (r && r.status === 'מחובר') h += '<div class="meta">חשבון: <bdi class="ltr">' + esc(r.account_email || 'לא ידוע') + '</bdi> · חובר ' + esc(fmtDate(String(r.connected_at).slice(0, 10))) + '</div>' +
+    '<div class="meta">' + (r.last_copy_at ? 'העתקה אחרונה: ' + esc(fmtDate(r.last_copy_at)) + ' · ' + esc(r.copied_count || '0') + ' מסמכים הועתקו' : 'עדיין לא הועתקו מסמכים') + '. מסמכים חדשים מועתקים אוטומטית לתיקייה Apps/Air-Qualitee, בדרך כלל תוך 5 דקות.</div>';
+  else if (r && r.status === 'ממתין לאישור הלקוח') h += '<div class="meta">נשלח קישור ללקוח. הקישור בתוקף עד ' + esc(fmtDate(String(r.link_expires).slice(0, 10))) + '.</div>';
+  else if (r && r.status === 'דורש חיבור מחדש') h += '<div class="meta" style="color:var(--red)">החיבור הפסיק לעבוד, ומסמכים חדשים לא מועתקים. יש לשלוח ללקוח קישור חדש.</div>';
+  else if (!r) h += '<div class="meta">אפשר לשלוח ללקוח קישור, ואחרי שיאשר, המסמכים שלו יועתקו אוטומטית ל-OneDrive שלו.</div>';
+  if (r && r.last_error) h += '<div class="meta">שגיאה אחרונה: ' + esc(r.last_error) + '</div>';
+  if (staff) {
+    if (!ready) h += '<div class="note-box small">החיבור ל-Microsoft עדיין לא הוגדר. ' + (S.perm.users ? 'ההגדרה נמצאת בתפריט המשתמש ← הגדרות ← OneDrive.' : 'יש לפנות למנהל המערכת.') + '</div>';
+    else h += '<div class="row end" style="margin-top:8px">' + (r && r.status === 'מחובר' ? '<button class="btn sm" data-a="odCopyAll">העתקת כל המסמכים הקיימים</button>' : '') +
+      '<button class="btn sm ' + (r && r.status === 'מחובר' ? '' : 'primary') + '" data-a="odLink">' + (!r || r.status === 'מנותק' ? 'חיבור OneDrive של הלקוח' : 'שליחת קישור חדש') + '</button>' +
+      (r && r.status !== 'מנותק' ? '<button class="btn danger sm" data-a="odOff">ניתוק</button>' : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function odLinkModal(c, r) {
+  var con = of('Contacts', c.id)[0] || {}, d = intlDigits(con.phone || c.main_phone), mail = con.email || c.main_email || '';
+  var msg = 'שלום' + (con.full_name ? ' ' + con.full_name : '') + ',\nכדי שנוכל לשמור עבורכם עותק של המסמכים (חוזים, חשבוניות ודוחות טכנאי) ב-OneDrive שלכם, יש לפתוח את הקישור ולאשר בחשבון Microsoft:\n' + r.link +
+    '\nהגישה היא רק לתיקייה ייעודית בשם Apps/Air-Qualitee, ולא לשאר הקבצים. הקישור בתוקף 7 ימים.\nתודה, Air-Qualitee';
+  openModal('<h2>קישור לחיבור OneDrive</h2><p class="muted small" style="margin-top:-6px">' + esc(c.display_name) + '. הקישור אישי ללקוח, בתוקף עד ' + esc(fmtDate(String(r.expires).slice(0, 10))) + ' ולשימוש אחד. שום דבר לא נשלח בלי לחיצה שלך.</p>' +
+    '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(r.link) + '</textarea></label>' +
+    '<div class="wiz-nav" style="flex-wrap:wrap">' + (d ? '<a class="btn primary big" href="https://wa.me/' + d + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' : '') +
+    (mail ? '<a class="btn big" href="mailto:' + esc(mail) + '?subject=' + encodeURIComponent('Air-Qualitee: חיבור OneDrive לשמירת המסמכים שלכם') + '&body=' + encodeURIComponent(msg) + '">שליחה במייל</a>' : '') +
+    '<button class="btn big" data-a="copyLink">' + ICON.copy + ' העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+function odSettingsHtml() {
+  if (!S.perm.users) return '';
+  var c = S.odCfg;
+  if (!c) { api('odConfig').then(function (r) { S.odCfg = r; if (S.view === 'users') renderKeepScroll(); }).catch(function () {}); return ''; }
+  return '<form class="card soft" data-form="odcfg" autocomplete="off"><h3>OneDrive של לקוחות</h3>' +
+    '<p class="muted small" style="margin-top:0">פרטי האפליקציה שנרשמה ב-Microsoft Entra. ההוראות בקובץ ONEDRIVE-SETUP.md. ה-secret נשמר בשרת בלבד ולא מוצג שוב.</p>' +
+    '<div class="meta">מצב: <b>' + (c.ready ? 'מוגדר' : 'לא מוגדר') + '</b>' + (c.client_hint ? ' · Client ID: <bdi class="ltr">' + esc(c.client_hint) + '</bdi>' : '') + '</div>' +
+    '<label class="f" style="margin-top:10px"><span>כתובת החזרה (Redirect URI) להעתקה ל-Microsoft</span><input class="in" dir="ltr" readonly value="' + esc(c.redirect) + '"></label>' +
+    '<div class="cols"><label class="f"><span>Application (client) ID</span><input class="in" name="client_id" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label>' +
+    '<label class="f"><span>Client secret (Value)</span><input class="in" name="client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="' + (c.secret_set ? 'נשמר. השאירו ריק כדי לא לשנות' : '') + '"></label></div>' +
+    '<div id="odErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת פרטי Microsoft</button></div></form>';
+}
+
 var ROLE_DESC = {
   'מנהל': 'גישה מלאה: אישור משתמשים, קביעת הרשאות, ייצוא נתונים, וצפייה ועדכון של מחירים ותשלומים.',
   'משרד': 'עדכון כל הנתונים, כולל מחירים ותשלומים. ללא ניהול משתמשים.',
@@ -2743,7 +2864,7 @@ VIEWS.users = function () {
     '<div class="cols"><label class="f"><span>פתיחת הכנה לטיפול (ימים לפני מועד הטיפול)</span><input class="in" name="prep_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.prep_days) + '"></label>' +
     '<label class="f"><span>תזכורת לשיבוץ טכנאי (ימים לפני מועד הטיפול)</span><input class="in" name="tech_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.tech_days) + '"></label></div>' +
     '<div class="row end"><button class="btn primary sm" type="submit">שמירת ההגדרות</button></div></form>' +
-    invitesHtml() +
+    odSettingsHtml() + invitesHtml() +
     '<h2>ממתינים לאישור (' + pend.length + ')</h2>' + (pend.length ? '<div class="grid">' + pend.map(card).join('') + '</div>' : '<div class="card soft muted">אין משתמשים הממתינים לאישור.</div>') +
     '<h2>כל המשתמשים</h2><div class="grid">' + rest.map(card).join('') + '</div>';
 };
@@ -3082,7 +3203,7 @@ var ACT = {
   },
   catSave: function (el) {
     var pid = el.dataset.pid, model = el.dataset.model, key = el.dataset.key, src = el.dataset.src;
-    var inp = document.querySelector('[' + src + '="' + key + '"][name="unit_price"]'), v = inp ? inp.value.trim() : '';
+    var inp = document.querySelector('[' + src + '="' + key + '"][name="net"]'), v = inp ? inp.value.trim() : '';
     if (isNaN(numVal(v)) || v === '') { toast('יש להזין קודם מחיר ליחידה בשורה, ואז לעדכן את הקטלוג.', true); return; }
     var p = byId('Products', pid), data = {};
     data[model === 'שכירות' ? 'list_monthly_price' : 'list_purchase_price'] = String(numVal(v));
@@ -3093,6 +3214,21 @@ var ACT = {
       toast('המחיר עודכן בקטלוג.');
       if (src === 'data-cv') { convCollect(); convRerender(); } else { wizCollect(); renderKeepScroll(); }
     }).catch(function (e) { toast(errText(e), true); });
+  },
+  tiersEdit: function (el) { tiersForm(el.dataset.id); },
+  odLink: function () {
+    var c = byId('Customers', S.cid);
+    busy(true, 'יצירת הקישור...');
+    api('odLink', { customer_id: S.cid }).then(function (r) { busy(false); upsert('OneDrive', r.row); renderKeepScroll(); odLinkModal(c, r); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  odCopyAll: function () {
+    api('odCopyAll', { customer_id: S.cid }).then(function (r) { toast(r.queued ? r.queued + ' מסמכים נכנסו לתור ההעתקה. ההעתקה מתבצעת ברקע, בדרך כלל תוך 5 דקות.' : 'כל המסמכים כבר בתור ההעתקה.'); }).catch(function (e) { toast(errText(e), true); });
+  },
+  odOff: function () {
+    confirmBox({ title: 'ניתוק OneDrive של הלקוח', text: 'מסמכים חדשים לא יועתקו עוד ל-OneDrive של הלקוח. מה שכבר הועתק נשאר אצלו. לאשר את הניתוק?', ok: 'ניתוק', danger: true, onOk: function () {
+      closeModal();
+      api('odDisconnect', { customer_id: S.cid }).then(function (r) { upsert('OneDrive', r.row); renderKeepScroll(); toast('ה-OneDrive של הלקוח נותק.'); }).catch(function (e) { toast(errText(e), true); });
+    } });
   },
   convert: function () { convertInit(S.cid); openModal(convertHtml()); },
   sendDocs: function () { S.sendDocs = null; openModal(sendDocsHtml(byId('Customers', S.cid))); sendDocsPreview(); },
@@ -3200,9 +3336,9 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
   var el = e.target;
   if (el.dataset.i === 'q') { S.q = el.value; drawResults(); clearTimeout(savePlace.t); savePlace.t = setTimeout(savePlace, 400); }
-  if (el.dataset.ln !== undefined) { wizCollect(); wizPaint(); }
+  if (el.dataset.ln !== undefined) { el.dataset.dirty = '1'; wizCollect(); wizPaint(); }
   else if (el.closest && el.closest('form[data-form="wiz"]')) { clearTimeout(saveWiz.t); saveWiz.t = setTimeout(wizCollect, 500); }
-  if (el.dataset.cv !== undefined) { convCollect(); convPaint(); }
+  if (el.dataset.cv !== undefined) { el.dataset.dirty = '1'; convCollect(); convPaint(); }
   if (el.closest && el.closest('form[data-form="sendDocs"]')) sendDocsPreview();
   if (el.dataset.g === 'site' && (el.name === 'street' || el.name === 'city') && $('mapsLink')) {
     var f0 = el.form; $('mapsLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([f0.elements.street.value, f0.elements.city.value].filter(Boolean).join(' ') || 'ישראל');
@@ -3220,6 +3356,8 @@ document.addEventListener('change', function (e) {
   if (el.dataset.i === 'affSince' && S.perm.aff) { var dd = {}; dd[el.dataset.k] = el.value; if (el.value) saveAff(S.cid, dd); }
   if (el.dataset.i === 'roleSel') { var d = el.parentNode.querySelector('.role-desc'); if (d) d.textContent = ROLE_DESC[el.value] || ''; }
   if (el.dataset.wa !== undefined && (el.dataset.k === 'ownership_model' || el.name === 'product_id' || el.name === 'qty')) { wizCollect(); renderKeepScroll(); }
+  var af = el.closest && el.closest('form[data-form="save"][data-ent="Assets"]');
+  if (af && ['product_id', 'ownership_model', 'site_id'].indexOf(el.name) >= 0) tierHint(af);
   if (el.dataset.room) { var box = el.closest('.room'); if (box) box.querySelector('.room-other').classList.toggle('hidden', el.value !== 'אחר'); }
   if (el.dataset.g === 'trial') { wizCollect(); if ($('trialLen')) $('trialLen').innerHTML = trialLenText(S.wiz.trial.start, S.wiz.trial.end); }
   if (el.dataset.g === 'agreement' && el.name === 'price_basis') { wizCollect(); wizPaint(); }
@@ -3319,14 +3457,22 @@ document.addEventListener('submit', function (e) {
     }).catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'wiz') {
     wizNext(S.wiz.step + 1);
+  } else if (kind === 'tiers') {
+    var tv = formData(form), pay = { product_id: form.dataset.pid };
+    ['single', 'multi'].forEach(function (sc) { var v = [0, 1, 2, 3, 4].map(function (i) { return String(tv[sc + i] || '').trim(); }); if (v.some(String)) pay[sc] = v; });
+    busy(true);
+    api('saveTiers', pay).then(function (r) { busy(false); S.tiers = S.tiers || {}; if (r.tiers) S.tiers[form.dataset.pid] = r.tiers; dismissModal(); toast('מדרגות המחיר נשמרו.'); renderKeepScroll(); })
+      .catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'odcfg') {
+    var oc = formData(form);
+    api('odConfigSave', { client_id: oc.client_id, client_secret: oc.client_secret }).then(function (r) { S.odCfg = r; S.settings.od_ready = r.ready; toast('פרטי Microsoft נשמרו.'); renderKeepScroll(); })
+      .catch(function (x) { $('odErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
   } else if (kind === 'convert') {
     convCollect();
-    var cl = convLines(), bad = cl.filter(function (l) { return isNaN(l.total); })[0];
-    if (bad) return err('יש להזין מחיר ליחידה עבור ' + bad.name + '.');
-    var bd = cl.filter(function (l) { var d = numVal(l.disc || 0); return isNaN(d) || d < 0 || d > 100; })[0];
-    if (bd) return err('ההנחה עבור ' + bd.name + ' חייבת להיות מספר בין 0 ל-100.');
+    var cl = convLines(), bad = cl.filter(function (l) { return isNaN(l.total) || l.net < 0; })[0];
+    if (bad) return err('יש להזין מחיר ליחידה תקין עבור ' + bad.name + '.');
     busy(true, 'ההמרה מתבצעת...');
-    api('convertCustomer', { id: S.conv.cid, lines: cl.map(function (l) { return { product_id: l.product_id, model: l.model, unit_price: l.unit, discount_pct: l.disc }; }), agreement: S.conv.agreement }).then(function () {
+    api('convertCustomer', { id: S.conv.cid, lines: cl.map(function (l) { return { product_id: l.product_id, model: l.model, net_price: String(l.net) }; }), agreement: S.conv.agreement }).then(function () {
       busy(false); dismissModal(); toast('הלקוח הומר ללקוח קבוע. התנאים נוספו ללשונית "מחירים ותשלומים".');
       return loadCustomer(S.conv.cid, true);
     }).catch(function (x) { busy(false); err(errText(x)); });

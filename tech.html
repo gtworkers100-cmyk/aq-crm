@@ -215,8 +215,8 @@ function render() {
   var phone = telDigits(J.contact_phone);
   var h = '<h1>דו"ח ' + (isService ? 'שירות' : 'התקנה') + '</h1>' +
     '<details class="note" style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;min-height:32px">איך ממלאים את הדו"ח</summary>' +
-    '<ol style="margin:8px 0 0;padding-inline-start:20px"><li>לכל מכשיר: מספר יצרן, מיקום מדויק ותוצאה.</li><li>מכשיר שלא היה ברשימה: "הוספת מכשיר".</li>' +
-    '<li>תמונות: מבט רחב, תקריב ולוחית זיהוי. התמונות מוקטנות אוטומטית.</li><li>חתימות הטכנאי והלקוח, או סיבה לכך שאין חתימה.</li>' +
+    '<ol style="margin:8px 0 0;padding-inline-start:20px"><li>פרטי המתקין: שם, טלפון וחברה. אפשר לסמן "זכור את הפרטים שלי", ובפעם הבאה הם ימולאו לבד.</li><li>לכל מכשיר: מספר יצרן, מיקום מדויק ותוצאה.</li><li>מכשיר שלא היה ברשימה: "הוספת מכשיר".</li>' +
+    '<li>בדיקות, וסוג החדר (רשות).</li><li>תמונות: מבט רחב, תקריב ולוחית זיהוי. התמונות מוקטנות אוטומטית.</li><li>חתימות הטכנאי והלקוח, או סיבה לכך שאין חתימה.</li>' +
     '<li>"שליחת הדו"ח". הנתונים נשמרים בטלפון עד השליחה, כך שאפשר לסגור ולחזור. אחרי השליחה הקישור נסגר.</li></ol></details>' +
     '<div class="card soft"><div class="kv">' +
     '<div><span>לקוח</span><b>' + esc(J.customer_name) + '</b></div>' +
@@ -227,27 +227,28 @@ function render() {
     (J.scheduled_at ? '<div><span>מועד</span>' + esc(fmtDate(J.scheduled_at)) + '</div>' : '') + '</div>' +
     (phone ? '<a class="btn" href="tel:+' + phone + '">חיוג לאיש הקשר</a>' : '') + '</div>' +
     '<form id="f" autocomplete="off">' +
-    '<h2>1. המכשירים</h2>';
+    '<h2>1. פרטי המתקין</h2><div class="card">' +
+    (T.fromMe ? '<div class="note" style="margin:0 0 12px">הפרטים שלך מולאו מהמכשיר הזה. <button type="button" class="btn sm" data-act="notMe">לא אני</button></div>' : '') +
+    '<label class="f"><span>שם המתקין</span><input class="in" name="installer_name" data-t="1" autocomplete="name" value="' + esc(T.installer_name) + '"></label>' +
+    '<label class="f"><span>טלפון המתקין</span><input class="in" type="tel" inputmode="tel" dir="ltr" name="installer_phone" data-t="1" autocomplete="tel" placeholder="050-1234567" value="' + esc(T.installer_phone) + '"></label>' +
+    '<label class="f"><span>חברה (רשות)</span><input class="in" name="installer_company" data-t="1" autocomplete="organization" value="' + esc(T.installer_company) + '"></label>' +
+    '<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:-4px 0 14px"><input type="checkbox" name="remember_me" value="כן" data-t="1"' + (T.remember_me === 'כן' ? ' checked' : '') + ' style="width:24px;height:24px"><span>זכור את הפרטים שלי במכשיר הזה<br><span class="muted small">נשמרים רק השם, הטלפון והחברה, ורק בטלפון הזה.</span></span></label>' +
+    '</div><h2>2. המכשירים</h2>';
   for (var i = 0; i < T.assets.length; i++) h += assetCard(T.assets[i], i, false);
   for (var x = 0; x < T.extra.length; x++) h += assetCard(T.extra[x], x, true);
   h += '<button type="button" class="btn" data-act="addExtra">הוספת מכשיר שאינו ברשימה</button>' +
-    '<h2 style="margin-top:22px">2. בדיקות</h2><div class="card">' +
+    '<h2 style="margin-top:22px">3. בדיקות וסוג החדר</h2><div class="card">' +
     '<span class="lbl">מצב ' + (isService ? 'העבודה' : 'ההתקנה') + '</span>' + choice('install_status', J.lists.install_status, T.install_status) +
     '<span class="lbl">הפעלה ובדיקת תפקוד</span>' + choice('function_check', J.lists.function_check, T.function_check) +
     '<span class="lbl">הדרכה לאיש הקשר</span>' + choice('training', J.lists.training, T.training) + '</div>' +
     '<span class="lbl">סוג החדר (רשות)</span><select class="in" name="room_type" data-t="1" id="roomSel"><option value="">לא צוין</option>' +
       ((J.lists && J.lists.room_type) || []).concat(['אחר']).map(function (o) { return '<option' + (o === T.room_type ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
     '<label class="f' + (T.room_type === 'אחר' ? '' : ' hidden') + '" id="roomOther" style="margin-top:8px"><span>סוג החדר (הקלדה חופשית)</span><input class="in" name="room_other" data-t="1" value="' + esc(T.room_other) + '"></label>' +
-    '<h2>3. הערות</h2><div class="card"><label class="f"><span>הערות, ליקויים ופעולת המשך</span><textarea class="in" name="notes" data-t="1">' + esc(T.notes) + '</textarea></label></div>' +
-    '<h2>4. תמונות (עד ' + J.max_photos + ')</h2><div class="card">' + (T.photoErr ? '<div class="err">' + esc(T.photoErr) + '</div>' : '') + '<div class="thumbs" id="thumbs">' + photoList() + '</div>' +
+    '<h2>4. הערות</h2><div class="card"><label class="f"><span>הערות, ליקויים ופעולת המשך</span><textarea class="in" name="notes" data-t="1">' + esc(T.notes) + '</textarea></label></div>' +
+    '<h2>5. תמונות (עד ' + J.max_photos + ')</h2><div class="card">' + (T.photoErr ? '<div class="err">' + esc(T.photoErr) + '</div>' : '') + '<div class="thumbs" id="thumbs">' + photoList() + '</div>' +
     (T.photos.length < J.max_photos ? '<div class="btn primary file-btn">צילום תמונה<input type="file" accept="image/*" capture="environment" id="cam"></div>' +
       '<div class="btn file-btn">בחירה מהגלריה<input type="file" accept="image/*" id="gal" multiple></div>' : '<p class="muted small">צורף המספר המרבי של תמונות.</p>') + '</div>' +
-    '<h2>5. אישור מסירה</h2><div class="card">' +
-    (T.fromMe ? '<div class="note" style="margin:0 0 12px">הפרטים שלך מולאו מהמכשיר הזה. <button type="button" class="btn sm" data-act="notMe">לא אני</button></div>' : '') +
-    '<label class="f"><span>שם המתקין</span><input class="in" name="installer_name" data-t="1" autocomplete="name" value="' + esc(T.installer_name) + '"></label>' +
-    '<label class="f"><span>טלפון המתקין</span><input class="in" type="tel" inputmode="tel" dir="ltr" name="installer_phone" data-t="1" autocomplete="tel" placeholder="050-1234567" value="' + esc(T.installer_phone) + '"></label>' +
-    '<label class="f"><span>חברה (רשות)</span><input class="in" name="installer_company" data-t="1" autocomplete="organization" value="' + esc(T.installer_company) + '"></label>' +
-    '<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:-4px 0 14px"><input type="checkbox" name="remember_me" value="כן" data-t="1"' + (T.remember_me === 'כן' ? ' checked' : '') + ' style="width:24px;height:24px"><span>זכור את הפרטים שלי במכשיר הזה<br><span class="muted small">נשמרים רק השם, הטלפון והחברה, ורק בטלפון הזה.</span></span></label>' +
+    '<h2>6. חתימות ואישור מסירה</h2><div class="card">' +
     '<span class="lbl">חתימת המתקין (באצבע)</span><canvas class="sig" id="sig_installer"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_installer">ניקוי החתימה</button>' +
     '<label class="f" style="margin-top:16px"><span>שם מקבל הציוד</span><input class="in" name="receiver_name" data-t="1" value="' + esc(T.receiver_name) + '"></label>' +
     '<span class="lbl">חתימת מקבל הציוד (באצבע)</span><canvas class="sig" id="sig_receiver"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_receiver">ניקוי החתימה</button>' +
@@ -381,7 +382,7 @@ function showErr(msg) { $('err').innerHTML = '<div class="err">' + esc(msg) + '<
 
 function validate() {
   if (T.installer_phone && normPhone(T.installer_phone) === null) return 'מספר הטלפון של המתקין אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
-  if (!T.install_status) return 'לא ניתן לשלוח. יש לבחור את מצב ' + (J.job_type === 'שירות' ? 'העבודה' : 'ההתקנה') + ' (בשלב 2).';
+  if (!T.install_status) return 'לא ניתן לשלוח. יש לבחור את מצב ' + (J.job_type === 'שירות' ? 'העבודה' : 'ההתקנה') + ' (בשלב 3).';
   for (var i = 0; i < T.extra.length; i++) if (!T.extra[i].product_id) return 'לא ניתן לשלוח. יש לבחור מוצר במכשיר שנוסף או להסיר אותו.';
   var a = SIG.sig_installer, b = SIG.sig_receiver;
   if ((!a || !a.has || !b || !b.has) && !T.no_sig_reason.replace(/\s/g, '')) return 'לא ניתן לשלוח. יש להוסיף את שתי החתימות או לציין סיבה להיעדר חתימה.';
