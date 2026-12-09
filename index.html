@@ -412,6 +412,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 <div id="toast"></div>
 <div id="busy" class="busy hidden"><div id="busyText">השמירה מתבצעת...</div></div>
 
+<script src="config.js"></script>
 <script>
 /* הגנה מהטמעה: הדף לא פועל בתוך מסגרת של אתר אחר. מוצג קישור לפתיחה בחלון מלא (לחיצה נדרשת בדפדפנים חדשים),
    ובמקביל נעשה ניסיון לעבור לחלון הראשי. הטעינה נעצרת, כך שהמערכת עצמה לא רצה בתוך המסגרת. */
@@ -524,7 +525,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 15;
+var APP_VERSION = 16;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -536,12 +537,14 @@ function call(fn, args, opt) {
   var attempt = function (n) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null, timedOut = false;
     var timer = setTimeout(function () { timedOut = true; if (ctl) ctl.abort(); }, opt.timeout || 45000);
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }),
+    return fetch(window.aqApi ? window.aqApi() : API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }),
       credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (res) { if (!res.ok) throw { net: 1 }; return res.json(); })
       .then(function (j) {
         clearTimeout(timer);
         if (j && j.v) versionCheck(j.v);
+        /* השרת עבר (Cloudflare או חזרה ל-Apps Script): עוברים לכתובת השנייה ושולחים שוב, פעם אחת */
+        if (j && j.error === 'moved' && !opt.moved && window.aqApiSwitch && window.aqApiSwitch(j.moved)) { opt.moved = 1; return attempt(n); }
         if (!j || !j.ok) throw { error: 'request', message: (j && j.message) || 'אירעה שגיאה בשרת. יש לנסות שנית.' };
         return j.result;
       }, function (e) {

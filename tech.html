@@ -61,6 +61,7 @@ textarea.in{min-height:110px}
 .bar i{display:block;height:100%;background:var(--teal);width:0}
 .hidden{display:none !important}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <div class="top"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
@@ -89,7 +90,7 @@ var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen
    טעינת העבודה מקבלת ניסיון חוזר אחד בשגיאת רשת. שליחה לא חוזרת אוטומטית. */
 function rpc(fn, args, ok, bad, retry) {
   var x = new XMLHttpRequest();
-  x.open('POST', API, true);
+  x.open('POST', window.aqApi ? window.aqApi() : API, true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
   x.withCredentials = false;
   x.timeout = fn === 'techLoad' ? 30000 : 120000;
@@ -98,6 +99,7 @@ function rpc(fn, args, ok, bad, retry) {
     var j = null;
     try { j = JSON.parse(x.responseText); } catch (e) {}
     if (x.status !== 200 || !j) { failed(); return; }
+    if (j.error === 'moved' && window.aqApiSwitch && window.aqApiSwitch(j.moved)) { rpc(fn, args, ok, bad, retry); return; }
     if (!j.ok) { if (ok) ok({ ok: false, message: j.message }); return; }
     if (ok) ok(j.result);
   };

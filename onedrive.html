@@ -29,6 +29,7 @@ li{margin:4px 0}
 .skel{height:120px;border-radius:14px;background:#e9edf2}
 .ltr{direction:ltr;unicode-bidi:embed}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <div class="top"><img src="favicon.png" alt=""><span>Air<b>-</b>Qualitee</span></div>
@@ -45,11 +46,11 @@ function esc(s) { return String(s === null || s === undefined ? '' : s).replace(
 function q(name) { var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
 function rpc(fn, args, done) {
   var x = new XMLHttpRequest();
-  x.open('POST', API, true);
+  x.open('POST', window.aqApi ? window.aqApi() : API, true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
   x.timeout = 60000;
   var bad = function () { done({ ok: false, message: 'אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולנסות שנית.' }); };
-  x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status !== 200 || !j) return bad(); done(j.ok ? j.result : { ok: false, message: j.message }); };
+  x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status !== 200 || !j) return bad(); if (j.error === 'moved' && window.aqApiSwitch && window.aqApiSwitch(j.moved)) return rpc(fn, args, done); done(j.ok ? j.result : { ok: false, message: j.message }); };
   x.onerror = bad; x.ontimeout = bad;
   x.send(JSON.stringify({ fn: fn, args: args }));
 }
