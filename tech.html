@@ -115,7 +115,8 @@ function RUN() {
   return b;
 }
 var J = null;
-var T = { assets: [], extra: [], photos: [], install_status: '', function_check: '', training: '', notes: '', installer_name: '', receiver_name: '', no_sig_reason: '' };
+var T = { assets: [], extra: [], photos: [], install_status: '', function_check: '', training: '', notes: '', installer_name: '', installer_phone: '', installer_company: '', remember_me: '', room_type: '', room_other: '', receiver_name: '', no_sig_reason: '' };
+var ME_KEY = 'aq_tech_me';
 var SIG = {};
 var UP = {};
 var DRAFT_KEY = 'aq_tech_' + TOKEN.slice(0, 16);
@@ -125,7 +126,22 @@ function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4].replace(/^\s+/, '').slice(0, 5) : '') : String(s || ''); }
 function fmtPhone(p) { var m = /^\+972(\d{8,9})$/.exec(String(p || '')); if (!m) return String(p || ''); var d = '0' + m[1]; return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 2) + '-' + d.slice(2); }
-function telDigits(p) { var d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) return d; if (d.charAt(0) === '0') return '972' + d.slice(1); return ''; }
+/* טלפון ישראלי: אותה פונקציה כמו בשרת (normPhone_) ובמערכת. מחזיר +972..., '' לריק, או null לא תקין */
+function normPhone(v) {
+  var s = String(v || '').replace(/^\s+|\s+$/g, '');
+  if (!s) return '';
+  var d = s.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }).replace(/\D/g, ''), pre = false;
+  if (d.indexOf('00972') === 0) { d = d.slice(5); pre = true; }
+  else if (d.indexOf('972') === 0 && d.length >= 11) { d = d.slice(3); pre = true; }
+  if (d.charAt(0) === '0') { d = d.slice(1); pre = true; }
+  if (/^[57]\d{8}$/.test(d)) return '+972' + d;
+  if (pre && /^[2-489]\d{7}$/.test(d)) return '+972' + d;
+  return null;
+}
+function telDigits(p) { var n = normPhone(p); return n ? n.slice(1) : ''; }
+/* פרטי הטכנאי שנשמרו במכשיר הזה (רק שם, טלפון וחברה) */
+function meGet() { try { var m = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); return m && m.name ? m : null; } catch (e) { return null; } }
+function meSet(m) { try { if (m) localStorage.setItem(ME_KEY, JSON.stringify({ name: m.name, phone: m.phone || '', company: m.company || '' })); else localStorage.removeItem(ME_KEY); } catch (e) {} }
 function choice(name, list, val) {
   var h = '<div class="choice" role="radiogroup">';
   for (var i = 0; i < list.length; i++) h += '<label><input type="radio" name="' + name + '" value="' + esc(list[i]) + '"' + (list[i] === val ? ' checked' : '') + '><span>' + esc(list[i]) + '</span></label>';
@@ -133,7 +149,7 @@ function choice(name, list, val) {
 }
 function saveDraft() {
   try {
-    var d = { assets: T.assets, extra: T.extra, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes, installer_name: T.installer_name, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason };
+    var d = { assets: T.assets, extra: T.extra, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes, installer_name: T.installer_name, installer_phone: T.installer_phone, installer_company: T.installer_company, remember_me: T.remember_me, room_type: T.room_type, room_other: T.room_other, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
   } catch (e) {}
 }
@@ -155,6 +171,10 @@ function start() {
       T.assets.push({ asset_id: a.asset_id, serial_number: a.serial_number || '', location_in_site: a.location_in_site || '', result: '', note: '' });
     }
     T.installer_name = J.technician_name || '';
+    var me = meGet();
+    if (me) { T.installer_name = me.name; T.installer_phone = me.phone; T.installer_company = me.company; T.remember_me = 'כן'; T.fromMe = true; }
+    var rts = (J.lists && J.lists.room_type) || [];
+    if (J.room_type) { if (rts.indexOf(J.room_type) >= 0) T.room_type = J.room_type; else { T.room_type = 'אחר'; T.room_other = J.room_type; } }
     loadDraft();
     render();
   }).withFailureHandler(function () { fail('אין חיבור לאינטרנט. יש לנסות שנית בעוד מספר דקות.'); }).techLoad(TOKEN);
@@ -215,12 +235,19 @@ function render() {
     '<span class="lbl">מצב ' + (isService ? 'העבודה' : 'ההתקנה') + '</span>' + choice('install_status', J.lists.install_status, T.install_status) +
     '<span class="lbl">הפעלה ובדיקת תפקוד</span>' + choice('function_check', J.lists.function_check, T.function_check) +
     '<span class="lbl">הדרכה לאיש הקשר</span>' + choice('training', J.lists.training, T.training) + '</div>' +
+    '<span class="lbl">סוג החדר (רשות)</span><select class="in" name="room_type" data-t="1" id="roomSel"><option value="">לא צוין</option>' +
+      ((J.lists && J.lists.room_type) || []).concat(['אחר']).map(function (o) { return '<option' + (o === T.room_type ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
+    '<label class="f' + (T.room_type === 'אחר' ? '' : ' hidden') + '" id="roomOther" style="margin-top:8px"><span>סוג החדר (הקלדה חופשית)</span><input class="in" name="room_other" data-t="1" value="' + esc(T.room_other) + '"></label>' +
     '<h2>3. הערות</h2><div class="card"><label class="f"><span>הערות, ליקויים ופעולת המשך</span><textarea class="in" name="notes" data-t="1">' + esc(T.notes) + '</textarea></label></div>' +
     '<h2>4. תמונות (עד ' + J.max_photos + ')</h2><div class="card">' + (T.photoErr ? '<div class="err">' + esc(T.photoErr) + '</div>' : '') + '<div class="thumbs" id="thumbs">' + photoList() + '</div>' +
     (T.photos.length < J.max_photos ? '<div class="btn primary file-btn">צילום תמונה<input type="file" accept="image/*" capture="environment" id="cam"></div>' +
       '<div class="btn file-btn">בחירה מהגלריה<input type="file" accept="image/*" id="gal" multiple></div>' : '<p class="muted small">צורף המספר המרבי של תמונות.</p>') + '</div>' +
     '<h2>5. אישור מסירה</h2><div class="card">' +
-    '<label class="f"><span>שם המתקין</span><input class="in" name="installer_name" data-t="1" value="' + esc(T.installer_name) + '"></label>' +
+    (T.fromMe ? '<div class="note" style="margin:0 0 12px">הפרטים שלך מולאו מהמכשיר הזה. <button type="button" class="btn sm" data-act="notMe">לא אני</button></div>' : '') +
+    '<label class="f"><span>שם המתקין</span><input class="in" name="installer_name" data-t="1" autocomplete="name" value="' + esc(T.installer_name) + '"></label>' +
+    '<label class="f"><span>טלפון המתקין</span><input class="in" type="tel" inputmode="tel" dir="ltr" name="installer_phone" data-t="1" autocomplete="tel" placeholder="050-1234567" value="' + esc(T.installer_phone) + '"></label>' +
+    '<label class="f"><span>חברה (רשות)</span><input class="in" name="installer_company" data-t="1" autocomplete="organization" value="' + esc(T.installer_company) + '"></label>' +
+    '<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:-4px 0 14px"><input type="checkbox" name="remember_me" value="כן" data-t="1"' + (T.remember_me === 'כן' ? ' checked' : '') + ' style="width:24px;height:24px"><span>זכור את הפרטים שלי במכשיר הזה<br><span class="muted small">נשמרים רק השם, הטלפון והחברה, ורק בטלפון הזה.</span></span></label>' +
     '<span class="lbl">חתימת המתקין (באצבע)</span><canvas class="sig" id="sig_installer"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_installer">ניקוי החתימה</button>' +
     '<label class="f" style="margin-top:16px"><span>שם מקבל הציוד</span><input class="in" name="receiver_name" data-t="1" value="' + esc(T.receiver_name) + '"></label>' +
     '<span class="lbl">חתימת מקבל הציוד (באצבע)</span><canvas class="sig" id="sig_receiver"></canvas><button type="button" class="btn sm" data-act="clearSig" data-k="sig_receiver">ניקוי החתימה</button>' +
@@ -344,7 +371,7 @@ function collect() {
     if (el.getAttribute('data-d') !== null) T.assets[+el.getAttribute('data-d')][n] = el.value;
     else if (el.getAttribute('data-x') !== null) T.extra[+el.getAttribute('data-x')][n] = el.value;
     else if (el.getAttribute('data-p') !== null) T.photos[+el.getAttribute('data-p')][n] = el.value;
-    else if (el.getAttribute('data-t') !== null) T[n] = el.value;
+    else if (el.getAttribute('data-t') !== null) T[n] = el.type === 'checkbox' ? (el.checked ? 'כן' : '') : el.value;
   }
   saveDraft();
 }
@@ -353,6 +380,7 @@ function hideProgress() { $('progress').className = 'progress hidden'; }
 function showErr(msg) { $('err').innerHTML = '<div class="err">' + esc(msg) + '</div>'; $('err').scrollIntoView(); }
 
 function validate() {
+  if (T.installer_phone && normPhone(T.installer_phone) === null) return 'מספר הטלפון של המתקין אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
   if (!T.install_status) return 'לא ניתן לשלוח. יש לבחור את מצב ' + (J.job_type === 'שירות' ? 'העבודה' : 'ההתקנה') + ' (בשלב 2).';
   for (var i = 0; i < T.extra.length; i++) if (!T.extra[i].product_id) return 'לא ניתן לשלוח. יש לבחור מוצר במכשיר שנוסף או להסיר אותו.';
   var a = SIG.sig_installer, b = SIG.sig_receiver;
@@ -395,12 +423,14 @@ function finalize(done, total) {
   var photos = [];
   for (var p = 0; p < T.photos.length; p++) photos.push({ kind: T.photos[p].kind, w: T.photos[p].w, h: T.photos[p].h, caption: T.photos[p].preset + (T.photos[p].detail ? ': ' + T.photos[p].detail : '') });
   var report = { assets: assets, photos: photos, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes,
-    installer_name: T.installer_name, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason,
+    installer_name: T.installer_name, installer_phone: T.installer_phone, installer_company: T.installer_company,
+    room_type: T.room_type === 'אחר' ? T.room_other : T.room_type, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason,
     has_sig_installer: !!(SIG.sig_installer && SIG.sig_installer.has), has_sig_receiver: !!(SIG.sig_receiver && SIG.sig_receiver.has) };
   RUN().withSuccessHandler(function (r) {
     hideProgress();
     if (!r || !r.ok) { showErr((r && r.message) || 'השליחה נכשלה. יש לנסות שנית.'); return; }
     try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    meSet(T.remember_me === 'כן' && T.installer_name ? { name: T.installer_name, phone: fmtPhone(normPhone(T.installer_phone) || ''), company: T.installer_company } : null);
     $('app').innerHTML = '<h1>הדו"ח נשלח</h1><div class="ok">הדו"ח נשלח בהצלחה ונקלט במערכת.</div>' +
       '<div class="card soft" style="margin-top:14px">' + esc(J.customer_name) + ', ' + esc(J.site_name) + '<br>' + assets.length + ' מכשירים, ' + photos.length + ' תמונות.</div>' +
       '<p class="muted">ניתן לסגור את הדף. הקישור אינו פעיל עוד.</p>';
@@ -415,6 +445,7 @@ document.addEventListener('click', function (e) {
   while (el && el !== document && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
   if (!el || el === document) return;
   var a = el.getAttribute('data-act'), i = +el.getAttribute('data-i');
+  if (a === 'notMe') { collect(); meSet(null); T.installer_name = J.technician_name || ''; T.installer_phone = ''; T.installer_company = ''; T.remember_me = ''; T.fromMe = false; saveDraft(); render(); return; }
   if (a === 'addExtra') { collect(); T.extra.push({ product_id: '', serial_number: '', location_in_site: '', result: '', note: '' }); render(); }
   if (a === 'delExtra') { collect(); T.extra.splice(i, 1); render(); }
   // מחיקת תמונה: לחיצה ראשונה מבקשת אישור, לחיצה שנייה מוחקת
@@ -428,6 +459,7 @@ document.addEventListener('change', function (e) {
   var el = e.target;
   if (el.id === 'cam' || el.id === 'gal') { if (el.files && el.files.length) addFiles(el.files); return; }
   collect();
+  if (el.id === 'roomSel' && $('roomOther')) $('roomOther').className = 'f' + (el.value === 'אחר' ? '' : ' hidden');
 });
 document.addEventListener('input', function (e) { if (e.target.name) collect(); });
 document.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
