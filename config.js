@@ -4,7 +4,7 @@
    - mode: 'cf' או 'gas'. הדפים עוברים לבד גם כשהשרת עונה "moved" (בזמן המעבר או בחזרה), כך שאין צורך לחכות לרענון. */
 (function () {
   var C = window.AQ_API = {
-    cf: '',
+    cf: 'https://aq-crm-api.airq369.workers.dev/',
     gas: 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec',
     mode: 'gas'
   };
