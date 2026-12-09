@@ -6,7 +6,7 @@
   var C = window.AQ_API = {
     cf: 'https://aq-crm-api.airq369.workers.dev/',
     gas: 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec',
-    mode: 'gas'
+    mode: 'cf'
   };
   function ok(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || ''); }
   function rd() { try { return localStorage.getItem('aq_api_mode') || ''; } catch (e) { return ''; } }
