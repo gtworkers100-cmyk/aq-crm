@@ -524,7 +524,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 14;
+var APP_VERSION = 15;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -643,7 +643,7 @@ function toLoginScreen(expired) {
   closeModal(); hideGuard(); render(); hRecord(true);
 }
 function resetLocal() {
-  S.devices = null; PF.q = []; S.prodPrices = null; S.tiers = null; S.odCfg = null; S.draftList = null; S.draftsN = 0; S.conv = null; S.sendDocs = null;
+  S.devices = null; PF.q = []; S.prodPrices = null; S.tiers = null; S.odCfg = null; S.techDev = null; S.draftList = null; S.draftsN = 0; S.conv = null; S.sendDocs = null;
   S.token = null; S.me = null; S.data = {}; S.fullCust = {}; S.loaded = {}; S.dash = null; S.ver = 0; store('aq_token', null); clearLocal(); closeMenu();
 }
 /* שלד המסך בזמן הטעינה הראשונה (אין עדיין נתונים בדפדפן) */
@@ -672,6 +672,7 @@ function applyBoot(r) {
   /* מחירון המוצרים מגיע רק למורשי מחירים, נשמר בזיכרון בלבד ולא בדפדפן */
   if (r.prodPrices) S.prodPrices = r.prodPrices;
   if (r.tiers) S.tiers = r.tiers;
+  if (r.technicians) S.techs = r.technicians;
   S.draftsN = r.drafts || 0;
   S.data.Products = (r.data.Products || []).map(function (p) { var pp = S.prodPrices && S.prodPrices[p.id]; return pp ? Object.assign({}, p, { list_monthly_price: pp.m, list_purchase_price: pp.p }) : p; });
   S.data.Customers = (r.data.Customers || []).map(function (c) { return S.fullCust[c.id] ? Object.assign({}, S.fullCust[c.id], c) : c; });
@@ -723,7 +724,7 @@ function safeRender() {
 }
 
 /* ---------- נתוני לקוח: נטענים בפתיחת כרטיס ---------- */
-var CUST_ENTS = ['Sites', 'Contacts', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents', 'OneDrive'];
+var CUST_ENTS = ['Sites', 'Contacts', 'Assets', 'Service', 'ServicePrep', 'Tasks', 'Notes', 'Agreements', 'Payments', 'Jobs', 'Documents'];
 function applyCustomer(r, fromCache) {
   var cid = r.cid;
   CUST_ENTS.forEach(function (e) {
@@ -774,7 +775,7 @@ function writeBootCache(r) {
   try {
     var x = JSON.parse(JSON.stringify(r));
     if (x.dash) delete x.dash.money;
-    delete x.prodPrices; delete x.tiers;
+    delete x.prodPrices; delete x.tiers; delete x.technicians;
     store('aq_boot', JSON.stringify({ t: Date.now(), boot: x }));
   } catch (e) {}
 }
@@ -870,7 +871,7 @@ var HIST = {
   }
 };
 function hApi() { return HIST; }
-var ROUTES = { forgot: '/forgot', reset: '/reset', guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
+var ROUTES = { technicians: '/technicians', forgot: '/forgot', reset: '/reset', guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
 function hashOf(st) {
   var e = encodeURIComponent;
   if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
@@ -1008,7 +1009,8 @@ function renderNav() {
 /* תפריט משתמש: החשבון שלי, הגדרות (מנהל), יציאה. בטלפון נפתח מ"עוד" ומציג גם את המסכים שאין בניווט התחתון. */
 function openMenu() {
   var items = [['account', 'החשבון שלי', 'פרטים והחלפת סיסמה'], ['guide', 'מדריך שימוש', 'הסבר קצר לפי ההרשאה שלך']];
-  if (S.perm.users) items.push(['users', 'הגדרות', 'משתמשים, הזמנות והגדרות מערכת']);
+  if (S.perm.users) items.push(['users', 'הגדרות', 'משתמשים, הזמנות, OneDrive והגדרות מערכת']);
+  if (S.me.role === 'מנהל' || S.me.role === 'משרד') items.push(['technicians', 'טכנאים', 'רשימת הטכנאים ומכשירים מחוברים']);
   var mob = [];
   if (S.perm.products) mob.push(['products', 'מוצרים', 'קטלוג המוצרים']);
   if (S.perm.exportAll) mob.push(['export', 'ייצוא נתונים', 'גיבוי וקבצי CSV']);
@@ -1172,12 +1174,14 @@ VIEWS.guide = function () {
       'כתובת: מקלידים כתובת או שם מקום ולוחצים "חיפוש". בחירה ממלאת רחוב, עיר ומיקוד. כשאין מיקוד, יש קישור לאיתור מיקוד באתר דואר ישראל.',
       'לקוח ניסיון שהחליט להמשיך: בכרטיס הלקוח, "המרה ללקוח קבוע". בוחרים שכירות או קנייה ומחיר לכל סוג מכשיר.',
       'מחיר שכירות מוצע לפי טבלת הנחות הכמות: הכמות נספרת לכל מוצר בנפרד, וההנחה חלה על כל היחידות (3+, 5+, 10+, 20+). אפשר לשנות את המחיר או את האחוז, ואז מופיעה התווית "מחיר מותאם". קנייה: מחיר ידני.',
-      'OneDrive של הלקוח: בלשונית "מסמכים" מנהל או משרד שולחים ללקוח קישור חיבור. אחרי שהלקוח מאשר, כל מסמך חדש מועתק אוטומטית לתיקייה Apps/Air-Qualitee ב-OneDrive שלו.',
+      'עבודה לטכנאי משויכת לטכנאי מהרשימה (תפריט המשתמש ← טכנאים). הטכנאי מאמת את עצמו בקוד שנשלח למייל שלו, ובמכשיר שסימן "זכור" אין צורך בקוד בעבודות הבאות. קישור שהועבר לאדם אחר לא מספיק כדי להיכנס.',
       'שליחת מסמכים ללקוח: בכרטיס הלקוח, לשונית "מסמכים", "שליחת מסמכים ללקוח". בוחרים מסמכים ונמען, רואים תצוגה מקדימה ומאשרים. לא נשלח בשבת ובחג.',
       'לקוח בשלב "הצעה נשלחה" חייב פעולת המשך עם תאריך. בלי תאריך, נקבע מעקב בעוד 4 ימים.',
       'לכל לקוח יש אחראי. לקוח חדש בלי אחראי משויך למי שיצר אותו. האחראי מקבל את המייל היומי עם מה ששלו.',
       'עבודה לטכנאי: בכרטיס הלקוח, לשונית "מסמכים". הקישור נשלח בוואטסאפ, והדו"ח חוזר למערכת. עבודה שהמועד שלה עבר ולא הושלמה מופיעה ב"דורש טיפול".',
-      'הכנה לטיפול נפתחת לבד לפני מועד הטיפול. מעדכנים בה חלקים, תיאום ושיבוץ טכנאי.'
+      'הכנה לטיפול נפתחת לבד לפני מועד הטיפול. מעדכנים בה חלקים, תיאום ושיבוץ טכנאי.',
+      'טכנאי שאיבד טלפון: טכנאים ← "מכשירים" ← "ניתוק". טכנאי שעזב: עריכה ← מבטלים "פעיל". העבודות הפתוחות שלו מסומנות, ובכרטיס העבודה יש "שיוך טכנאי אחר".',
+      'OneDrive של החברה: עותק של כל מסמך נשמר ב-OneDrive של חיים ומשה. מנהל מחבר בהגדרות. בכרטיס הלקוח מופיע מתי הועתק לאחרונה.'
     ]);
     h += sec('סריקה והעלאת מסמכים', [
       'בכרטיס הלקוח, לשונית "מסמכים", כפתור "הוספת מסמך".',
@@ -1406,7 +1410,7 @@ VIEWS.home = function () {
   h += '</div>';
 
   /* דורש טיפול: קבוצות עם פריטים מוצגות במלואן, קבוצות ריקות מרוכזות בשורה אחת */
-  var T = D.todo, Z = { n: 0, items: [] }, groups = [['עבודות טכנאי שהמועד שלהן עבר', T.jobsLate || Z, 'jobsLate', false], ['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false],
+  var T = D.todo, Z = { n: 0, items: [] }, groups = [['עבודות טכנאי שדורשות טיפול', T.jobsLate || Z, 'jobsLate', false], ['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false],
     ['פעולות המשך שהגיע מועדן', T.followups || Z, 'followups', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
     ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['מכשירים בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
   if (S.perm.users) groups.push(['לקוחות בלי אחראי', T.noOwner || Z, 'noOwner', true]);
@@ -1761,13 +1765,15 @@ TAB_VIEWS.docs = function (c) {
   jobs.forEach(function (j) {
     var planned = []; try { planned = JSON.parse(j.planned_assets_json || '[]'); } catch (e) {}
     h += '<div class="card"><div class="line"><h3>' + esc(j.job_type) + ' · ' + esc(j.id) + '</h3>' + chip(j.status) + '</div>' +
-      '<div class="meta">סניף: <b>' + esc(siteLabel(byId('Sites', j.site_id))) + '</b> · מועד: <b>' + esc(fmtDate(j.scheduled_at) || 'לא נקבע') + '</b> · טכנאי: <b>' + esc(j.technician_name) + '</b> · ' + planned.length + ' מכשירים</div>' +
+      '<div class="meta">סניף: <b>' + esc(siteLabel(byId('Sites', j.site_id))) + '</b> · מועד: <b>' + esc(fmtDate(j.scheduled_at) || 'לא נקבע') + '</b> · טכנאי: <b>' + esc(j.technician_name) + '</b>' + (j.no_verify === 'כן' ? ' ' + chip('בלי אימות מייל') : '') + ' · ' + planned.length + ' מכשירים</div>' +
+      (j.alert ? '<div class="note-box" style="margin-top:8px">' + esc(j.alert) + '</div>' : '') +
       (j.link_active ? '<div class="meta">הקישור בתוקף עד ' + esc(fmtDate(j.token_expires_at)) + '</div>' : '') +
       '<div class="row end" style="margin-top:10px">';
     if (S.perm.jobs && j.status !== 'הושלם' && j.status !== 'בוטל') {
       if (S.links[j.id] && j.link_active) h += '<button class="btn primary sm" data-a="showLink" data-id="' + esc(j.id) + '">שליחת הקישור</button>';
       else h += '<button class="btn primary sm" data-a="jobLink" data-id="' + esc(j.id) + '">' + (j.link_active ? 'קישור חדש לטכנאי' : 'יצירת קישור לטכנאי') + '</button>';
       if (j.link_active) h += '<button class="btn sm" data-a="jobUnlink" data-id="' + esc(j.id) + '">ביטול הקישור</button>';
+      h += '<button class="btn sm" data-a="jobAssign" data-id="' + esc(j.id) + '">שיוך טכנאי אחר</button>';
       h += '<button class="btn danger sm" data-a="jobCancel" data-id="' + esc(j.id) + '">ביטול העבודה</button>';
     }
     if (S.perm.jobs && j.status === 'הושלם') h += '<button class="btn primary sm" data-a="jobReport" data-id="' + esc(j.id) + '">הפקת דו"ח ' + (j.job_type === 'שירות' ? 'שירות' : 'התקנה') + '</button>';
@@ -2057,9 +2063,10 @@ function jobForm(prep) {
     '<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px">סוג העבודה</span><div class="choice">' +
     types.map(function (t) { return '<label><input type="radio" name="job_type" value="' + esc(t) + '"' + (t === type0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>' +
     '<div class="cols"><label class="f"><span>מועד</span><input class="in" type="datetime-local" name="scheduled_at" value="' + esc(prep && prep.scheduled_date ? prep.scheduled_date + 'T09:00' : '') + '"></label>' +
-    (techList().length ? '<div class="f wide"><span class="lbl-s">טכנאי קבוע: לחיצה ממלאת את השם והטלפון</span><div class="row">' + techList().map(function (t, i) { return '<button type="button" class="btn sm" data-a="techPick" data-i="' + i + '">' + esc(t.name) + '</button>'; }).join('') + '</div></div>' : '') +
-    '<label class="f"><span>שם הטכנאי <i>*</i></span><input class="in" name="technician_name" autocomplete="off" required></label>' +
-    '<label class="f"><span>טלפון הטכנאי (לשליחת הקישור בוואטסאפ)</span><input class="in" type="tel" inputmode="tel" dir="ltr" name="technician_phone" autocomplete="off" placeholder="050-1234567"></label></div>' +
+    '<label class="f"><span>טכנאי <i>*</i></span><select class="in" name="technician_id"><option value="">בחירת טכנאי</option>' + techs(true).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.full_name) + (t.company ? ' (' + esc(t.company) + ')' : '') + '</option>'; }).join('') + '</select>' +
+      (techs(true).length ? '' : '<small class="muted">אין טכנאים ברשימה. ' + (S.me.role === 'מנהל' || S.me.role === 'משרד' ? 'מוסיפים בתפריט המשתמש ← טכנאים.' : 'יש לפנות למשרד.') + '</small>') + '</label></div>' +
+    (S.me.role === 'מנהל' ? '<details class="more"><summary>טכנאי חד-פעמי בלי מייל (מנהל בלבד)</summary><label class="check"><input type="checkbox" name="no_verify" value="1"><span><b>עבודה בלי אימות מייל</b><br><span class="muted small">כל מי שמחזיק את הקישור יוכל למלא את הדו"ח. מומלץ רק כשאין ברירה. הפעולה נרשמת ביומן.</span></span></label>' +
+      '<div class="cols"><label class="f"><span>שם הטכנאי</span><input class="in" name="technician_name" autocomplete="off"></label><label class="f"><span>טלפון (לוואטסאפ)</span><input class="in" type="tel" inputmode="tel" dir="ltr" name="technician_phone" autocomplete="off" placeholder="050-1234567"></label></div></details>' : '') +
     '<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px">מכשירים צפויים</span><div id="jobAssets">' + jobAssetsHtml(site, prep ? String(prep.asset_ids || '').split(',') : null) + '</div></div>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">יצירת קישור לטכנאי</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>';
   openModal(h);
@@ -2090,7 +2097,7 @@ function jobAssetsHtml(siteId, only) {
 }
 function showLink(jobId) {
   var j = byId('Jobs', jobId), link = S.links[jobId], c = byId('Customers', j.customer_id), s = byId('Sites', j.site_id);
-  var msg = j.technician_name + ', מצורף קישור למילוי דו"ח ה' + j.job_type + ' אצל ' + c.display_name + (s ? ', ' + s.site_name : '') + (j.scheduled_at ? ' (' + fmtDate(j.scheduled_at) + ')' : '') + ':\n' + link;
+  var msg = j.technician_name + ', מצורף קישור למילוי דו"ח ה' + j.job_type + ' אצל ' + c.display_name + (s ? ', ' + s.site_name : '') + (j.scheduled_at ? ' (' + fmtDate(j.scheduled_at) + ')' : '') + ':\n' + link + (j.no_verify === 'כן' ? '' : '\nבכניסה מזינים את המייל שלך, ומקבלים קוד בן 6 ספרות.');
   var d = intlDigits(j.technician_phone);
   openModal('<h2>הקישור לטכנאי נוצר</h2><p>הקישור בתוקף 14 ימים, ונסגר לאחר שליחת הדו"ח.</p>' +
     '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
@@ -2719,22 +2726,6 @@ function sendDocsPreview() {
     (titles.length ? titles.map(function (t) { return '- ' + t; }).join('\n') : '(לא נבחרו מסמכים)') + '\n\nבברכה,\n' + myLabel() + '\nAir-Qualitee';
 }
 
-/* ---------- טכנאים שנשמרו בדפדפן (שם וטלפון בלבד), למילוי מהיר בעבודה חדשה ---------- */
-function techList() {
-  var out = [], seen = {};
-  var add = function (n, p) { n = String(n || '').trim(); if (!n || seen[n]) return; seen[n] = 1; out.push({ name: n, phone: p || '' }); };
-  try { (JSON.parse(load('aq_techs') || '[]') || []).forEach(function (t) { add(t.name, t.phone); }); } catch (e) {}
-  rows('Jobs').slice().reverse().forEach(function (j) { add(j.technician_name, fmtPhone(j.technician_phone)); });
-  return out.slice(0, 12);
-}
-function techRemember(name, phone) {
-  try {
-    var l = (JSON.parse(load('aq_techs') || '[]') || []).filter(function (t) { return t.name !== name; });
-    l.unshift({ name: name, phone: phone || '' });
-    store('aq_techs', JSON.stringify(l.slice(0, 8)));
-  } catch (e) {}
-}
-
 /* ======================= מוצרים, משתמשים, ייצוא ======================= */
 VIEWS.products = function () {
   var h = backBar() + '<div class="ph"><div><h1>מוצרים</h1><div class="sub">' + rows('Products').length + ' פריטים בקטלוג</div></div>' + addBtn('Products', 'מוצר חדש') + '</div><div class="grid">';
@@ -2783,48 +2774,67 @@ function tierHint(form) {
     'מדרגה ' + (t.idx ? t.label : 'רגילה') + ': ' + nis(t.price) + ' ליחידה לחודש' + (t.pct ? ' (הנחה ' + t.pct + '% מהמחיר הרגיל)' : '') + '. התנאים הקיימים לא משתנים אוטומטית.</div>';
 }
 
-/* ---------- OneDrive של הלקוח (לשונית מסמכים) ---------- */
+/* ---------- OneDrive של החברה: שורת מידע בכרטיס הלקוח (מנהל ומשרד) ---------- */
 function odHtml(c) {
-  if (!S.settings || !S.settings.od_ready) return ''; /* מוסתר עד שהחיבור מוגדר (סבב 15 משנה לחיבור של בעלי החברה) */
-  var r = of('OneDrive', c.id)[0], staff = S.me && (S.me.role === 'מנהל' || S.me.role === 'משרד');
-  var ready = S.settings && S.settings.od_ready;
-  if (!r && !staff) return '';
-  var h = '<div class="card soft od"><div class="line"><h3>OneDrive של הלקוח</h3>' + (r ? chip(r.status) : chip('לא מחובר')) + '</div>';
-  if (r && r.status === 'מחובר') h += '<div class="meta">חשבון: <bdi class="ltr">' + esc(r.account_email || 'לא ידוע') + '</bdi> · חובר ' + esc(fmtDate(String(r.connected_at).slice(0, 10))) + '</div>' +
-    '<div class="meta">' + (r.last_copy_at ? 'העתקה אחרונה: ' + esc(fmtDate(r.last_copy_at)) + ' · ' + esc(r.copied_count || '0') + ' מסמכים הועתקו' : 'עדיין לא הועתקו מסמכים') + '. מסמכים חדשים מועתקים אוטומטית לתיקייה Apps/Air-Qualitee, בדרך כלל תוך 5 דקות.</div>';
-  else if (r && r.status === 'ממתין לאישור הלקוח') h += '<div class="meta">נשלח קישור ללקוח. הקישור בתוקף עד ' + esc(fmtDate(String(r.link_expires).slice(0, 10))) + '.</div>';
-  else if (r && r.status === 'דורש חיבור מחדש') h += '<div class="meta" style="color:var(--red)">החיבור הפסיק לעבוד, ומסמכים חדשים לא מועתקים. יש לשלוח ללקוח קישור חדש.</div>';
-  else if (!r) h += '<div class="meta">אפשר לשלוח ללקוח קישור, ואחרי שיאשר, המסמכים שלו יועתקו אוטומטית ל-OneDrive שלו.</div>';
-  if (r && r.last_error) h += '<div class="meta">שגיאה אחרונה: ' + esc(r.last_error) + '</div>';
-  if (staff) {
-    if (!ready) h += '<div class="note-box small">החיבור ל-Microsoft עדיין לא הוגדר. ' + (S.perm.users ? 'ההגדרה נמצאת בתפריט המשתמש ← הגדרות ← OneDrive.' : 'יש לפנות למנהל המערכת.') + '</div>';
-    else h += '<div class="row end" style="margin-top:8px">' + (r && r.status === 'מחובר' ? '<button class="btn sm" data-a="odCopyAll">העתקת כל המסמכים הקיימים</button>' : '') +
-      '<button class="btn sm ' + (r && r.status === 'מחובר' ? '' : 'primary') + '" data-a="odLink">' + (!r || r.status === 'מנותק' ? 'חיבור OneDrive של הלקוח' : 'שליחת קישור חדש') + '</button>' +
-      (r && r.status !== 'מנותק' ? '<button class="btn danger sm" data-a="odOff">ניתוק</button>' : '') + '</div>';
-  }
-  return h + '</div>';
-}
-function odLinkModal(c, r) {
-  var con = of('Contacts', c.id)[0] || {}, d = intlDigits(con.phone || c.main_phone), mail = con.email || c.main_email || '';
-  var msg = 'שלום' + (con.full_name ? ' ' + con.full_name : '') + ',\nכדי שנוכל לשמור עבורכם עותק של המסמכים (חוזים, חשבוניות ודוחות טכנאי) ב-OneDrive שלכם, יש לפתוח את הקישור ולאשר בחשבון Microsoft:\n' + r.link +
-    '\nהגישה היא רק לתיקייה ייעודית בשם Apps/Air-Qualitee, ולא לשאר הקבצים. הקישור בתוקף 7 ימים.\nתודה, Air-Qualitee';
-  openModal('<h2>קישור לחיבור OneDrive</h2><p class="muted small" style="margin-top:-6px">' + esc(c.display_name) + '. הקישור אישי ללקוח, בתוקף עד ' + esc(fmtDate(String(r.expires).slice(0, 10))) + ' ולשימוש אחד. שום דבר לא נשלח בלי לחיצה שלך.</p>' +
-    '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(r.link) + '</textarea></label>' +
-    '<div class="wiz-nav" style="flex-wrap:wrap">' + (d ? '<a class="btn primary big" href="https://wa.me/' + d + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' : '') +
-    (mail ? '<a class="btn big" href="mailto:' + esc(mail) + '?subject=' + encodeURIComponent('Air-Qualitee: חיבור OneDrive לשמירת המסמכים שלכם') + '&body=' + encodeURIComponent(msg) + '">שליחה במייל</a>' : '') +
-    '<button class="btn big" data-a="copyLink">' + ICON.copy + ' העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+  if (!S.settings || !S.settings.od_ready || !S.me || (S.me.role !== 'מנהל' && S.me.role !== 'משרד')) return '';
+  var last = of('Documents', c.id).map(function (d) { return d.od_copied_at || ''; }).sort().pop();
+  return '<div class="meta od-line">מועתק ל-OneDrive של החברה' + (last ? ' · העתקה אחרונה ' + esc(fmtDate(last)) : ' · עדיין לא הועתקו מסמכים של הלקוח') + '</div>';
 }
 function odSettingsHtml() {
   if (!S.perm.users) return '';
   var c = S.odCfg;
-  if (!c) { api('odConfig').then(function (r) { S.odCfg = r; if (S.view === 'users') renderKeepScroll(); }).catch(function () {}); return ''; }
-  return '<form class="card soft" data-form="odcfg" autocomplete="off"><h3>OneDrive של לקוחות</h3>' +
-    '<p class="muted small" style="margin-top:0">פרטי האפליקציה שנרשמה ב-Microsoft Entra. ההוראות בקובץ ONEDRIVE-SETUP.md. ה-secret נשמר בשרת בלבד ולא מוצג שוב.</p>' +
-    '<div class="meta">מצב: <b>' + (c.ready ? 'מוגדר' : 'לא מוגדר') + '</b>' + (c.client_hint ? ' · Client ID: <bdi class="ltr">' + esc(c.client_hint) + '</bdi>' : '') + '</div>' +
+  if (!c) { if (!S.odLoading) { S.odLoading = true; api('odConfig').then(function (r) { S.odLoading = false; S.odCfg = r; if (S.view === 'users') renderKeepScroll(); }).catch(function () { S.odLoading = false; }); } return '<div class="skel" style="height:120px"></div>'; }
+  var acc = c.accounts || [], live = acc.filter(function (a) { return a.status === 'מחובר'; }), mine = acc.filter(function (a) { return S.me && a.user_id === S.me.id; })[0];
+  var h = '<div class="card soft odcard" id="odcard"><div class="line"><h3>OneDrive של החברה</h3>' + chip(live.length === 1 ? 'חשבון אחד מחובר' : live.length ? live.length + ' חשבונות מחוברים' : 'לא מחובר') + '</div>' +
+    '<p class="muted small" style="margin-top:0">עותק של כל מסמך של כל לקוח נשמר ב-OneDrive של בעלי החברה, בתיקייה Apps/Air-Qualitee, לפי לקוח וסוג מסמך. אפשר לחבר עד ' + c.max + ' חשבונות. ההוראות במדריך <bdi class="ltr" style="white-space:nowrap">HAIM-ONEDRIVE-GUIDE.md</bdi>.</p>';
+  if (c.secret_days !== null && c.secret_days !== undefined && c.secret_days <= 30) h += '<div class="' + (c.secret_days < 0 ? 'err-box' : 'note-box') + '">' + (c.secret_days < 0 ? 'ה-Client secret פג ב-' + esc(fmtDate(c.secret_expires)) + '. ההעתקה לא עובדת עד שמזינים secret חדש.' : 'ה-Client secret יפוג בעוד ' + c.secret_days + ' ימים (' + esc(fmtDate(c.secret_expires)) + '). יש ליצור secret חדש ולהזין אותו כאן.') + '</div>';
+  if (c.ready) {
+    h += acc.length ? acc.map(function (a) {
+      return '<div class="card odacc"><div class="line"><div><b><bdi class="ltr">' + esc(a.account_email || 'החשבון לא החזיר כתובת') + '</bdi></b><div class="meta">חובר על ידי ' + esc(a.user_name) + (a.connected_at ? ' · ' + esc(fmtDate(String(a.connected_at).slice(0, 10))) : '') + '</div></div>' + chip(a.status) + '</div>' +
+        '<div class="meta">' + (a.last_copy_at ? 'העתקה אחרונה: ' + esc(fmtDate(a.last_copy_at)) + ' · ' + esc(a.copied_count || '0') + ' מסמכים' : 'עדיין לא הועתקו מסמכים') + '</div>' +
+        (a.last_error ? '<div class="meta" style="color:var(--red)">' + esc(a.last_error) + '</div>' : '') +
+        '<div class="row end" style="margin-top:6px">' + (a.status === 'דורש חיבור מחדש' && a.user_id === S.me.id ? '<button class="btn primary sm" data-a="odConnect">חיבור מחדש</button>' : '') +
+        '<button class="btn danger sm" data-a="odOff" data-id="' + esc(a.id) + '">ניתוק</button></div></div>';
+    }).join('') : '<div class="empty" style="margin:8px 0">עדיין לא חובר חשבון.</div>';
+    h += '<div class="meta">' + (c.pending ? 'ממתינים להעתקה: <b>' + c.pending + '</b> מסמכים. ההעתקה רצה ברקע כל 5 דקות.' : 'אין מסמכים שממתינים להעתקה.') + '</div>' +
+      '<div class="row end" style="margin-top:8px">' + (live.length ? '<button class="btn sm" data-a="odCopyAll"' + (c.filling ? ' disabled' : '') + '>' + (c.filling ? 'העתקת המסמכים הקיימים מתבצעת' : 'העתקת כל המסמכים הקיימים') + '</button>' : '') +
+      (!mine || mine.status !== 'מחובר' ? (acc.filter(function (a) { return a.user_id !== S.me.id; }).length >= c.max ? '' : '<button class="btn primary sm" data-a="odConnect">חיבור OneDrive של החברה' + (mine ? '' : ' (החשבון שלי)') + '</button>') : '') + '</div>';
+  }
+  h += '<details class="more"' + (c.ready ? '' : ' open') + '><summary>פרטי האפליקציה ב-Microsoft</summary><form data-form="odcfg" autocomplete="off">' +
+    '<div class="meta">מצב: <b>' + (c.ready ? 'מוגדר' : 'לא מוגדר') + '</b>' + (c.client_hint ? ' · Client ID: <bdi class="ltr">' + esc(c.client_hint) + '</bdi>' : '') + ' · Tenant: <bdi class="ltr">' + esc(c.tenant || 'common') + '</bdi></div>' +
     '<label class="f" style="margin-top:10px"><span>כתובת החזרה (Redirect URI) להעתקה ל-Microsoft</span><input class="in" dir="ltr" readonly value="' + esc(c.redirect) + '"></label>' +
-    '<div class="cols"><label class="f"><span>Application (client) ID</span><input class="in" name="client_id" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label>' +
-    '<label class="f"><span>Client secret (Value)</span><input class="in" name="client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="' + (c.secret_set ? 'נשמר. השאירו ריק כדי לא לשנות' : '') + '"></label></div>' +
-    '<div id="odErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת פרטי Microsoft</button></div></form>';
+    '<div class="cols"><label class="f"><span>Application (client) ID</span><input class="in" name="client_id" dir="ltr" placeholder="' + (c.client_hint ? 'נשמר. השאירו ריק כדי לא לשנות' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx') + '"></label>' +
+    '<label class="f"><span>Directory (tenant) ID (בחשבון עסקי)</span><input class="in" name="tenant" dir="ltr" value="' + esc(c.tenant) + '" placeholder="ריק = חשבון אישי או כמה ארגונים"></label>' +
+    '<label class="f"><span>Client secret (Value)</span><input class="in" name="client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="' + (c.secret_set ? 'נשמר. השאירו ריק כדי לא לשנות' : '') + '"></label>' +
+    '<label class="f"><span>תאריך התפוגה של ה-secret (Expires)</span><input class="in" name="secret_expires" type="date" value="' + esc(c.secret_expires) + '"></label></div>' +
+    '<div id="odErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת פרטי Microsoft</button></div></form></details></div>';
+  return h;
+}
+/* ======================= טכנאים (מנהל ומשרד) ======================= */
+function techs(active) { return (S.techs || []).filter(function (t) { return !active || t.active === 'כן'; }); }
+VIEWS.technicians = function () {
+  var list = techs(false), staff = S.me && (S.me.role === 'מנהל' || S.me.role === 'משרד');
+  var h = backBar() + '<div class="ph"><div><h1>טכנאים</h1><div class="sub">הטכנאים שמקבלים עבודות. כל טכנאי מאמת את עצמו בקוד שנשלח למייל שלו.</div></div>' + (staff ? '<button class="btn primary" data-a="techEdit">' + ICON.plus + ' טכנאי חדש</button>' : '') + '</div>';
+  if (!list.length) return h + '<div class="empty">עדיין לא נוספו טכנאים. בלי טכנאי ברשימה אי אפשר לשלוח עבודה.</div>';
+  return h + '<div class="grid">' + list.map(function (t) {
+    var dv = S.techDev && S.techDev[t.id];
+    return '<div class="card"><div class="line"><h3>' + esc(t.full_name) + '</h3>' + chip(t.active === 'כן' ? 'פעיל' : 'לא פעיל') + '</div>' +
+      (t.email ? '<div class="meta"><bdi class="ltr">' + esc(t.email) + '</bdi></div>' : '') +
+      '<div class="meta">' + [t.phone ? '<bdi class="ltr">' + esc(fmtPhone(t.phone)) + '</bdi>' : '', esc(t.company || '')].filter(String).join(' · ') + '</div>' +
+      (dv ? '<div class="small" style="margin-top:8px"><b>מכשירים שזוכרים את הטכנאי (' + dv.length + ')</b>' + (dv.length ? dv.map(function (d) { return '<div class="line" style="margin-top:4px"><span>' + esc(d.device_label) + ' · שימוש אחרון ' + esc(fmtDate(String(d.last_used).slice(0, 10))) + '</span><button class="btn danger sm" data-a="techDevOff" data-id="' + esc(d.id) + '" data-t="' + esc(t.id) + '">ניתוק</button></div>'; }).join('') : '<div class="muted">אין.</div>') + '</div>' : '') +
+      (staff ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="techDevs" data-id="' + esc(t.id) + '">מכשירים</button><button class="btn sm" data-a="techEdit" data-id="' + esc(t.id) + '">עריכה</button></div>' : '') + '</div>';
+  }).join('') + '</div>';
+};
+function techForm(t) {
+  t = t || { active: 'כן' };
+  openModal('<h2>' + (t.id ? 'עריכת טכנאי' : 'טכנאי חדש') + '</h2><p class="muted small" style="margin-top:-6px">לכתובת הדוא"ל נשלח קוד הכניסה לדו"ח. השבתה מנתקת מיד את כל המכשירים של הטכנאי, ועבודות פתוחות שלו מסומנות לשיוך מחדש.</p>' +
+    '<form data-form="tech" data-id="' + esc(t.id || '') + '" autocomplete="off"><div class="cols">' +
+    '<label class="f"><span>שם מלא <i>*</i></span><input class="in" name="full_name" required value="' + esc(t.full_name || '') + '"></label>' +
+    '<label class="f"><span>דוא"ל <i>*</i></span><input class="in" type="email" name="email" dir="ltr" required value="' + esc(t.email || '') + '"></label>' +
+    '<label class="f"><span>נייד</span><input class="in" type="tel" inputmode="tel" name="phone" dir="ltr" placeholder="050-1234567" value="' + esc(fmtPhone(t.phone || '')) + '"></label>' +
+    '<label class="f"><span>חברה</span><input class="in" name="company" value="' + esc(t.company || '') + '"></label></div>' +
+    '<label class="check"><input type="checkbox" name="active" value="כן"' + (t.active === 'כן' ? ' checked' : '') + '><span><b>פעיל</b></span></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
 }
 
 var ROLE_DESC = {
@@ -3216,19 +3226,31 @@ var ACT = {
     }).catch(function (e) { toast(errText(e), true); });
   },
   tiersEdit: function (el) { tiersForm(el.dataset.id); },
-  odLink: function () {
-    var c = byId('Customers', S.cid);
-    busy(true, 'יצירת הקישור...');
-    api('odLink', { customer_id: S.cid }).then(function (r) { busy(false); upsert('OneDrive', r.row); renderKeepScroll(); odLinkModal(c, r); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  odConnect: function () {
+    busy(true, 'מעבר ל-Microsoft...');
+    api('odConnect', {}).then(function (r) { location.href = r.url; }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
   odCopyAll: function () {
-    api('odCopyAll', { customer_id: S.cid }).then(function (r) { toast(r.queued ? r.queued + ' מסמכים נכנסו לתור ההעתקה. ההעתקה מתבצעת ברקע, בדרך כלל תוך 5 דקות.' : 'כל המסמכים כבר בתור ההעתקה.'); }).catch(function (e) { toast(errText(e), true); });
+    api('odCopyAll', {}).then(function (r) { S.odCfg = r; renderKeepScroll(); toast('ההעתקה של כל המסמכים הקיימים התחילה. היא רצה ברקע, ויכולה לקחת זמן.'); }).catch(function (e) { toast(errText(e), true); });
   },
-  odOff: function () {
-    confirmBox({ title: 'ניתוק OneDrive של הלקוח', text: 'מסמכים חדשים לא יועתקו עוד ל-OneDrive של הלקוח. מה שכבר הועתק נשאר אצלו. לאשר את הניתוק?', ok: 'ניתוק', danger: true, onOk: function () {
+  odOff: function (el) {
+    confirmBox({ title: 'ניתוק חשבון OneDrive', text: 'מסמכים חדשים לא יועתקו עוד לחשבון הזה. מה שכבר הועתק נשאר בו. לאשר את הניתוק?', ok: 'ניתוק', danger: true, onOk: function () {
       closeModal();
-      api('odDisconnect', { customer_id: S.cid }).then(function (r) { upsert('OneDrive', r.row); renderKeepScroll(); toast('ה-OneDrive של הלקוח נותק.'); }).catch(function (e) { toast(errText(e), true); });
+      api('odDisconnect', { id: el.dataset.id }).then(function (r) { S.odCfg = r; renderKeepScroll(); toast('החשבון נותק.'); }).catch(function (e) { toast(errText(e), true); });
     } });
+  },
+  techEdit: function (el) { techForm(el.dataset.id ? techs(false).filter(function (t) { return t.id === el.dataset.id; })[0] : null); },
+  techDevs: function (el) {
+    api('techDevices', { tech_id: el.dataset.id }).then(function (r) { S.techDev = S.techDev || {}; S.techDev[el.dataset.id] = r.devices; renderKeepScroll(); }).catch(function (e) { toast(errText(e), true); });
+  },
+  techDevOff: function (el) {
+    api('techDeviceRevoke', { id: el.dataset.id }).then(function () { S.techDev[el.dataset.t] = (S.techDev[el.dataset.t] || []).filter(function (d) { return d.id !== el.dataset.id; }); renderKeepScroll(); toast('המכשיר נותק. בכניסה הבאה ממנו יידרש קוד.'); }).catch(function (e) { toast(errText(e), true); });
+  },
+  jobAssign: function (el) {
+    var j = byId('Jobs', el.dataset.id);
+    openModal('<h2>שיוך לטכנאי אחר</h2><p class="muted small" style="margin-top:-6px">עבודה ' + esc(j.id) + '. הטכנאי הקודם לא יוכל להיכנס לעבודה. הקישור נשאר אותו קישור: שולחים אותו לטכנאי החדש, והוא יאמת את עצמו בקוד.</p>' +
+      '<form data-form="assign" data-id="' + esc(j.id) + '"><label class="f"><span>טכנאי</span><select class="in" name="technician_id"><option value="">בחירת טכנאי</option>' + techs(true).filter(function (t) { return t.id !== j.technician_id; }).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.full_name) + '</option>'; }).join('') + '</select></label>' +
+      '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שיוך</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
   },
   convert: function () { convertInit(S.cid); openModal(convertHtml()); },
   sendDocs: function () { S.sendDocs = null; openModal(sendDocsHtml(byId('Customers', S.cid))); sendDocsPreview(); },
@@ -3241,11 +3263,7 @@ var ACT = {
       dismissModal(); renderKeepScroll(); toast('המסמכים נשלחו אל ' + r.to + '.');
     }).catch(function (e) { busy(false); $('sdConfirm').innerHTML = ''; $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; });
   },
-  techPick: function (el) {
-    var t = techList()[+el.dataset.i], f = el.closest('form');
-    if (!t || !f) return;
-    f.elements.technician_name.value = t.name; f.elements.technician_phone.value = t.phone || '';
-  },
+
   wizReset: function () { confirmBox({ title: 'ניקוי הטופס', text: 'כל הנתונים שהוזנו בטופס יימחקו. לאשר את הפעולה?', ok: 'ניקוי הטופס', danger: true, onOk: function () { var d = S.wiz && S.wiz.draft_id; closeModal(); wizInit(); saveWiz(); render(); hRecord(true); } }); },
   wizSave: function (el) {
     wizCollect();
@@ -3448,13 +3466,20 @@ document.addEventListener('submit', function (e) {
     saveForm(form);
   } else if (kind === 'job') {
     var j = formData(form);
-    if (!j.technician_name.trim()) return err('לא ניתן ליצור קישור. יש להשלים את השדה: שם הטכנאי.');
-    if (normPhone(j.technician_phone) === null) return err('מספר הטלפון של הטכנאי אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.');
-    techRemember(j.technician_name.trim(), fmtPhone(normPhone(j.technician_phone) || ''));
-    busy(true, 'יצירת הקישור מתבצעת...');
-    api('createJob', { customer_id: S.cid, site_id: j.site_id, job_type: j.job_type, scheduled_at: j.scheduled_at, technician_name: j.technician_name, technician_phone: j.technician_phone, asset_ids: j.asset_ids || [], prep_id: form.dataset.prep || '' }).then(function (r) {
-      busy(false); upsert('Jobs', r.job); if (r.prep) upsert('ServicePrep', r.prep); S.links[r.job.id] = r.link; S.hist = null; renderKeepScroll(); showLink(r.job.id);
-    }).catch(function (x) { busy(false); err(errText(x)); });
+    var nv = (j.no_verify || []).length > 0;
+    if (!nv && !j.technician_id) return err('לא ניתן ליצור קישור. יש לבחור טכנאי מהרשימה.');
+    if (nv && !String(j.technician_name || '').trim() && !j.technician_id) return err('עבודה בלי אימות מייל: יש להזין את שם הטכנאי.');
+    if (nv && normPhone(j.technician_phone) === null) return err('מספר הטלפון של הטכנאי אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.');
+    var jobPay = { customer_id: S.cid, site_id: j.site_id, job_type: j.job_type, scheduled_at: j.scheduled_at, technician_id: nv ? '' : j.technician_id, technician_name: nv ? String(j.technician_name || '').trim() : '', technician_phone: nv ? j.technician_phone || '' : '', no_verify: nv, confirm_no_verify: nv, asset_ids: j.asset_ids || [], prep_id: form.dataset.prep || '' };
+    var sendJob = function (fail) {
+      busy(true, 'יצירת הקישור מתבצעת...');
+      api('createJob', jobPay).then(function (r) {
+        busy(false); upsert('Jobs', r.job); if (r.prep) upsert('ServicePrep', r.prep); S.links[r.job.id] = r.link; S.hist = null; closeModal(); renderKeepScroll(); showLink(r.job.id);
+      }).catch(function (x) { busy(false); fail(errText(x)); });
+    };
+    if (nv) return confirmBox({ title: 'עבודה בלי אימות מייל', text: 'כל מי שיקבל את הקישור יוכל לפתוח את העבודה ולמלא את הדו"ח, בלי קוד. הפעולה נרשמת ביומן. לאשר עבודה בלי אימות?', ok: 'יצירת העבודה', danger: true,
+      onOk: function () { sendJob(function (m) { toast(m, true); }); } });
+    sendJob(err);
   } else if (kind === 'wiz') {
     wizNext(S.wiz.step + 1);
   } else if (kind === 'tiers') {
@@ -3465,8 +3490,30 @@ document.addEventListener('submit', function (e) {
       .catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'odcfg') {
     var oc = formData(form);
-    api('odConfigSave', { client_id: oc.client_id, client_secret: oc.client_secret }).then(function (r) { S.odCfg = r; S.settings.od_ready = r.ready; toast('פרטי Microsoft נשמרו.'); renderKeepScroll(); })
+    api('odConfigSave', { client_id: oc.client_id, client_secret: oc.client_secret, tenant: oc.tenant, secret_expires: oc.secret_expires }).then(function (r) { S.odCfg = r; toast('פרטי Microsoft נשמרו.'); renderKeepScroll(); })
       .catch(function (x) { $('odErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
+  } else if (kind === 'tech') {
+    var tf = formData(form);
+    if (looksLikePhone(tf.full_name)) return err('בשדה "שם מלא" הוזן מה שנראה כמו מספר טלפון.');
+    if (tf.phone && normPhone(tf.phone) === null) return err('מספר הנייד אינו תקין.');
+    var td = { full_name: tf.full_name, email: tf.email, phone: tf.phone, company: tf.company, active: (tf.active || []).length ? 'כן' : 'לא' };
+    var sendT = function () {
+      busy(true);
+      api('techSave', { id: form.dataset.id || '', data: td }).then(function (r) {
+        busy(false); S.techs = techs(false).filter(function (x) { return x.id !== r.tech.id; }).concat([r.tech]).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+        if (S.techDev) delete S.techDev[r.tech.id];
+        dismissModal(); toast('הטכנאי נשמר.' + (r.devices_revoked ? ' נותקו ' + r.devices_revoked + ' מכשירים.' : '') + (r.jobs_flagged ? ' ' + r.jobs_flagged + ' עבודות פתוחות מסומנות לשיוך מחדש.' : '')); renderKeepScroll();
+      }).catch(function (x) { busy(false); err(errText(x)); });
+    };
+    var prevT = form.dataset.id && techs(false).filter(function (x) { return x.id === form.dataset.id; })[0];
+    if (prevT && prevT.active === 'כן' && td.active !== 'כן') return confirmBox({ title: 'השבתת טכנאי', text: 'כל המכשירים של ' + prevT.full_name + ' יתנתקו מיד, והעבודות הפתוחות שלו יסומנו לשיוך מחדש. לאשר?', ok: 'השבתה', danger: true, onOk: function () { busy(true); api('techSave', { id: prevT.id, data: td }).then(function (r) { busy(false); S.techs = techs(false).map(function (x) { return x.id === r.tech.id ? r.tech : x; }); dismissModal(); toast('הטכנאי הושבת. נותקו ' + (r.devices_revoked || 0) + ' מכשירים, ו-' + (r.jobs_flagged || 0) + ' עבודות פתוחות מסומנות לשיוך מחדש.'); renderKeepScroll(); boot(true); }).catch(function (x) { busy(false); toast(errText(x), true); }); } });
+    sendT();
+  } else if (kind === 'assign') {
+    var as = formData(form);
+    if (!as.technician_id) return err('יש לבחור טכנאי.');
+    busy(true);
+    api('jobAssign', { job_id: form.dataset.id, technician_id: as.technician_id }).then(function (r) { busy(false); upsert('Jobs', r.job); dismissModal(); toast('העבודה שויכה ל' + r.job.technician_name + '. הקישור הקיים עובד עם האימות של הטכנאי החדש.'); renderKeepScroll(); })
+      .catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'convert') {
     convCollect();
     var cl = convLines(), bad = cl.filter(function (l) { return isNaN(l.total) || l.net < 0; })[0];
