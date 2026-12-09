@@ -7,8 +7,13 @@
 <title>Air-Qualitee: ניהול לקוחות</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="referrer" content="no-referrer">
+<!-- חיבור מוקדם לשרת ה-API (כולל ההפניה ל-googleusercontent) ולגופנים. הגופן לא חוסם את הציור הראשון: עד שהוא נטען מוצג Arial. -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ======================= מערכת עיצוב =======================
    ריווח: 4/8/12/16/24/32. רדיוס 12. צבעי מותג: כחול כהה, טורקיז, כחול הלוגו.
@@ -288,6 +293,12 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 
 /* כניסה */
 .auth{max-width:480px;margin:var(--s5) auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s3);margin:var(--s4) 0}
+.sk-kpi{height:96px;margin:0}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue-ink);text-decoration:underline;cursor:pointer;font:inherit}
+.forgot{margin:-4px 0 12px;text-align:left}
+.forgot-hint{margin:10px 0 14px}
 .auth .card{padding:var(--s5)}
 .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:var(--s4)}
 .auth-brand .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--blue))}
@@ -359,7 +370,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
     <button type="button" class="ubtn hidden" id="ubtn" data-a="menu" aria-haspopup="menu" aria-expanded="false"></button>
   </div>
 </header>
-<main id="app"><div class="card soft" style="margin-top:30px;text-align:center">הנתונים נטענים...</div></main>
+<main id="app"><div aria-busy="true" role="status"><span class="sr">הנתונים נטענים...</span><div class="skel" style="height:44px;width:50%;margin-top:8px"></div><div class="skel" style="height:52px"></div><div class="sk-kpis"><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div></div><div class="skel" style="height:200px"></div></div></main>
 <nav class="bottom hidden" id="bottom"></nav>
 <div id="modal"></div>
 <div id="guard"></div>
@@ -468,7 +479,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 10;
+var APP_VERSION = 12;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -499,12 +510,35 @@ function call(fn, args, opt) {
 }
 function gs(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
-  var read = fn === 'authConfig' || fn === 'inviteLoad' || (fn === 'api' && READ_ACTIONS.indexOf(args[1]) >= 0 && args[1] !== 'logout');
+  var read = fn === 'authConfig' || fn === 'inviteLoad' || fn === 'resetLoad' || (fn === 'api' && READ_ACTIONS.indexOf(args[1]) >= 0 && args[1] !== 'logout');
   return call(fn, args, { retry: read, timeout: fn === 'api' && args[1] === 'exportAll' ? 90000 : 45000 });
 }
 var READ_ACTIONS = ['boot', 'customer', 'drill', 'history', 'listUsers', 'getDocFile', 'exportAll', 'changes', 'ping', 'logout'];
-function api(action, data) {
+/* ---------- זכור אותי: טוקן ארוך טווח במכשיר הזה, רק אם סומן בכניסה ---------- */
+function remGet() { try { var r = JSON.parse(load('aq_rem') || 'null'); return r && /^[a-f0-9]{64}$/.test(r.t) ? r : null; } catch (e) { return null; } }
+function remSet(tok, id) { store('aq_rem', tok ? JSON.stringify({ t: tok, id: id || '' }) : null); }
+var RESUMING = null;
+/* סשן שפג: מקבלים סשן חדש בשקט בעזרת הטוקן, והטוקן מוחלף בחדש. אם השרת דוחה, הטוקן נמחק. */
+function resumeSession() {
+  var rm = remGet();
+  if (!rm) return Promise.reject({ error: 'auth' });
+  if (RESUMING) return RESUMING;
+  RESUMING = gs('resume', rm.t, navigator.userAgent).then(function (r) {
+    RESUMING = null;
+    if (!r || !r.ok) { remSet(null); throw r || { error: 'auth' }; }
+    S.token = r.token; store('aq_token', r.token); remSet(r.remember, r.remember_id);
+    return r;
+  }, function (e) { RESUMING = null; throw e; });
+  return RESUMING;
+}
+function api(action, data, noResume) {
   return gs('api', S.token, action, data || {}).then(function (r) {
+    if (r && !r.ok && r.error === 'auth' && !noResume && remGet()) {
+      return resumeSession().then(function () { return api(action, data, true); }, function (e) {
+        if (e && e.error === 'net') throw e;
+        logout(true); throw r;
+      });
+    }
     if (!r || !r.ok) {
       if (r && r.error === 'auth') { logout(true); }
       if (r && r.error === 'mustchange') { S.me = S.me || { full_name: '', username: '' }; S.me.mustChange = true; S.view = 'account'; busy(false); render(); }
@@ -518,6 +552,9 @@ function api(action, data) {
 function errText(e) { return (e && e.message) || 'אירעה שגיאה. יש לנסות שנית.'; }
 
 /* ======================= כניסה ======================= */
+var AUTH_VIEWS = ['login', 'register', 'invite', 'forgot', 'reset'];
+/* פתיחת הדף: קריאה אחת לשרת (start), שמחזירה סשן, חידוש "זכור אותי" ונתוני פתיחה יחד.
+   יש נתונים שמורים בדפדפן: מוצגים מיד, והקריאה רצה ברקע. אין: מוצג שלד של המסך עד שהנתונים מגיעים. */
 function start() {
   /* קישור טכנאי ישן מסבבים קודמים (aq-crm/?job=...): מעבירים לדף הטכנאי */
   var oldJob = /[?&]job=([a-f0-9]{64})(?:&|$)/.exec(location.search);
@@ -525,13 +562,11 @@ function start() {
   hInit();
   var it = (/[?&]invite=([a-f0-9]{64})(?:&|$)/.exec(location.search) || [])[1] || '';
   if (/^[a-f0-9]{64}$/.test(it)) { S.inv = { token: it, data: null, err: '' }; S.view = 'invite'; render(); hRecord(true); loadInvite(); return; }
+  /* קישור לאיפוס סיסמה: הטוקן נשמר רק בזיכרון הדף ויוצא מהכתובת מיד */
+  var rt = (/[?&]reset=([a-f0-9]{64})(?:&|$)/.exec(location.search) || [])[1] || '';
+  if (rt) { S.rst = { token: rt, data: null, err: '' }; clearSearch(); S.view = 'reset'; render(); hRecord(true); loadReset(); return; }
   S.token = load('aq_token');
-  if (!S.token) {
-    var dl = routeFromHash();
-    if (['home', 'login', 'register', 'invite'].indexOf(dl.v) < 0) S.deep = dl;
-    S.view = 'login'; render(); hRecord(true); loadAuthConfig(); return;
-  }
-  /* מציגים מיד את מה שנשמר בדפדפן, ובמקביל מביאים נתונים טריים */
+  if (!S.token && !remGet()) { toLoginScreen(false); loadAuthConfig(); return; }
   var cached = readCache();
   if (cached) {
     applyBoot(cached.boot);
@@ -539,10 +574,37 @@ function start() {
     restorePlace();
     setStale(true);
     render(); hRecord(true);
-    boot(true, true);
-    return;
-  }
-  boot(false, true);
+  } else { S.view = 'boot'; render(); }
+  startCall(!!cached);
+}
+function startCall(quiet) {
+  var rm = remGet();
+  /* ניסיון חוזר רק כשאין טוקן "זכור אותי": חידוש מחליף את הטוקן, ושליחה כפולה הייתה מבטלת אותו */
+  return call('start', [S.token || '', rm ? rm.t : '', navigator.userAgent], { retry: !rm }).then(function (r) {
+    if (!r || !r.ok) throw r || { error: 'server' };
+    if (r.rememberBad) remSet(null);
+    if (r.remember) remSet(r.remember, r.remember_id);
+    if (r.session) { S.token = r.session; store('aq_token', r.session); }
+    if (r.login) { S.selfReg = !!r.selfRegister; setStale(false); toLoginScreen(!!(r.expired || r.rememberBad)); return; }
+    handleBoot(r.boot, quiet, true);
+  }).catch(function (e) { bootFail(e, quiet); });
+}
+/* מעבר למסך הכניסה בלי קריאה לשרת. קישור ישיר (למשל לכרטיס לקוח) נשמר להמשך אחרי הכניסה. */
+function toLoginScreen(expired) {
+  var dl = routeFromHash();
+  if (['home', 'boot'].concat(AUTH_VIEWS).indexOf(dl.v) < 0) S.deep = dl;
+  resetLocal();
+  S.view = 'login'; S.authMsg = expired ? 'תוקף ההתחברות פג. יש להתחבר מחדש.' : '';
+  closeModal(); hideGuard(); render(); hRecord(true);
+}
+function resetLocal() {
+  S.devices = null; PF.q = [];
+  S.token = null; S.me = null; S.data = {}; S.fullCust = {}; S.loaded = {}; S.dash = null; S.ver = 0; store('aq_token', null); clearLocal(); closeMenu();
+}
+/* שלד המסך בזמן הטעינה הראשונה (אין עדיין נתונים בדפדפן) */
+function skeletonHtml() {
+  return '<div aria-busy="true" role="status"><span class="sr">הנתונים נטענים...</span><div class="skel" style="height:44px;width:50%;margin-top:8px"></div><div class="skel" style="height:52px"></div>' +
+    '<div class="sk-kpis"><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div><div class="skel sk-kpi"></div></div><div class="skel" style="height:200px"></div></div>';
 }
 /* האם להציג קישור הרשמה במסך הכניסה. השרת בודק שוב בכל הרשמה. */
 function loadAuthConfig() {
@@ -566,37 +628,46 @@ function applyBoot(r) {
   S.data.Customers = (r.data.Customers || []).map(function (c) { return S.fullCust[c.id] ? Object.assign({}, S.fullCust[c.id], c) : c; });
 }
 function boot(quiet, first) {
-  if (!quiet) busy(true, 'הנתונים נטענים...');
-  return api('boot').then(function (r) {
-    var verChanged = r.ver !== S.ver;
-    applyBoot(r);
-    writeBootCache(r);
-    if (first && !S.placeDone) restorePlace();
-    if (r.me.mustChange) S.view = 'account';
-    else if (['login', 'register', 'invite'].indexOf(S.view) >= 0) S.view = 'home';
-    else if (S.view === 'account' && S.forced) S.view = 'home';
-    S.forced = !!r.me.mustChange;
-    busy(false);
-    setStale(false);
-    if (S.view === 'list' && verChanged) S.drillRes = null;
-    if (S.view === 'customer' && S.cid && S.loaded[S.cid] !== S.ver) loadCustomer(S.cid, true);
-    if (quiet) safeRender(); else { render(); hRecord(true); }
-    if (first) hRecord(true);
-    refreshPreps();
-  }).catch(function (e) {
-    busy(false);
-    setStale(false);
-    if (e && (e.error === 'auth' || e.error === 'mustchange')) return;
-    if (quiet && S.me) { toast(errText(e), true); return; }
-    $('app').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div><button class="btn" data-a="reload">ניסיון חוזר</button>';
-  });
+  if (!quiet) { if (S.me) busy(true, 'הנתונים נטענים...'); else { S.view = S.view === 'home' || AUTH_VIEWS.indexOf(S.view) >= 0 ? 'boot' : S.view; $('app').innerHTML = skeletonHtml(); } }
+  return api('boot').then(function (r) { bootApply(r, quiet, first); }).catch(function (e) { bootFail(e, quiet); });
+}
+/* תשובת boot שהגיעה בתוך קריאה אחרת (start, login, resetPassword) */
+function handleBoot(b, quiet, first) {
+  if (b && b.ok) return bootApply(b, quiet, first);
+  busy(false); setStale(false);
+  if (b && b.error === 'mustchange') { S.me = S.me || { full_name: '', username: '' }; S.me.mustChange = true; S.forced = true; S.view = 'account'; render(); hRecord(true); return; }
+  if (b && b.error === 'auth') { toLoginScreen(true); return; }
+  bootFail(b || { error: 'server' }, quiet);
+}
+function bootApply(r, quiet, first) {
+  var verChanged = r.ver !== S.ver;
+  applyBoot(r);
+  writeBootCache(r);
+  if (first && !S.placeDone) restorePlace();
+  if (r.me.mustChange) S.view = 'account';
+  else if (['boot'].concat(AUTH_VIEWS).indexOf(S.view) >= 0) S.view = 'home';
+  else if (S.view === 'account' && S.forced) S.view = 'home';
+  S.forced = !!r.me.mustChange;
+  busy(false);
+  setStale(false);
+  if (S.view === 'list' && verChanged) S.drillRes = null;
+  if (S.view === 'customer' && S.cid && S.loaded[S.cid] !== S.ver) loadCustomer(S.cid, true).catch(function () {});
+  if (quiet) safeRender(); else { render(); hRecord(true); }
+  if (first) { hRecord(true); setTimeout(prefetchStart, 400); }
+}
+function bootFail(e, quiet) {
+  busy(false);
+  setStale(false);
+  if (e && (e.error === 'auth' || e.error === 'mustchange')) return;
+  if (quiet && S.me) { toast(errText(e), true); return; }
+  $('app').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div><button class="btn" data-a="reload">ניסיון חוזר</button>';
 }
 /* קישור הזמנה שכבר נוצל: מוציאים את הפרמטר מהכתובת כדי שרענון לא יחזור אליו */
 function clearSearch() { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
 function setStale(on) { S.stale = on; var b = $('syncBadge'); if (b) b.classList.toggle('hidden', !on); }
 /* רענון התצוגה אחרי עדכון ברקע: לא בונים מחדש מסך שיש בו טופס פתוח להקלדה, ושומרים את מיקום הסמן בחיפוש */
 function safeRender() {
-  if (['wizard', 'account', 'users', 'login', 'register', 'invite'].indexOf(S.view) >= 0) { renderNav(); return; }
+  if (['wizard', 'account', 'users', 'boot'].concat(AUTH_VIEWS).indexOf(S.view) >= 0) { renderNav(); return; }
   var a = document.activeElement, qFocus = a && a.id === 'q', s0 = qFocus ? a.selectionStart : 0, s1 = qFocus ? a.selectionEnd : 0;
   renderKeepScroll();
   if (qFocus && $('q')) { $('q').focus(); try { $('q').setSelectionRange(s0, s1); } catch (e) {} }
@@ -677,7 +748,7 @@ function clearLocal() {
 
 /* ---------- שמירת המקום לרענון הדף ---------- */
 function savePlace() {
-  if (!S.me || ['login', 'register', 'invite'].indexOf(S.view) >= 0) return;
+  if (!S.me || ['boot'].concat(AUTH_VIEWS).indexOf(S.view) >= 0) return;
   try { sessionStorage.setItem('aq_place', JSON.stringify({ u: S.me.id, v: S.view, cid: S.cid || '', tab: S.tab || '', d: S.drill || null, f: S.f, q: S.q, from: S.from || '' })); } catch (e) {}
 }
 function saveWiz() { try { if (S.wiz) sessionStorage.setItem('aq_wiz', JSON.stringify(S.wiz)); else sessionStorage.removeItem('aq_wiz'); } catch (e) {} }
@@ -688,7 +759,7 @@ function restorePlace() {
   if (wz && wz.customer) S.wiz = wz;
   /* המסך עצמו נקבע מהכתובת (hash). מהדפדפן נשמרים רק הסינון, החיפוש והטיוטה. */
   var rt = routeFromHash();
-  if (S.me && ['login', 'register', 'invite'].indexOf(rt.v) < 0) {
+  if (S.me && AUTH_VIEWS.indexOf(rt.v) < 0) {
     S.view = rt.v; S.cid = rt.cid || null; S.tab = rt.tab || 'details'; S.drill = rt.d;
     if (S.view === 'wizard') { if (!S.wiz) wizInit(); S.wiz.step = Math.min(rt.ws, S.wiz.step || 0); }
     if (S.view === 'users') S.users = null;
@@ -699,15 +770,12 @@ function restorePlace() {
   S.q = pl.q || '';
   S.from = pl.from || null;
 }
-/* פתיחת הכנות לטיפול שהגיע זמנן. השרת מגביל לפעם ב-10 דקות. */
-function refreshPreps() {
-  if (!S.token || (S.prepAt && Date.now() - S.prepAt < 600000)) return;
-  S.prepAt = Date.now();
-  api('refreshPreps').then(function (r) { if (r.created || r.updated) syncNow(true); }).catch(function () {});
-}
+/* הכנות לטיפול נפתחות בשרת (טריגר החימום, פעם בשעה, והמייל היומי), ולא בכל טעינת דף */
 function logout(expired) {
-  if (S.token && !expired) gs('api', S.token, 'logout', {}).catch(function () {});
-  S.token = null; S.me = null; S.data = {}; S.fullCust = {}; S.loaded = {}; S.dash = null; S.ver = 0; store('aq_token', null); clearLocal(); closeMenu();
+  var rm = remGet();
+  if (S.token && !expired) gs('api', S.token, 'logout', { remember: rm ? rm.t : '' }).catch(function () {});
+  if (!expired) remSet(null);
+  resetLocal();
   S.view = 'login'; S.authMsg = expired ? 'תוקף ההתחברות פג. יש להתחבר מחדש.' : '';
   closeModal(); hideGuard(); render(); hRecord(true); loadAuthConfig();
 }
@@ -715,7 +783,6 @@ function logout(expired) {
 /* ======================= ניווט ======================= */
 function go(view, extra) {
   S.view = view;
-  if (view === 'home') refreshPreps();
   if (extra) for (var k in extra) S[k] = extra[k];
   closeModal();
   render();
@@ -727,7 +794,8 @@ function openCustomer(id, tab) {
   if (S.cid !== id) SYNC.viewers = [];
   S.hist = null; go('customer', { cid: id, tab: tab || 'details' });
   if (S.loaded[id] && S.loaded[id] !== S.ver) loadCustomer(id, true).catch(function () {});
-  syncSoon();
+  /* בדיקת נוכחות (מי עוד צופה) אחרי טעינת הלקוח, כדי לא להתחרות בה */
+  setTimeout(function () { var p = S.loading[id]; if (p) p.then(syncSoon, syncSoon); else syncSoon(); }, 0);
 }
 /* כפתור "חזרה" שבראש המסך: עלייה אחת במבנה המסכים */
 function upTarget() {
@@ -751,7 +819,7 @@ var HIST = {
   }
 };
 function hApi() { return HIST; }
-var ROUTES = { guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
+var ROUTES = { forgot: '/forgot', reset: '/reset', guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
 function hashOf(st) {
   var e = encodeURIComponent;
   if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
@@ -833,7 +901,7 @@ function hChange(e) {
   hRestore(st);
 }
 function hRestore(st) {
-  var open = ['login', 'register', 'invite'];
+  var open = AUTH_VIEWS;
   if (!S.me && open.indexOf(st.v) < 0) { hWrite(hState(false), true); return; }
   if (S.me && (open.indexOf(st.v) >= 0 || S.me.mustChange)) { closeMenu(); hWrite(hState(false), true); return; }
   if (st.m) { st = JSON.parse(JSON.stringify(st)); st.m = 0; H.stack[H.pos] = st; }
@@ -866,7 +934,7 @@ function leaveModal() {
 function dismissModal() { closeModal(); hModalClosed(); }
 function initials(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() || '?'; }
 function renderNav() {
-  var logged = !!S.me && !S.me.mustChange && ['login', 'register', 'invite'].indexOf(S.view) < 0;
+  var logged = !!S.me && !S.me.mustChange && ['boot'].concat(AUTH_VIEWS).indexOf(S.view) < 0;
   var ub = $('ubtn');
   if (!logged) { $('nav').innerHTML = ''; $('bottom').classList.add('hidden'); ub.classList.add('hidden'); return; }
   var items = [['home', 'בית'], ['customers', 'לקוחות']];
@@ -920,9 +988,52 @@ VIEWS.login = function () {
     '<form class="card" data-form="login" autocomplete="on">' +
     '<label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" required></label>' +
     pwInput('pw', 'סיסמה', 'current-password') +
-    '<div id="authErr"></div><button class="btn primary big" type="submit">כניסה</button></form>' +
+    '<p class="forgot"><button type="button" class="linkbtn small" data-a="forgot">שכחתי סיסמה</button></p>' +
+    '<label class="check" style="margin-top:-4px"><input type="checkbox" name="remember" value="1"><span><b>זכור אותי במכשיר זה (30 יום)</b><br><span class="muted small">לא מומלץ במחשב משותף.</span></span></label>' +
+    '<div id="authErr">' + (lfCount() >= 5 ? forgotHint() : '') + '</div><button class="btn primary big" type="submit">כניסה</button></form>' +
     regLine() + '</div>';
 };
+/* מונה ניסיונות כניסה שגויים בלשונית הזו. אחרי 5 מוצג קישור לאיפוס. */
+function lfCount() { try { return Number(sessionStorage.getItem('aq_lf') || 0); } catch (e) { return 0; } }
+function lfSet(n) { try { if (n) sessionStorage.setItem('aq_lf', String(n)); else sessionStorage.removeItem('aq_lf'); } catch (e) {} }
+function forgotHint() { return '<p class="forgot-hint">שכחתם סיסמה? <button type="button" class="linkbtn" data-a="forgot">ניתן לאפס אותה כאן.</button></p>'; }
+VIEWS.boot = skeletonHtml;
+/* שכחתי סיסמה: שם משתמש או דוא"ל. התשובה זהה תמיד, גם כשאין חשבון כזה. */
+VIEWS.forgot = function () {
+  var f = S.forgot || {};
+  var h = '<div class="auth"><div class="auth-brand"><span class="mark" aria-hidden="true"></span><div><h1 style="margin:0">שכחתי סיסמה</h1><div class="muted small">ניהול הלקוחות של Air-Qualitee</div></div></div>';
+  if (f.done) return h + '<div class="card"><div class="note-box" role="status">' + esc(f.done) + '</div>' +
+    '<p>הקישור תקף ל-30 דקות ולשימוש אחד. המייל מגיע בדרך כלל תוך דקה או שתיים. אם הוא לא מופיע, כדאי לבדוק גם בתיקיית הספאם.</p>' +
+    '<button class="btn primary big" data-a="toLogin">חזרה למסך הכניסה</button></div></div>';
+  return h + '<p class="muted">יש להזין את שם המשתמש או את כתובת הדוא"ל. אם קיים חשבון פעיל עם כתובת דוא"ל, יישלח אליה קישור לבחירת סיסמה חדשה.</p>' +
+    '<form class="card" data-form="forgot"><label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" required value="' + esc(f.ident || '') + '"></label>' +
+    '<div id="authErr"></div><button class="btn primary big" type="submit">שליחת קישור לאיפוס</button>' +
+    '<button class="btn big" type="button" data-a="toLogin" style="margin-top:8px">חזרה למסך הכניסה</button></form>' +
+    '<p class="muted small">אין כתובת דוא"ל בחשבון? מנהל המערכת יכול לאפס את הסיסמה בתפריט המשתמש ← הגדרות.</p></div>';
+};
+/* קביעת סיסמה חדשה מקישור האיפוס */
+VIEWS.reset = function () {
+  var r = S.rst || {}, d = r.data;
+  var h = '<div class="auth"><div class="auth-brand"><span class="mark" aria-hidden="true"></span><div><h1 style="margin:0">קביעת סיסמה חדשה</h1><div class="muted small">ניהול הלקוחות של Air-Qualitee</div></div></div>';
+  if (r.err || !S.rst) return h + '<div class="card"><div class="err-box">' + esc(r.err || 'הקישור לאיפוס הסיסמה אינו בתוקף.') + '</div>' +
+    '<button class="btn primary big" data-a="forgot">בקשת קישור חדש</button><button class="btn big" data-a="toLogin" style="margin-top:8px">מעבר למסך הכניסה</button></div></div>';
+  if (!d) return h + '<div class="skel"></div><div class="skel" style="height:220px"></div></div>';
+  return h + '<form class="card" data-form="reset" data-pwform="1">' +
+    '<div class="kv" style="margin-bottom:16px"><div><span>שם מלא</span>' + esc(d.full_name) + '</div><div><span>שם משתמש</span><bdi class="ltr">' + esc(d.username) + '</bdi></div></div>' +
+    '<input type="hidden" name="username" autocomplete="username" value="' + esc(d.username) + '"><input type="hidden" name="email" value="' + esc(d.email || '') + '">' +
+    pwInput('password', 'סיסמה חדשה <i>*</i>', 'new-password') + pwRulesHtml() +
+    pwInput('password2', 'אימות הסיסמה החדשה <i>*</i>', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
+    '<label class="check"><input type="checkbox" name="remember" value="1"><span><b>זכור אותי במכשיר זה (30 יום)</b><br><span class="muted small">לא מומלץ במחשב משותף.</span></span></label>' +
+    '<div id="authErr"></div><button class="btn primary big" type="submit" data-pwsubmit="1" disabled>שמירת הסיסמה וכניסה</button>' +
+    '<p class="muted small" style="margin-bottom:0">לאחר השמירה תתבצע כניסה למערכת, והחיבור בשאר המכשירים יבוטל.</p></form></div>';
+};
+function loadReset() {
+  gs('resetLoad', S.rst.token).then(function (r) {
+    if (!S.rst) return;
+    if (r && r.ok) S.rst.data = r.user; else S.rst.err = (r && r.message) || 'הקישור לאיפוס הסיסמה אינו בתוקף.';
+    if (S.view === 'reset') render();
+  }).catch(function (e) { if (S.rst) S.rst.err = errText(e); if (S.view === 'reset') render(); });
+}
 function regLine() {
   return S.selfReg ? '<p id="regLine" style="text-align:center">משתמש חדש: <button class="btn sm" data-a="nav" data-v="register">הרשמה</button></p>'
     : '<p id="regLine" class="muted small" style="text-align:center">הצטרפות למערכת מתבצעת באמצעות הזמנה ממנהל המערכת.</p>';
@@ -960,6 +1071,7 @@ VIEWS.account = function () {
       : '<div class="card"><div class="kv"><div><span>שם מלא</span>' + esc(me.full_name) + '</div><div><span>שם משתמש</span><bdi class="ltr">' + esc(me.username) + '</bdi></div>' +
         '<div><span>דוא"ל</span>' + (me.email ? '<bdi class="ltr">' + esc(me.email) + '</bdi>' : '<em class="muted">לא צוין</em>') + '</div><div><span>הרשאה</span>' + esc(me.role) + '</div></div>' +
         '<p class="muted small" style="margin-bottom:0">לשינוי השם, הדוא"ל או ההרשאה יש לפנות למנהל המערכת.</p></div>') +
+    (must ? '' : devicesHtml()) +
     '<h2>החלפת סיסמה</h2><form class="card" data-form="chpw" data-pwform="1">' +
     pwInput('old', must ? 'הסיסמה הזמנית' : 'הסיסמה הנוכחית', 'current-password') +
     pwInput('password', 'סיסמה חדשה', 'new-password') + pwRulesHtml() +
@@ -968,6 +1080,23 @@ VIEWS.account = function () {
     '<button class="btn big" data-a="nav" data-v="logout" style="margin-top:4px">יציאה מהמערכת</button></div>';
 };
 VIEWS.chpw = VIEWS.account;
+/* מכשירים שבהם המשתמש מחובר עם "זכור אותי" */
+function devicesHtml() {
+  if (!S.devices) {
+    setTimeout(function () { api('devices').then(function (r) { S.devices = r.devices; if (S.view === 'account') renderKeepScroll(); }).catch(function () {}); }, 0);
+    return '<h2>מכשירים מחוברים</h2><div class="skel" style="height:64px"></div>';
+  }
+  var cur = remGet(), list = S.devices;
+  var h = '<h2>מכשירים מחוברים</h2><div class="card"><p class="muted small" style="margin-top:0">מכשירים שבהם סומן "זכור אותי". החיבור בכל מכשיר נשמר עד 30 יום, ומתחדש בכל שימוש.</p>';
+  if (!list.length) return h + '<div class="empty" style="margin:0">אין מכשירים שמחוברים עם "זכור אותי".</div></div>';
+  h += list.map(function (d) {
+    var me = cur && cur.id === d.id;
+    return '<div class="irow" style="align-items:center"><div class="item" style="cursor:default"><span><b>' + esc(d.device_label) + '</b>' + (me ? ' <span class="chip g">המכשיר הזה</span>' : '') +
+      '<br><span class="muted small">כניסה אחרונה: ' + esc(fmtDate(d.last_used)) + ' · בתוקף עד ' + esc(fmtDate(String(d.expires_at).slice(0, 10))) + '</span></span></div>' +
+      '<button class="btn sm danger" data-a="devRevoke" data-id="' + esc(d.id) + '">ניתוק</button></div>';
+  }).join('');
+  return h + '<div class="row end" style="margin-top:12px"><button class="btn danger sm" data-a="devRevokeAll">ניתוק מכל המכשירים</button></div></div>';
+}
 
 /* מדריך שימוש קצר, לפי ההרשאה של המשתמש */
 VIEWS.guide = function () {
@@ -977,6 +1106,9 @@ VIEWS.guide = function () {
     'בית: לוח בקרה עם מספרים מרכזיים, "דורש טיפול" ותמונת מצב. לחיצה על מספר או על גרף פותחת את הרשימה המלאה.',
     'חיפוש לקוח לפי שם, טלפון, עיר או מזהה, מהבית או ממסך הלקוחות. במסך הלקוחות יש סינון מהיר לפי שלב ולפי שייכות.',
     'כפתור "חזרה" בראש כל מסך, וכפתור החזרה של הטלפון, מחזירים צעד אחד. רענון הדף נשאר באותו מסך.',
+    '"זכור אותי" במסך הכניסה שומר את החיבור במכשיר עד 30 יום. לא לסמן במחשב משותף. ב"החשבון שלי" אפשר לראות את המכשירים המחוברים ולנתק אותם. החלפת סיסמה מנתקת את כל המכשירים האחרים.',
+    'שכחת סיסמה: במסך הכניסה לוחצים "שכחתי סיסמה" ומזינים שם משתמש או דוא"ל. לדוא"ל שבחשבון מגיע קישור לבחירת סיסמה חדשה, תקף 30 דקות ולשימוש אחד. אחרי השמירה הכניסה מתבצעת מיד, וכל המכשירים האחרים מתנתקים. אין דוא"ל בחשבון: מנהל המערכת מאפס בהגדרות.',
+    'המסכים נפתחים מיד עם הנתונים האחרונים שנשמרו במכשיר ומתעדכנים ברקע. לקוחות שנפתחו לאחרונה ולקוחות מ"דורש טיפול" נטענים מראש. בעריכה, השינוי מוצג מיד, ואם השמירה נכשלת הטופס נפתח שוב עם מה שהוקלד.',
     'המערכת מתעדכנת לבד כל 20 שניות. כשמישהו אחר משנה לקוח שפתוח אצלך מופיעה הודעה, ואם הוא שינה רשומה שאתה עורך, מופיעה אזהרה בטופס.'
   ]);
   if (role === 'צפייה') {
@@ -1748,10 +1880,11 @@ function saveForm(form) {
   var ent = form.dataset.ent, id = form.dataset.id, data = formData(form);
   if (!id && ent !== 'Customers' && ent !== 'Products') data.customer_id = form.dataset.cid;
   $('formErr').innerHTML = '';
-  busy(true);
   var extra = { entity: ent, id: id || '', base: form.dataset.base, data: data };
   if (form.dataset.force) extra.force = true;
   if (form.dataset.cascade) extra.cascade = form.dataset.cascade;
+  if (id && !form.dataset.quick && !form.dataset.force && !form.dataset.cascade && !S.pendingForm && byId(ent, id)) return saveOptimistic(ent, id, data, extra);
+  busy(true);
   api('save', extra).then(function (r) {
     busy(false);
     upsert(ent, r.record);
@@ -1773,6 +1906,43 @@ function saveForm(form) {
     }
     if (e && e.error === 'dup') { $('formErr').innerHTML = dupHtml(e, 'saveForce'); return; }
     if (e && e.error === 'cascade') return cascadeBox(e, form);
+    $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>';
+  });
+}
+/* עריכה של רשומה קיימת: המסך מתעדכן מיד והחלון נסגר. אם השרת דוחה, הרשומה חוזרת למצבה הקודם,
+   והטופס נפתח שוב עם מה שהוקלד ועם הודעת השגיאה (או אזהרת עדכון במקביל, כפילות, או לקוח עם עבודות פתוחות). */
+function setRec(ent, rec) { var l = S.data[ent] || []; for (var i = 0; i < l.length; i++) if (l[i].id === rec.id) { l[i] = rec; return; } }
+function saveOptimistic(ent, id, data, extra) {
+  var old = byId(ent, id), oldFull = S.fullCust[id], tmp = Object.assign({}, old);
+  Object.keys(data).forEach(function (k) { if (typeof data[k] === 'string') tmp[k] = data[k]; });
+  setRec(ent, tmp);
+  if (ent === 'Customers') S.fullCust[id] = Object.assign({}, oldFull || {}, tmp);
+  H.formSnap = null;
+  dismissModal();
+  renderKeepScroll();
+  toast('השמירה מתבצעת...');
+  api('save', extra).then(function (r) {
+    upsert(ent, r.record);
+    S.hist = null;
+    toast('הנתונים נשמרו.');
+    if (r.notice) setTimeout(function () { toast(r.notice); }, 2700);
+    renderKeepScroll();
+    if (r.suggest && !modalOpen()) suggestNext(r.suggest);
+    syncSoon();
+  }).catch(function (e) {
+    setRec(ent, old);
+    if (ent === 'Customers') { if (oldFull) S.fullCust[id] = oldFull; else delete S.fullCust[id]; }
+    if (e && e.error === 'stale' && e.current) upsert(ent, e.current);
+    renderKeepScroll();
+    /* חלון אחר פתוח: הודעה בלבד. אחרת הטופס חוזר עם ההודעה בתוכו */
+    if (modalOpen()) { toast('השינויים לא נשמרו. ' + errText(e), true); return; }
+    /* הטופס חוזר עם הבסיס הקודם, כך שעדכון של משתמש אחר לא נדרס בשקט */
+    openForm(ent, old, null, { vals: data });
+    var f = document.querySelector('#modal form[data-form="save"]');
+    if (!f) return;
+    if (e && e.error === 'stale') { $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div><button type="button" class="btn" data-a="reopen" data-ent="' + ent + '" data-id="' + esc(id) + '">פתיחה מחדש עם הנתונים העדכניים</button>'; return; }
+    if (e && e.error === 'dup') { $('formErr').innerHTML = dupHtml(e, 'saveForce'); return; }
+    if (e && e.error === 'cascade') return cascadeBox(e, f);
     $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>';
   });
 }
@@ -2245,7 +2415,8 @@ var ACT = {
       }).catch(function (e) { busy(false); toast(errText(e), true); });
     } });
   },
-  toLogin: function () { S.inv = null; clearSearch(); S.token = load('aq_token'); if (S.token) return boot(); S.view = 'login'; render(); hRecord(true); loadAuthConfig(); },
+  forgot: function () { var i = document.querySelector('form[data-form="login"] [name="ident"]'); S.forgot = { ident: i ? i.value : '' }; S.view = 'forgot'; S.authMsg = ''; render(); hRecord(); },
+  toLogin: function () { S.inv = null; S.rst = null; S.forgot = null; clearSearch(); S.token = load('aq_token'); if (S.token) return boot(); S.view = 'login'; render(); hRecord(true); loadAuthConfig(); },
   confirmNo: function () { var f = CONFIRM_NO; CONFIRM_CB = null; CONFIRM_NO = null; if (f) { closeModal(); f(); } else dismissModal(); },
   saveForce: function (el) { var f = el.closest('form'); f.dataset.force = '1'; saveForm(f); },
   dupGo: function (el) { var id = el.dataset.id; hideGuard(); closeModal(); H.formSnap = null; openCustomer(id); },
@@ -2291,6 +2462,21 @@ var ACT = {
   /* רענון מלא: כתובת חדשה עוקפת מטמון של הדפדפן ושל GitHub Pages */
   hardReload: function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); },
   docNew: function () { docForm(); },
+  devRevoke: function (el) {
+    var id = el.dataset.id, cur = remGet();
+    busy(true);
+    api('deviceRevoke', { id: id }).then(function () {
+      busy(false); if (cur && cur.id === id) remSet(null);
+      S.devices = (S.devices || []).filter(function (d) { return d.id !== id; }); renderKeepScroll(); toast('המכשיר נותק. בכניסה הבאה בו יידרשו שם משתמש וסיסמה.');
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  devRevokeAll: function () {
+    confirmBox({ title: 'ניתוק מכל המכשירים', text: 'כל המכשירים שבהם סומן "זכור אותי" ינותקו, כולל המכשיר הזה. בכניסה הבאה בכל מכשיר יידרשו שם משתמש וסיסמה. לאשר את הפעולה?', ok: 'ניתוק מכל המכשירים', danger: true, onOk: function () {
+      busy(true);
+      api('deviceRevoke', { all: true }).then(function () { busy(false); remSet(null); S.devices = []; renderKeepScroll(); toast('כל המכשירים נותקו.'); })
+        .catch(function (e) { busy(false); toast(errText(e), true); });
+    } });
+  },
   upMode: function (el) {
     S.up.mode = el.dataset.v;
     Array.prototype.forEach.call(el.parentNode.children, function (b) { b.classList.toggle('on', b === el); });
@@ -2531,12 +2717,47 @@ document.addEventListener('submit', function (e) {
   if (form.querySelector('.pw')) pwHideAll(form);
   if (kind === 'login') {
     busy(true, 'ההתחברות מתבצעת...');
-    gs('login', form.elements.ident.value, form.elements.pw.value).then(function (r) {
+    var wantRem = !!(form.elements.remember && form.elements.remember.checked);
+    /* כניסה ונתוני הפתיחה באותה קריאה */
+    gs('login', form.elements.ident.value, form.elements.pw.value, { remember: wantRem, device: navigator.userAgent, boot: true }).then(function (r) {
+      busy(false);
+      if (!r.ok) {
+        if (r.error === 'badlogin' || r.error === 'locked') lfSet(lfCount() + 1);
+        err(r.message);
+        if ((lfCount() >= 5 || r.error === 'locked') && $('authErr')) $('authErr').insertAdjacentHTML('beforeend', forgotHint());
+        return;
+      }
+      lfSet(0);
+      remSet(wantRem && r.remember ? r.remember : null, r.remember_id);
+      S.token = r.token; store('aq_token', r.token); S.authMsg = '';
+      /* קישור ישיר (למשל לכרטיס לקוח) שנפתח לפני הכניסה: ממשיכים אליו אחרי הכניסה */
+      var first = false;
+      if (S.deep) { try { history.replaceState(null, '', '#' + hashOf(S.deep)); } catch (x) {} S.deep = null; S.placeDone = false; first = true; } else S.view = 'home';
+      if (r.boot) handleBoot(r.boot, false, first); else boot(false, first);
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'forgot') {
+    var ident = form.elements.ident.value.trim();
+    if (!ident) return err('יש להזין שם משתמש או כתובת דוא"ל.');
+    busy(true, 'השליחה מתבצעת...');
+    gs('requestReset', ident).then(function (r) {
       busy(false);
       if (!r.ok) return err(r.message);
+      S.forgot = { ident: ident, done: r.message }; render();
+    }).catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'reset') {
+    var rs = formData(form);
+    if (rs.password !== rs.password2) return err('הסיסמאות שהוזנו אינן תואמות.');
+    if (pwFailures(rs.password, rs.username, rs.email).length) return err('הסיסמה אינה עומדת בדרישות. יש לעבור על רשימת הדרישות שמתחת לשדה הסיסמה.');
+    var remR = (rs.remember || []).length > 0;
+    busy(true, 'שמירת הסיסמה מתבצעת...');
+    gs('resetPassword', S.rst.token, rs.password, { remember: remR, device: navigator.userAgent, boot: true }).then(function (r) {
+      busy(false);
+      if (!r.ok) { if (r.error === 'reset') { S.rst.err = r.message; render(); return; } return err(r.message); }
+      S.rst = null; lfSet(0);
+      remSet(remR && r.remember ? r.remember : null, r.remember_id);
       S.token = r.token; store('aq_token', r.token); S.authMsg = ''; S.view = 'home';
-      /* קישור ישיר (למשל לכרטיס לקוח) שנפתח לפני הכניסה: ממשיכים אליו אחרי הכניסה */
-      if (S.deep) { try { history.replaceState(null, '', '#' + hashOf(S.deep)); } catch (x) {} S.deep = null; S.placeDone = false; boot(false, true); } else boot();
+      if (r.boot) handleBoot(r.boot, false, false); else boot();
+      toast('הסיסמה נקבעה והכניסה למערכת בוצעה.');
     }).catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'register') {
     var d = formData(form);
@@ -2554,8 +2775,9 @@ document.addEventListener('submit', function (e) {
     var c = formData(form);
     if (c.password !== c.password2) return err('הסיסמאות החדשות שהוזנו אינן תואמות.');
     busy(true);
-    api('changePassword', { old: c.old, password: c.password }).then(function (r) {
-      busy(false); S.token = r.token; store('aq_token', r.token); toast('הסיסמה הוחלפה.');
+    api('changePassword', { old: c.old, password: c.password, keep_device: !!remGet(), device: navigator.userAgent }).then(function (r) {
+      busy(false); S.token = r.token; store('aq_token', r.token); remSet(r.remember || null, r.remember_id); S.devices = null;
+      toast('הסיסמה הוחלפה. החיבור בשאר המכשירים בוטל.');
       if (S.me && S.me.mustChange) { S.me.mustChange = false; S.view = 'home'; boot(); } else { form.reset(); pwUpdate(form); }
     }).catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'save') {
@@ -2625,6 +2847,49 @@ document.addEventListener('submit', function (e) {
   }
 });
 
+/* ======================= טעינה מוקדמת של לקוחות =======================
+   אחרי הפתיחה נטענים ברקע חמשת הלקוחות שנפתחו לאחרונה והלקוחות שמופיעים ב"דורש טיפול" (עד 10).
+   מעבר עכבר או נגיעה בכרטיס לקוח מקדימים אותו בתור. קריאת רקע אחת בכל רגע, ולא בזמן בדיקת שינויים. */
+var PF = { q: [], busy: false, max: 15 };
+function pfWant(id) { return !!id && !!S.me && !S.loading[id] && S.loaded[id] !== S.ver && !!byId('Customers', id); }
+function prefetch(ids, front) {
+  ids.forEach(function (id) {
+    if (!pfWant(id)) return;
+    var i = PF.q.indexOf(id);
+    if (i >= 0) PF.q.splice(i, 1);
+    if (front) PF.q.unshift(id); else PF.q.push(id);
+  });
+  pfNext();
+}
+function pfNext() {
+  if (PF.busy || !S.token || !S.me || S.me.mustChange) return;
+  while (PF.q.length && !pfWant(PF.q[0])) PF.q.shift();
+  if (!PF.q.length) return;
+  if (SYNC.busy || document.visibilityState === 'hidden') { setTimeout(pfNext, 700); return; }
+  var id = PF.q.shift();
+  PF.busy = true;
+  var done = function () { PF.busy = false; setTimeout(pfNext, 50); };
+  loadCustomer(id, true).then(done, done);
+}
+function prefetchStart() {
+  if (!S.me || !S.dash) return;
+  var ids = [], add = function (id) { if (id && ids.indexOf(id) < 0) ids.push(id); };
+  try { var c = JSON.parse(load('aq_cust') || 'null'); if (c && c.u === S.me.id) c.list.slice(0, 5).forEach(function (x) { add(x.cid); }); } catch (e) {}
+  var n0 = ids.length, T = S.dash.todo || {};
+  Object.keys(T).forEach(function (k) { ((T[k] && T[k].items) || []).forEach(function (it) { if (ids.length < n0 + 10) add(it.cid); }); });
+  prefetch(ids.slice(0, PF.max));
+}
+var PF_HOVER = null;
+document.addEventListener('mouseover', function (e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-a="cust"]') : null;
+  clearTimeout(PF_HOVER);
+  if (el) PF_HOVER = setTimeout(function () { prefetch([el.dataset.id], true); }, 80);
+});
+document.addEventListener('touchstart', function (e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-a="cust"]') : null;
+  if (el) prefetch([el.dataset.id], true);
+}, { passive: true });
+
 /* ======================= סנכרון בין משתמשים =======================
    כל 20 שניות, רק כשהלשונית גלויה, נשלחת בדיקה קלה (changes) עם מספר הגרסה האחרון.
    אין שינוי: חוזר רק מספר הגרסה. יש שינוי: מתעדכנים ברקע הרשימה, לוח הבקרה והלקוח הפתוח, בלי לקטוע הקלדה.
@@ -2639,7 +2904,10 @@ function syncNow(force) {
   var cid = S.view === 'customer' ? S.cid : '';
   gs('api', S.token, 'changes', { since: S.ver, cid: cid || '' }).then(function (r) {
     SYNC.busy = false;
-    if (!r || !r.ok) { if (r && r.error === 'auth') logout(true); return; }
+    if (!r || !r.ok) {
+      if (r && r.error === 'auth') { if (remGet()) resumeSession().then(function () { syncNow(true); }, function (e) { if (!e || e.error !== 'net') logout(true); }); else logout(true); }
+      return;
+    }
     if (cid && S.view === 'customer' && S.cid === cid) showPresence(r.viewers || []);
     /* עבר חצות (לפי שעון ישראל, מהשרת): מחשבים מחדש "היום", "באיחור" ולוח הבקרה */
     if (r.today && S.today && r.today !== S.today) { boot(true); return; }
