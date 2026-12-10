@@ -40,7 +40,9 @@ a{color:var(--blue-ink)}
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .top-in{max-width:1180px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:60px}
 .brand{font-weight:700;font-size:21px;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:10px}
-.brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--blue));display:inline-block}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:#fff url(favicon.png) center/88% no-repeat;display:inline-block}
+button.brand{background:none;border:0;color:inherit;font:inherit;font-weight:700;font-size:21px;padding:4px 6px;margin:-4px -6px;border-radius:10px;cursor:pointer;min-height:44px}
+button.brand:hover{background:rgba(255,255,255,.08)}
 .brand b{color:var(--teal)}
 .nav{display:flex;gap:2px;flex-wrap:wrap;margin-inline-start:auto}
 .nav button{background:transparent;border:0;color:#c9d6e3;padding:8px 12px;border-radius:10px;cursor:pointer;font-size:16px;font-weight:500;min-height:44px}
@@ -210,6 +212,13 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 
 /* מסננים מהירים */
 .filters{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
+.fbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:var(--s3) 0}
+.fbtn-f{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.fbtn-f.act{border-color:var(--navy);color:var(--navy);font-weight:700}
+.fbtn-f .fn{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--navy);color:#fff;font-size:13px;text-align:center}
+.fsum{color:var(--muted);font-size:14px}
+.fpanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-4px 0 var(--s3)}
+.fpanel .lbl-s{display:block;margin:6px 0 0}
 .fchip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:500;font-size:15px;color:var(--navy)}
 .fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .fchip .n{display:inline-block;min-width:22px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:var(--gray-soft);color:var(--ink);font-size:13px;text-align:center}
@@ -315,7 +324,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .tot div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:3px 0}
 .tot b{font-size:19px}
 .tot .muted{color:#c9d4e0}
-.mail-prev{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;max-height:260px;overflow:auto}
+.mail-prev{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;max-height:260px;overflow:auto;overflow-wrap:anywhere}
 .card.draft{padding:12px 16px}
 .steps{display:flex;gap:6px;margin:var(--s2) 0 var(--s4)}
 .steps i{flex:1;height:6px;border-radius:6px;background:var(--gray-soft)}
@@ -334,7 +343,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .forgot-hint{margin:10px 0 14px}
 .auth .card{padding:var(--s5)}
 .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:var(--s4)}
-.auth-brand .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--blue))}
+.auth-brand .mark{width:48px;height:48px;border-radius:12px;background:#fff url(favicon.png) center/88% no-repeat;box-shadow:0 0 0 1px var(--line)}
 .pw{position:relative;display:block}
 .pw input{padding-left:112px}
 .pw-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:var(--surface);color:var(--navy);font-weight:600;font-size:15px;cursor:pointer}
@@ -397,7 +406,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
+    <button type="button" class="brand" data-a="brandHome" aria-label="Air-Qualitee: מעבר לדף הראשי"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></button>
     <span id="syncBadge" class="sync hidden" role="status">מתעדכן</span>
     <nav class="nav" id="nav" aria-label="ניווט ראשי"></nav>
     <button type="button" class="ubtn hidden" id="ubtn" data-a="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -434,6 +443,8 @@ var S = { token: null, me: null, perm: null, schema: {}, lists: {}, data: {}, ti
   dash: null, fullCust: {}, loaded: {}, loading: {}, drillRes: null, stale: false };
 
 var ICON = {
+  filter: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>',
+  truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
@@ -525,7 +536,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 16;
+var APP_VERSION = 18;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -667,7 +678,7 @@ function loadInvite() {
 }
 function applyBoot(r) {
   S.me = r.me; S.perm = r.perm; S.settings = Object.assign({}, S.settings || {}, r.settings || {}); S.schema = r.schema; S.lists = r.lists; S.today = r.today; S.ver = r.ver; S.titles = r.titles;
-  S.dash = r.dash; S.sys = r.sys || null;
+  S.dash = r.dash; S.sys = r.sys || null; S.backup = r.backup || null;
   /* לקוחות: רשימה מצומצמת מהשרת, ולקוחות שנטענו במלואם שומרים את הפרטים המלאים */
   var keep = {};
   Object.keys(S.data || {}).forEach(function (e) { if (e !== 'Customers' && e !== 'Products') keep[e] = S.data[e]; });
@@ -874,7 +885,7 @@ var HIST = {
   }
 };
 function hApi() { return HIST; }
-var ROUTES = { technicians: '/technicians', forgot: '/forgot', reset: '/reset', guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
+var ROUTES = { jobs: '/jobs', technicians: '/technicians', forgot: '/forgot', reset: '/reset', guide: '/guide', home: '/', customers: '/customers', products: '/products', 'export': '/export', account: '/account', users: '/settings', login: '/login', register: '/register', invite: '/join' };
 function hashOf(st) {
   var e = encodeURIComponent;
   if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
@@ -993,6 +1004,7 @@ function renderNav() {
   var ub = $('ubtn');
   if (!logged) { $('nav').innerHTML = ''; $('bottom').classList.add('hidden'); ub.classList.add('hidden'); return; }
   var items = [['home', 'בית'], ['customers', 'לקוחות']];
+  if (S.perm.jobs) items.push(['jobs', 'עבודות']);
   if (S.perm.edit.indexOf('Customers') >= 0) items.push(['wizard', 'לקוח חדש']);
   if (S.perm.products) items.push(['products', 'מוצרים']);
   if (S.perm.exportAll) items.push(['export', 'ייצוא']);
@@ -1003,6 +1015,7 @@ function renderNav() {
   ub.classList.toggle('on', ['account', 'users'].indexOf(S.view) >= 0);
   ub.classList.remove('hidden');
   var b = [['home', 'בית', ICON.home], ['customers', 'לקוחות', ICON.list]];
+  if (S.perm.jobs) b.push(['jobs', 'עבודות', ICON.truck]);
   if (S.perm.edit.indexOf('Customers') >= 0) b.push(['wizard', 'לקוח חדש', ICON.plus]);
   var moreOn = ['account', 'users', 'products', 'export'].indexOf(S.view) >= 0;
   $('bottom').innerHTML = b.map(function (i) { return '<button data-a="nav" data-v="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '">' + i[2] + '<span>' + i[1] + '</span></button>'; }).join('') +
@@ -1361,6 +1374,21 @@ function sysBanner() {
     '<ul style="margin:6px 0 0;padding-inline-start:20px">' + st.warn.map(function (w) { return '<li>' + esc(w.what) + ': ' + esc(w.text) + '</li>'; }).join('') + '</ul>' +
     '<div class="small" style="margin-top:6px">נבדק ב-' + esc(fmtDate(st.at)) + '. הפירוט בתפריט המשתמש ← הגדרות ← מצב המערכת.</div></div>';
 }
+/* סבב 18: מצב הגיבוי לגיליון (רק כשהשרת ב-Cloudflare), למנהלים */
+function backupBanner() {
+  var b = S.backup;
+  if (!S.perm.users || !b || !b.warn || !b.warn.length) return '';
+  var red = b.warn.some(function (w) { return w.level === 'red'; });
+  return '<div class="' + (red ? 'err-box' : 'note-box') + '" role="status" style="margin-top:14px"><b>הגיבוי לגיליון Google</b><ul style="margin:6px 0 0;padding-inline-start:20px">' +
+    b.warn.map(function (w) { return '<li>' + esc(w.text) + '</li>'; }).join('') + '</ul></div>';
+}
+function backupRows() {
+  var b = S.backup;
+  if (!b) return '';
+  var d = b.daily, age = b.age;
+  return '<div><span>גיבוי לגיליון</span><b>' + (age < 0 ? 'עדיין לא' : age <= 2 ? 'מעודכן' : 'לפני ' + age + ' דקות') + '</b></div>' +
+    '<div><span>בדיקה לילית</span><b>' + (!d ? 'עדיין לא רצה' : d.err ? 'לא הושלמה' : d.fixed && d.fixed.length ? 'תוקנו ' + d.fixed.length + ' לשוניות' : 'תקין') + '</b>' + (d && d.at ? ' <span class="muted small">' + esc(fmtDate(d.at)) + '</span>' : '') + '</div>';
+}
 function sysCard() {
   var st = S.sys, gb = function (b) { return (Math.round(b / 1073741824 * 10) / 10) + 'GB'; };
   var h = '<div class="card sysbox"><div class="line"><h3>מצב המערכת</h3><button class="btn sm" data-a="sysRefresh">בדיקה עכשיו</button></div>';
@@ -1370,7 +1398,7 @@ function sysCard() {
     '<div><span>מיילים שנשארו להיום</span><b>' + st.mail.remaining + '</b>' + (st.mail.blocks ? ' <span class="muted small">נחסמו השבוע: ' + st.mail.blocks + '</span>' : '') + '</div>' +
     '<div><span>תאים בגיליון</span><b>' + st.cells.pct + '%</b> <span class="muted small">' + Number(st.cells.used).toLocaleString('en-US') + ' מתוך 10,000,000</span></div>' +
     '<div><span>משתמשים פעילים</span><b>' + st.users + '</b></div><div><span>לקוחות</span><b>' + st.customers + '</b></div><div><span>מסמכים</span><b>' + st.documents + '</b></div>' +
-    '<div><span>גרסה</span><b>' + esc(st.version) + '</b> <span class="muted small">בדף: ' + APP_VERSION + '</span></div><div><span>נבדק</span>' + esc(fmtDate(st.at)) + '</div></div>';
+    '<div><span>גרסה</span><b>' + esc(st.version) + '</b> <span class="muted small">בדף: ' + APP_VERSION + '</span></div><div><span>נבדק</span>' + esc(fmtDate(st.at)) + '</div>' + backupRows() + '</div>' + backupBanner();
   h += st.warn && st.warn.length ? sysBanner().replace('margin-top:14px', 'margin-top:12px').replace(/ הפירוט בתפריט המשתמש[^<]*/, '') : '<div class="ok-box" style="margin-top:12px">כל הערכים בטווח התקין.</div>';
   return h + '</div>';
 }
@@ -1391,11 +1419,11 @@ VIEWS.home = function () {
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
     '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
     '<div id="results" class="results"></div>';
-  h += sysBanner();
+  h += sysBanner() + backupBanner();
   if (S.draftsN > 0 && canEdit('Customers')) h += '<div class="note-box row" style="justify-content:space-between"><span>' + (S.draftsN === 1 ? 'יש טיוטה שמורה של לקוח חדש.' : 'יש ' + S.draftsN + ' טיוטות שמורות של לקוח חדש.') + '</span><button class="btn sm dark" data-a="draftsGo">לטיוטות</button></div>';
   /* בורר אחד לפילוח מספרי המכשירים וההכנסה לפי שייכות */
-  if (D.seg) h += '<div class="row" style="margin-top:16px"><span class="lbl-s" style="margin:0">הצגת מכשירים והכנסה עבור:</span><div class="segsel" role="group" aria-label="פילוח לפי שייכות">' +
-    [['', 'כל הלקוחות'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (sg === x[0] ? 'on' : '') + '" aria-pressed="' + (sg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  if (D.seg) h += '<div style="margin-top:16px">' + filterBar('home', sg ? ['מכשירים והכנסה: ' + SEGN[sg]] : [], '<span class="lbl-s">הצגת מכשירים והכנסה עבור</span><div class="segsel" role="group" aria-label="פילוח לפי שייכות" style="margin-top:4px">' +
+    [['', 'כל הלקוחות'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (sg === x[0] ? 'on' : '') + '" aria-pressed="' + (sg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') + '</div>';
   var ins = sg ? D.seg[sg] : { installed: K.installed, live: K.live };
   h += '<div class="kpis">' +
     kpi('לקוחות פעילים', K.active, 'active', 'מתוך ' + K.customers + ' לקוחות') +
@@ -1486,6 +1514,32 @@ function selectHtml(name, list, val, empty, attrs) {
   vals.forEach(function (v) { o += '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(v) + '</option>'; });
   return '<select class="in" name="' + name + '" ' + (attrs || '') + '>' + o + '</select>';
 }
+/* סבב 18: כל הסינונים מוסתרים מאחורי כפתור "סינון". סינון פעיל מוצג בשורה קצרה עם "ניקוי". */
+var AFF_F = [['', 'הכול'], ['aq', 'A-Q בלבד'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן'], ['both', 'גלעד טל וגם ארגמן']];
+function filterBar(key, summary, panel) {
+  S.fOpen = S.fOpen || {};
+  var open = !!S.fOpen[key], n = summary.length;
+  return '<div class="fbar"><button type="button" class="btn fbtn-f' + (n ? ' act' : '') + '" data-a="fToggle" data-k="' + key + '" aria-expanded="' + open + '" aria-controls="fp_' + key + '">' + ICON.filter + ' סינון' + (n ? '<span class="fn">' + n + '</span>' : '') + '</button>' +
+    (n && !open ? '<span class="fsum">' + summary.map(esc).join(' · ') + '</span><button type="button" class="btn sm" data-a="fClear" data-k="' + key + '">ניקוי</button>' : '') + '</div>' +
+    (open ? '<div class="fpanel" id="fp_' + key + '">' + panel + (n ? '<div class="row end" style="margin-top:6px"><button type="button" class="btn sm" data-a="fClear" data-k="' + key + '">ניקוי הסינון</button></div>' : '') + '</div>' : '');
+}
+function custFilterSummary() {
+  var out = [];
+  if (S.f.status) out.push(S.f.status);
+  if (S.f.dq) out.push(S.f.dq);
+  if (S.f.aff) AFF_F.forEach(function (x) { if (x[0] === S.f.aff) out.push('שייכות: ' + x[1]); });
+  if (S.f.owner) out.push('אחראי: ' + S.f.owner);
+  return out;
+}
+function custFilterHtml(all, cnt, chips) {
+  return '<span class="lbl-s">מצב</span><div class="filters" role="group" aria-label="סינון לפי מצב" style="margin-top:4px">' + chips + '</div>' +
+    '<span class="lbl-s">שייכות</span><div class="filters" role="group" aria-label="סינון לפי שייכות" style="margin-top:4px">' +
+    AFF_F.map(function (x) {
+      var on = (S.f.aff || '') === x[0], n = x[0] ? cnt(function (c) { return affIn(c, x[0]); }) : all.length;
+      return '<button class="fchip' + (on ? ' on' : '') + '" data-a="qf" data-k="aff" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '<span class="n">' + n + '</span></button>';
+    }).join('') + '</div>' +
+    '<label class="f" style="max-width:360px"><span>אחראי</span>' + selectHtml('owner', S.lists.owner, S.f.owner, 'הכול', 'data-i="f"') + '</label>';
+}
 VIEWS.customers = function () {
   var all = rows('Customers'), cnt = function (fn) { return all.filter(fn).length; };
   var chips = '<button class="fchip' + (!S.f.status && !S.f.dq ? ' on' : '') + '" data-a="qf" data-k="all" aria-pressed="' + (!S.f.status && !S.f.dq) + '">הכול<span class="n">' + all.length + '</span></button>' +
@@ -1497,14 +1551,7 @@ VIEWS.customers = function () {
   return backBar() + '<div class="ph"><div><h1>לקוחות</h1><div class="sub" id="count"></div></div>' +
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
     '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
-    '<div class="filters" role="group" aria-label="סינון מהיר">' + chips + '</div>' +
-    '<div class="filters" role="group" aria-label="סינון לפי שייכות"><span class="lbl-s" style="align-self:center;margin:0 0 0 4px">שייכות:</span>' +
-    [['', 'הכול'], ['aq', 'A-Q בלבד'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן'], ['both', 'גלעד טל וגם ארגמן']].map(function (x) {
-      var on = (S.f.aff || '') === x[0], n = x[0] ? cnt(function (c) { return affIn(c, x[0]); }) : all.length;
-      return '<button class="fchip' + (on ? ' on' : '') + '" data-a="qf" data-k="aff" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '<span class="n">' + n + '</span></button>';
-    }).join('') + '</div>' +
-    '<details class="more"' + (S.f.owner ? ' open' : '') + '><summary>סינון לפי אחראי' + (S.f.owner ? ': ' + esc(S.f.owner) : '') + '</summary><div class="cols">' +
-    '<label class="f"><span>אחראי</span>' + selectHtml('owner', S.lists.owner, S.f.owner, 'הכול', 'data-i="f"') + '</label></div></details>' +
+    filterBar('cust', custFilterSummary(), custFilterHtml(all, cnt, chips)) +
     '<div id="results"></div>';
 };
 
@@ -2825,7 +2872,7 @@ VIEWS.technicians = function () {
       (t.email ? '<div class="meta"><bdi class="ltr">' + esc(t.email) + '</bdi></div>' : '') +
       '<div class="meta">' + [t.phone ? '<bdi class="ltr">' + esc(fmtPhone(t.phone)) + '</bdi>' : '', esc(t.company || '')].filter(String).join(' · ') + '</div>' +
       (dv ? '<div class="small" style="margin-top:8px"><b>מכשירים שזוכרים את הטכנאי (' + dv.length + ')</b>' + (dv.length ? dv.map(function (d) { return '<div class="line" style="margin-top:4px"><span>' + esc(d.device_label) + ' · שימוש אחרון ' + esc(fmtDate(String(d.last_used).slice(0, 10))) + '</span><button class="btn danger sm" data-a="techDevOff" data-id="' + esc(d.id) + '" data-t="' + esc(t.id) + '">ניתוק</button></div>'; }).join('') : '<div class="muted">אין.</div>') + '</div>' : '') +
-      (staff ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="techDevs" data-id="' + esc(t.id) + '">מכשירים</button><button class="btn sm" data-a="techEdit" data-id="' + esc(t.id) + '">עריכה</button></div>' : '') + '</div>';
+      (S.perm.jobs && t.active === 'כן' ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="portalSend" data-id="' + esc(t.id) + '">' + ICON.chat + ' קישור קבוע</button></div>' : '') + (staff ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="techDevs" data-id="' + esc(t.id) + '">מכשירים</button><button class="btn sm" data-a="techEdit" data-id="' + esc(t.id) + '">עריכה</button></div>' : '') + '</div>';
   }).join('') + '</div>';
 };
 function techForm(t) {
@@ -2838,6 +2885,171 @@ function techForm(t) {
     '<label class="f"><span>חברה</span><input class="in" name="company" value="' + esc(t.company || '') + '"></label></div>' +
     '<label class="check"><input type="checkbox" name="active" value="כן"' + (t.active === 'כן' ? ' checked' : '') + '><span><b>פעיל</b></span></label>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+
+/* ======================= סבב 18: לוח עבודות, שיבוץ מרובה וקישור קבוע לטכנאי ======================= */
+var JOB_OPEN = ['טיוטה', 'נשלח לטכנאי'];
+function jday() { return S.jday || S.today; }
+function loadBoard(quiet) {
+  if (S.boardBusy) return;
+  S.boardBusy = true;
+  var want = jday();
+  api('jobsBoard', { date: want, withSites: !S.boardSites }).then(function (r) {
+    S.boardBusy = false;
+    if (r.sites) S.boardSites = { sites: r.sites, customers: r.customers, siteAssets: r.siteAssets || {} };
+    S.board = r;
+    if (S.view === 'jobs') renderKeepScroll();
+    if (S.bulkWait) { var f = S.bulkWait; S.bulkWait = null; f(); }
+  }).catch(function (e) { S.boardBusy = false; S.board = { date: want, err: errText(e), jobs: [] }; if (!quiet && S.view === 'jobs') renderKeepScroll(); });
+}
+function addDaysC(s, n) { var p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+function hhmm(s) { var m = /\d{2}:\d{2}/.exec(String(s || '').slice(10)); return m ? m[0] : ''; }
+function boardJobs() {
+  var B = S.board, f = S.jf || {};
+  return (B.jobs || []).filter(function (j) {
+    if (f.tech && (j.technician_id || '_') !== f.tech) return false;
+    if (f.status === 'open' && JOB_OPEN.indexOf(j.status) < 0) return false;
+    if (f.status === 'done' && j.status !== 'הושלם') return false;
+    return true;
+  });
+}
+function jobRow(j) {
+  var t = hhmm(j.scheduled_at), d = String(j.scheduled_at || '').slice(0, 10), other = d && d !== S.board.date;
+  return '<button class="item" data-a="cust" data-id="' + esc(j.customer_id) + '" data-tab="docs"><span><b>' + esc(j.customer_name || j.customer_id) + '</b>' +
+    '<br><span class="muted small">' + esc([j.site_name, j.city].filter(String).join(', ')) + ' · ' + esc(j.job_type) + (j.assets ? ' · ' + j.assets + ' מכשירים' : '') + '</span>' +
+    (j.alert ? '<br><span class="chip r">' + esc(j.alert) + '</span>' : '') + '</span>' +
+    '<span class="when">' + (j.late ? '<span class="chip r">באיחור</span><br>' : '') + chip(j.status) + '<br><span class="muted small">' + (other ? esc(fmtDate(d)) + ' ' : '') + esc(t || (d ? '' : 'ללא מועד')) + '</span></span></button>';
+}
+VIEWS.jobs = function () {
+  var B = S.board, day = jday();
+  var h = backBar() + '<div class="ph"><div><h1>עבודות טכנאים</h1><div class="sub">' + esc(fmtDate(day)) + (day === S.today ? ' · היום' : ' · ' + esc(whenText(day))) + '</div></div>' +
+    (S.perm.jobs ? '<button class="btn primary" data-a="bulkNew">' + ICON.plus + ' שיבוץ עבודות</button>' : '') + '</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="jday" data-v="-1">יום קודם</button><button class="btn sm' + (day === S.today ? ' dark' : '') + '" data-a="jday" data-v="0">היום</button><button class="btn sm" data-a="jday" data-v="1">יום הבא</button>' +
+    '<input class="in" type="date" data-i="jdayPick" value="' + esc(day) + '" aria-label="בחירת תאריך" style="max-width:180px;min-height:44px"></div>';
+  if (!B || B.date !== day) { loadBoard(); return h + '<div class="skel" style="margin-top:16px"></div><div class="skel"></div>'; }
+  if (B.err) return h + '<div class="err-box" style="margin-top:16px">' + esc(B.err) + '</div>';
+  var all = B.jobs || [], f = S.jf = S.jf || { tech: '', status: '' };
+  var techList = {}; all.forEach(function (j) { techList[j.technician_id || '_'] = j.technician_name || 'בלי טכנאי'; });
+  var sum = [];
+  if (f.tech) sum.push('טכנאי: ' + (techList[f.tech] || ''));
+  if (f.status) sum.push(f.status === 'open' ? 'פתוחות' : 'הושלמו');
+  h += filterBar('jobs', sum, '<label class="f" style="max-width:360px"><span>טכנאי</span><select class="in" data-i="jf" name="tech"><option value="">כל הטכנאים</option>' +
+    Object.keys(techList).map(function (k) { return '<option value="' + esc(k) + '"' + (f.tech === k ? ' selected' : '') + '>' + esc(techList[k]) + '</option>'; }).join('') + '</select></label>' +
+    '<span class="lbl-s">מצב</span><div class="filters" style="margin-top:4px">' + [['', 'הכול'], ['open', 'פתוחות'], ['done', 'הושלמו']].map(function (x) {
+      return '<button class="fchip' + (f.status === x[0] ? ' on' : '') + '" data-a="jfStatus" data-v="' + x[0] + '" aria-pressed="' + (f.status === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>');
+  var list = boardJobs(), open = list.filter(function (j) { return JOB_OPEN.indexOf(j.status) >= 0; }).length, done = list.filter(function (j) { return j.status === 'הושלם'; }).length, late = list.filter(function (j) { return j.late; }).length;
+  h += '<div class="kpis" style="margin-top:4px">' +
+    '<div class="kpi"><span class="lb">עבודות</span><span class="v">' + list.length + '</span></div>' +
+    '<div class="kpi"><span class="lb">פתוחות</span><span class="v">' + open + '</span></div>' +
+    '<div class="kpi"><span class="lb">הושלמו</span><span class="v">' + done + '</span></div>' +
+    (late ? '<div class="kpi alert"><span class="lb">באיחור מימים קודמים</span><span class="v">' + late + '</span></div>' : '') + '</div>';
+  if (!list.length) return h + '<div class="empty">' + (all.length ? 'אין עבודות שמתאימות לסינון.' : 'אין עבודות ביום הזה.' + (S.perm.jobs ? ' לשיבוץ: "שיבוץ עבודות".' : '')) + '</div>';
+  var groups = {}, order = [];
+  list.forEach(function (j) { var k = j.technician_id || '_' + (j.technician_name || ''); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(j); });
+  order.sort(function (a, b) { return String(groups[a][0].technician_name).localeCompare(String(groups[b][0].technician_name), 'he'); });
+  return h + '<div class="grid">' + order.map(function (k) {
+    var js = groups[k].slice().sort(function (a, b) { return String(a.scheduled_at || '9') < String(b.scheduled_at || '9') ? -1 : 1; });
+    var nOpen = js.filter(function (j) { return JOB_OPEN.indexOf(j.status) >= 0; }).length, nDone = js.filter(function (j) { return j.status === 'הושלם'; }).length;
+    var tid = js[0].technician_id;
+    return '<div class="card"><div class="line"><h3>' + esc(js[0].technician_name || 'בלי טכנאי') + '</h3><span class="muted small">' + js.length + ' עבודות' + (nDone ? ' · ' + nDone + ' הושלמו' : '') + '</span></div>' +
+      js.map(jobRow).join('') +
+      (tid && nOpen && S.perm.jobs ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="portalSend" data-id="' + esc(tid) + '">' + ICON.chat + ' שליחת הרשימה לטכנאי</button></div>' : '') + '</div>';
+  }).join('') + '</div>';
+};
+/* הודעת וואטסאפ לטכנאי: רשימת העבודות שלו ביום, וקישור קבוע אחד */
+function portalMsg(name, jobs, link, day) {
+  var lines = jobs.map(function (j, i) {
+    var t = hhmm(j.scheduled_at);
+    return (i + 1) + '. ' + (t ? t + ' · ' : '') + (j.customer_name || '') + (j.site_name ? ', ' + j.site_name : '') + (j.city ? ', ' + j.city : '') + ' (' + j.job_type + ')';
+  });
+  return name + ', ' + (jobs.length ? (jobs.length === 1 ? 'שובצה לך עבודה' : 'שובצו לך ' + jobs.length + ' עבודות') + (day ? ' ל-' + fmtDate(day) : '') + ':\n' + lines.join('\n') + '\n\n' : '') +
+    'כל העבודות שלך בקישור אחד:\n' + link + '\nבכניסה הראשונה מזינים את המייל שלך ומקבלים קוד.';
+}
+function portalModal(t, link, jobs, day) {
+  var msg = portalMsg(t.full_name || t.name || '', jobs || [], link, day), d = intlDigits(t.phone);
+  var staff = S.me.role === 'מנהל' || S.me.role === 'משרד';
+  return '<div class="card" style="margin-bottom:12px"><div class="line"><h3>' + esc(t.full_name || t.name || '') + '</h3><span class="muted small">' + (jobs && jobs.length ? jobs.length + ' עבודות' : 'קישור קבוע') + '</span></div>' +
+    '<div class="mail-prev" style="margin:8px 0">' + esc(msg) + '</div>' +
+    '<textarea class="in hidden" readonly dir="ltr">' + esc(link) + '</textarea>' +
+    '<div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn primary" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
+    '<button type="button" class="btn" data-a="copyNear">העתקת הקישור</button>' +
+    (staff && t.id ? '<button type="button" class="btn sm" data-a="portalRotate" data-id="' + esc(t.id) + '">החלפת הקישור</button>' : '') + '</div>' +
+    (d ? '' : '<p class="muted small">לא נרשם נייד לטכנאי. וואטסאפ ייפתח בלי נמען.</p>') + '</div>';
+}
+function portalOpen(techId, rotate) {
+  var t = (S.techs || []).filter(function (x) { return x.id === techId; })[0] || { id: techId };
+  busy(true, rotate ? 'החלפת הקישור מתבצעת...' : 'הקישור נטען...');
+  api('techPortal', { tech_id: techId, rotate: !!rotate }).then(function (r) {
+    busy(false);
+    var day = S.board && S.board.date, jobs = S.board ? (S.board.jobs || []).filter(function (j) { return j.technician_id === techId && JOB_OPEN.indexOf(j.status) >= 0; }) : [];
+    openModal('<h2>' + (rotate ? 'הקישור הוחלף' : 'קישור קבוע לטכנאי') + '</h2><p class="muted small" style="margin-top:-6px">הקישור מציג לטכנאי את כל העבודות הפתוחות שלו. הוא לא משתנה בין עבודות, ואפשר לשלוח אותו פעם אחת.' + (rotate ? ' הקישור הקודם כבר לא עובד.' : '') + '</p>' +
+      portalModal({ id: techId, full_name: r.name || t.full_name, phone: r.phone || t.phone }, r.link, jobs, day) + '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+  }).catch(function (e) { busy(false); toast(errText(e), true); });
+}
+/* ---------- שיבוץ מרובה ---------- */
+function bulkSiteOpts(cid, sel) {
+  var B = S.boardSites, list = (B ? B.sites : []).filter(function (s) { return s.customer_id === cid; });
+  if (!cid) return '<option value="">קודם בוחרים לקוח</option>';
+  if (!list.length) return '<option value="">אין סניפים ללקוח</option>';
+  return list.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc([s.site_name, s.city].filter(String).join(', ') || s.id) + '</option>'; }).join('');
+}
+function bulkAssetsNote(siteId) { var n = S.boardSites && S.boardSites.siteAssets[siteId] || 0; return n ? 'כל המכשירים בסניף (' + n + ')' : 'אין מכשירים רשומים בסניף'; }
+function bulkRow(r) {
+  r = r || {};
+  var B = S.boardSites, types = S.lists.job_type || ['התקנה', 'שירות'], site = r.site || '';
+  if (r.cust && !site) { var ss = B.sites.filter(function (s) { return s.customer_id === r.cust; }); if (ss.length) site = ss[0].id; }
+  return '<div class="card brow" style="margin-bottom:10px"><div class="cols">' +
+    '<label class="f"><span>טכנאי <i>*</i></span><select class="in" name="b_tech"><option value="">בחירת טכנאי</option>' + techs(true).map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === r.tech ? ' selected' : '') + '>' + esc(t.full_name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>לקוח <i>*</i></span><select class="in" name="b_cust" data-i="bulkCust"><option value="">בחירת לקוח</option>' + B.customers.slice().sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); }).map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === r.cust ? ' selected' : '') + '>' + esc(c.display_name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>סניף <i>*</i></span><select class="in" name="b_site" data-i="bulkSite">' + bulkSiteOpts(r.cust, site) + '</select></label>' +
+    '<label class="f"><span>שעה</span><input class="in" type="time" name="b_time" value="' + esc(r.time || '') + '"></label>' +
+    '<label class="f"><span>סוג העבודה</span><select class="in" name="b_type">' + types.map(function (t) { return '<option' + (t === (r.type || types[0]) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="check" style="align-self:end"><input type="checkbox" name="b_all" value="1"' + (r.all === false ? '' : ' checked') + '><span class="b-assets">' + esc(bulkAssetsNote(site)) + '</span></label></div>' +
+    '<div class="row end" style="gap:8px"><button type="button" class="btn sm" data-a="bulkDup">שכפול השורה</button><button type="button" class="btn sm danger" data-a="bulkDel">הסרה</button></div></div>';
+}
+function bulkRowVals(el) {
+  var q = function (n) { return el.querySelector('[name="' + n + '"]'); };
+  return { tech: q('b_tech').value, cust: q('b_cust').value, site: q('b_site').value, time: q('b_time').value, type: q('b_type').value, all: q('b_all').checked };
+}
+function bulkCount() { var n = document.querySelectorAll('#bulkRows .brow').length, b = $('bulkGo'); if (b) b.textContent = n === 1 ? 'יצירת עבודה אחת' : 'יצירת ' + n + ' עבודות'; }
+function bulkForm() {
+  if (!S.boardSites) { S.bulkWait = bulkForm; loadBoard(true); return; }
+  if (!techs(true).length) { toast('אין טכנאים ברשימה. מוסיפים בתפריט המשתמש ← טכנאים.', true); return; }
+  openModal('<h2>שיבוץ עבודות</h2><p class="muted small" style="margin-top:-6px">שורה לכל עבודה. טכנאי אחד לכמה אתרים: "שכפול השורה" ומחליפים לקוח. בסיום כל טכנאי מקבל הודעה אחת עם כל העבודות שלו.</p>' +
+    '<form data-form="bulk" autocomplete="off"><label class="f" style="max-width:220px"><span>תאריך <i>*</i></span><input class="in" type="date" name="b_date" required value="' + esc(jday() < S.today ? S.today : jday()) + '"></label>' +
+    '<div id="bulkRows">' + bulkRow({}) + '</div>' +
+    '<button type="button" class="btn" data-a="bulkAdd">' + ICON.plus + ' עוד עבודה</button>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit" id="bulkGo">יצירת עבודה אחת</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function bulkSubmit(form, err) {
+  var day = form.elements.b_date.value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return err('יש לבחור תאריך.');
+  var rows = [], bad = '';
+  Array.prototype.forEach.call(form.querySelectorAll('.brow'), function (el, i) {
+    var v = bulkRowVals(el);
+    if (!bad && (!v.tech || !v.cust || !v.site)) bad = 'שורה ' + (i + 1) + ': יש לבחור טכנאי, לקוח וסניף.';
+    rows.push({ technician_id: v.tech, customer_id: v.cust, site_id: v.site, scheduled_at: day + (v.time ? ' ' + v.time : ''), job_type: v.type, all_assets: v.all });
+  });
+  if (bad) return err(bad);
+  if (!rows.length) return err('לא נוספו עבודות.');
+  busy(true, 'יצירת ' + rows.length + ' עבודות מתבצעת...');
+  api('createJobs', { rows: rows }).then(function (r) {
+    busy(false);
+    r.jobs.forEach(function (j) { if (S.loaded[j.customer_id]) S.loaded[j.customer_id] = -1; S.links[j.id] = r.links[j.id]; });
+    closeModal();
+    var custN = {}; S.boardSites.customers.forEach(function (c) { custN[c.id] = c.display_name; });
+    var siteN = {}; S.boardSites.sites.forEach(function (s) { siteN[s.id] = s; });
+    var by = {};
+    r.jobs.forEach(function (j) { var s = siteN[j.site_id] || {}; (by[j.technician_id] = by[j.technician_id] || []).push({ scheduled_at: j.scheduled_at, job_type: j.job_type, customer_name: custN[j.customer_id] || '', site_name: s.site_name || '', city: s.city || '' }); });
+    S.jday = day; S.board = null;
+    openModal('<h2>' + (r.jobs.length === 1 ? 'העבודה נוצרה' : r.jobs.length + ' עבודות נוצרו') + '</h2><p class="muted small" style="margin-top:-6px">שולחים לכל טכנאי את ההודעה שלו. הקישור קבוע: גם בפעם הבאה הוא יראה בו את כל העבודות הפתוחות שלו.</p>' +
+      Object.keys(by).map(function (tid) {
+        var t = (S.techs || []).filter(function (x) { return x.id === tid; })[0] || { id: tid, full_name: '' };
+        by[tid].sort(function (a, b) { return String(a.scheduled_at) < String(b.scheduled_at) ? -1 : 1; });
+        return portalModal(t, r.portals[tid], by[tid], day);
+      }).join('') + '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+    if (S.view !== 'jobs') go('jobs'); else loadBoard(true);
+  }).catch(function (x) { busy(false); err(errText(x)); });
 }
 
 var ROLE_DESC = {
@@ -2979,6 +3191,14 @@ var ACT = {
   guardLeave: function () { var g = GUARD; GUARD = null; hideGuard(); if (g && g.leave) g.leave(); },
   up: function () { if (S.view === 'customer' && S.from === 'list' && !S.drill) S.from = null; go(upTarget()); },
   drill: function (el) { go('list', { drill: { k: el.dataset.k, v: el.dataset.v || '' } }); },
+  fToggle: function (el) { S.fOpen = S.fOpen || {}; S.fOpen[el.dataset.k] = !S.fOpen[el.dataset.k]; renderKeepScroll(); },
+  fClear: function (el) {
+    var k = el.dataset.k;
+    if (k === 'cust') { S.f = { status: '', owner: '', dq: '', aff: '' }; savePlace(); }
+    if (k === 'home') { S.seg = ''; try { sessionStorage.setItem('aq_seg', ''); } catch (e) {} }
+    if (k === 'jobs') { S.jf = { tech: '', status: '' }; }
+    renderKeepScroll();
+  },
   seg: function (el) { S.seg = el.dataset.v || ''; try { sessionStorage.setItem('aq_seg', S.seg); } catch (e) {} renderKeepScroll(); },
   qf: function (el) {
     var k = el.dataset.k, v = el.dataset.v || '';
@@ -2998,6 +3218,13 @@ var ACT = {
   partDel: function (el) { var box = el.closest('.parts'); el.closest('.prow').remove(); partsSync(box); },
   prepJob: function (el) { jobForm(byId('ServicePrep', el.dataset.id)); },
   reload: function () { boot(); },
+  /* הלוגו בכותרת: מעבר לדף הראשי (רק אחרי כניסה) */
+  brandHome: function () {
+    if (!S.me || S.me.mustChange || ['boot'].concat(AUTH_VIEWS).indexOf(S.view) >= 0) return;
+    closeMenu();
+    if (S.view === 'home') { window.scrollTo(0, 0); return; }
+    go('home');
+  },
   nav: function (el) {
     var v = el.dataset.v;
     closeMenu();
@@ -3060,7 +3287,7 @@ var ACT = {
   },
   sysRefresh: function () {
     busy(true, 'בדיקת מצב המערכת...');
-    api('systemStatus', { refresh: true }).then(function (r) { busy(false); S.sys = r.status; render(); }).catch(function (e) { busy(false); toast(errText(e), true); });
+    api('systemStatus', { refresh: true }).then(function (r) { busy(false); S.sys = r.status; S.backup = r.backup || null; render(); }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
   dismiss: function (el) {
     var key = el.dataset.key, cid = el.dataset.cid, text = el.dataset.text || '';
@@ -3072,6 +3299,22 @@ var ACT = {
   menu: function () { if (menuOpen()) closeMenu(); else openMenu(); },
   closeMenu: function () { closeMenu(); },
   cust: function (el) { openCustomer(el.dataset.id, el.dataset.tab); },
+  bulkNew: function () { bulkForm(); },
+  bulkAdd: function () { var rs = document.querySelectorAll('#bulkRows .brow'), last = rs.length ? bulkRowVals(rs[rs.length - 1]) : {}; $('bulkRows').insertAdjacentHTML('beforeend', bulkRow({ tech: last.tech, type: last.type })); bulkCount(); },
+  bulkDup: function (el) { var row = el.closest('.brow'); row.insertAdjacentHTML('afterend', bulkRow(bulkRowVals(row))); bulkCount(); },
+  bulkDel: function (el) { if (document.querySelectorAll('#bulkRows .brow').length > 1) { el.closest('.brow').remove(); bulkCount(); } },
+  jday: function (el) { var n = +el.dataset.v; S.jday = n ? addDaysC(jday(), n) : S.today; S.board = null; renderKeepScroll(); },
+  jfStatus: function (el) { S.jf = S.jf || {}; S.jf.status = el.dataset.v || ''; renderKeepScroll(); },
+  portalSend: function (el) { portalOpen(el.dataset.id, false); },
+  portalRotate: function (el) {
+    var id = el.dataset.id;
+    confirmBox({ title: 'החלפת הקישור הקבוע', text: 'הקישור הנוכחי של הטכנאי יפסיק לעבוד מיד, וצריך לשלוח לו את החדש. מתאים כשהקישור הגיע לאדם אחר. להחליף?', ok: 'החלפה', onOk: function () { portalOpen(id, true); } });
+  },
+  copyNear: function (el) {
+    var t = el.closest('.card').querySelector('textarea'), v = t ? t.value : '';
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('הקישור הועתק.'); }, function () { toast('לא ניתן להעתיק אוטומטית.', true); });
+    else toast('לא ניתן להעתיק אוטומטית.', true);
+  },
   checkAll: function () { S.f = { status: '', owner: '', dq: 'דורש בדיקה' }; S.q = ''; go('customers'); },
   tab: function (el) { S.tab = el.dataset.t; if (S.tab === 'history') S.hist = null; renderKeepScroll(); hRecord(); },
   close: function () { leaveModal(); },
@@ -3373,6 +3616,10 @@ document.addEventListener('change', function (e) {
   if (el.id === 'docFile') { pickFile(el.files[0]); return; }
   if (el.dataset.i === 'f') { S.f[el.name] = el.value; drawResults(); savePlace(); }
   if (el.dataset.i === 'jobSite') $('jobAssets').innerHTML = jobAssetsHtml(el.value);
+  if (el.dataset.i === 'jdayPick' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) { S.jday = el.value; S.board = null; renderKeepScroll(); }
+  if (el.dataset.i === 'jf') { S.jf = S.jf || {}; S.jf[el.name] = el.value; renderKeepScroll(); }
+  if (el.dataset.i === 'bulkCust') { var br = el.closest('.brow'), bs = br.querySelector('[name="b_site"]'); bs.innerHTML = bulkSiteOpts(el.value, ''); br.querySelector('.b-assets').textContent = bulkAssetsNote(bs.value); }
+  if (el.dataset.i === 'bulkSite') el.closest('.brow').querySelector('.b-assets').textContent = bulkAssetsNote(el.value);
   if (el.dataset.part) partsSync(el.closest('.parts'));
   if (el.dataset.i === 'affSince' && S.perm.aff) { var dd = {}; dd[el.dataset.k] = el.value; if (el.value) saveAff(S.cid, dd); }
   if (el.dataset.i === 'roleSel') { var d = el.parentNode.querySelector('.role-desc'); if (d) d.textContent = ROLE_DESC[el.value] || ''; }
@@ -3467,6 +3714,8 @@ document.addEventListener('submit', function (e) {
     }).catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'save') {
     saveForm(form);
+  } else if (kind === 'bulk') {
+    bulkSubmit(form, err);
   } else if (kind === 'job') {
     var j = formData(form);
     var nv = (j.no_verify || []).length > 0;
@@ -3635,13 +3884,16 @@ document.addEventListener('touchstart', function (e) {
    כל 20 שניות, רק כשהלשונית גלויה, נשלחת בדיקה קלה (changes) עם מספר הגרסה האחרון.
    אין שינוי: חוזר רק מספר הגרסה. יש שינוי: מתעדכנים ברקע הרשימה, לוח הבקרה והלקוח הפתוח, בלי לקטוע הקלדה.
    טופס פתוח שהרשומה שלו השתנתה אצל משתמש אחר מקבל אזהרה, ומה שהוקלד נשאר עד שהמשתמש בוחר. */
-var SYNC = { busy: false, ms: window.__AQ_POLL_MS || 20000, viewers: [] };
+/* סבב 18: רענון כל 5 שניות כשהשרת ב-Cloudflare (מהיר), וכל 20 שניות כשהוא ב-Apps Script. בלשונית ברקע אין רענון. */
+var SYNC = { busy: false, ms: window.__AQ_POLL_MS || 5000, slowMs: 20000, last: 0, viewers: [] };
+function syncFast() { try { return /workers\.dev/.test(window.aqApi ? window.aqApi() : ''); } catch (e) { return false; } }
 function myLabel() { return S.me ? (S.me.full_name || S.me.username) : ''; }
 function syncSoon() { setTimeout(function () { syncNow(true); }, 300); }
 function syncNow(force) {
   if (!S.token || !S.me || S.me.mustChange || SYNC.busy) return;
   if (!force && document.visibilityState !== 'visible') return;
-  SYNC.busy = true;
+  if (!force && !window.__AQ_POLL_MS && !syncFast() && Date.now() - SYNC.last < SYNC.slowMs - 500) return;
+  SYNC.busy = true; SYNC.last = Date.now();
   var cid = S.view === 'customer' ? S.cid : '';
   gs('api', S.token, 'changes', { since: S.ver, cid: cid || '' }).then(function (r) {
     SYNC.busy = false;
@@ -3665,7 +3917,9 @@ function applyChanges(r) {
   var open = S.view === 'customer' ? S.cid : '';
   var mine = ch.filter(function (x) { return open && x.c === open; });
   var others = mine.filter(function (x) { return x.by && x.by !== me; });
+  var jobsHit = full || ch.some(function (x) { return x.e === 'Jobs'; });
   boot(true).then(function () {
+    if (S.view === 'jobs' && jobsHit) loadBoard(true);
     if (open && (full || mine.length)) {
       loadCustomer(open, true).then(function () {
         if (others.length && S.view === 'customer' && S.cid === open) toast('הנתונים עודכנו על ידי ' + others[others.length - 1].by + ' לפני רגע.');
