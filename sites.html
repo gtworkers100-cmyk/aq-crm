@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-Qualitee: כתובות להתקנה</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1d30;--navy3:#22466b;--teal:#16B39A;--teal-soft:#e3f6f2;--blue:#1a73c8;--blue-soft:#e8f1fb;--bg:#f4f6f9;--line:#dfe5ec;--surface:#f6f8fb;--muted:#4a5b6d;--shadow:0 1px 2px rgba(11,29,48,.06),0 1px 1px rgba(11,29,48,.04);--red:#b42318;--red-soft:#fdecea;--green:#0b6b4f;--green-soft:#e2f5ec;--amber-soft:#fff3d1}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--navy)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+body{font-family:'Heebo',Arial,sans-serif;font-size:18px;line-height:1.5;direction:rtl;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--navy);color:#fff;padding:12px 16px;font-weight:700;font-size:21px;display:flex;align-items:center;gap:10px;min-height:56px}
+.top .mark{width:34px;height:34px;border-radius:9px;background:#fff url(favicon.png) center/88% no-repeat;display:inline-block}
+.top b{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:26px;margin:6px 0}
+h2{font-size:21px;margin:0 0 10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;background:#fff;box-shadow:var(--shadow)}
+.card.soft{background:var(--surface);box-shadow:none}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.btn{display:inline-block;min-height:48px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:17px;box-shadow:var(--shadow);cursor:pointer;text-align:center;text-decoration:none;margin:4px 0}
+.btn.primary{background:var(--teal);border-color:var(--teal)}
+.btn.big{display:block;width:100%;min-height:60px;font-size:20px;margin:10px 0}
+.btn:hover{border-color:var(--navy3)}
+.btn.x{min-height:40px;padding:4px 12px;font-size:15px;color:var(--red);border-color:#e7b4ae}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-weight:500;margin-bottom:6px}
+.in{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+textarea.in{min-height:110px}
+.err{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:500;margin:10px 0}
+.ok{background:var(--green-soft);color:var(--green);border-radius:12px;padding:16px;font-weight:700;font-size:21px;text-align:center}
+.note{background:var(--amber-soft);border-radius:12px;padding:10px 14px;margin:10px 0}
+label.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;cursor:pointer}
+label.check input{width:26px;height:26px;flex:none;margin-top:2px}
+.progress{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+.progress div{border:2px solid var(--teal);border-radius:16px;padding:20px 24px;font-size:22px;font-weight:700;background:#fff;max-width:420px}
+.hidden{display:none !important}
+details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+/* הטבלה: במחשב שורה אחת לכל כתובת, בטלפון כרטיס לכל כתובת */
+.grid-h,.r{display:grid;grid-template-columns:34px 1.3fr 1.4fr 1fr .7fr 1fr 1fr 1.3fr 64px;gap:6px;align-items:start}
+.grid-h{font-weight:700;font-size:15px;color:var(--muted);padding:0 0 6px;border-bottom:1px solid var(--line);background:#fff}
+.r{padding:6px 0;border-bottom:1px solid #eef1f5}
+.r .n{font-size:14px;color:var(--muted);padding-top:12px;text-align:center}
+.r .lb{display:none}
+.r .in{min-height:44px;font-size:16px;padding:6px 8px}
+.r.bad{background:var(--red-soft);border-radius:8px}
+.r .msg{grid-column:2 / -1;color:var(--red);font-size:15px;font-weight:500}
+@media (max-width:820px){
+  .grid-h{display:none}
+  .r{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+  .r .n{text-align:right;padding:0 0 4px;font-weight:700}
+  .r label{display:block;margin:0 0 8px}
+  .r .lb{display:block;font-size:15px;font-weight:500;margin-bottom:3px}
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="top"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
+<div class="wrap" id="app"><div class="card soft">הטופס נטען...</div></div>
+<div id="progress" class="progress hidden"><div id="progText">הרשימה נשלחת...</div></div>
+
+<script>
+/* הגנה מהטמעה, כמו בדף החוזה */
+(function () {
+  if (window.top === window.self) return;
+  window.__AQ_BLOCKED = true;
+  var u = window.location.href.replace(/[<>"']/g, '');
+  document.write('<div style="font-family:Arial;direction:rtl;padding:24px;max-width:460px;margin:auto;text-align:center"><p>הטופס אינו זמין בתוך מסגרת של אתר אחר.</p>' +
+    '<a href="' + u + '" target="_top" rel="noopener" style="display:block;padding:14px;border-radius:10px;background:#16B39A;color:#0b1d30;font-weight:bold;text-decoration:none">פתיחה בחלון מלא</a></div>');
+  try { window.top.location.href = u; } catch (e) {}
+  if (window.stop) window.stop();
+})();
+</script>
+<script>
+/* סבב 22: טופס כתובות להתקנה. הלקוח ממלא שורה לכל סניף (או מדביק מאקסל), ושולח. הרשימה נכנסת למערכת רק אחרי אישור שלנו.
+   כתוב ב-JavaScript פשוט לטלפונים ישנים. טיוטה נשמרת בדפדפן, כדי שרשימה ארוכה לא תאבד. */
+var TOKEN = (/[?&]f=([a-f0-9]{64})(?:&|$)/.exec(window.location.search) || [])[1] || '';
+var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
+var COLS = [['site_name', 'שם הסניף / האתר', 'למשל: סניף הרצליה'], ['street', 'רחוב ומספר', 'הרצל 10'], ['city', 'עיר', ''], ['zip', 'מיקוד', ''],
+  ['contact_name', 'איש קשר באתר', ''], ['contact_phone', 'טלפון', '050-1234567'], ['access_notes', 'הוראות הגעה / הערות', 'קומה, חניה, שעות']];
+var ALIASES = { site_name: ['שם הסניף', 'שם סניף', 'סניף', 'שם האתר', 'אתר', 'שם הסניף / האתר', 'site'], street: ['רחוב', 'כתובת', 'רחוב ומספר', 'street', 'address'],
+  city: ['עיר', 'יישוב', 'ישוב', 'city'], zip: ['מיקוד', 'zip'], contact_name: ['איש קשר', 'שם איש קשר', 'איש קשר באתר', 'איש קשר בסניף', 'contact'],
+  contact_phone: ['טלפון', 'נייד', 'טלפון איש קשר', 'phone'], access_notes: ['הוראות הגעה', 'הערות', 'הוראות הגעה / הערות', 'הוראות הגעה וכניסה'] };
+var F = null, ROWS = [], MAX = 1000;
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function store(v) { try { if (v === null) localStorage.removeItem('aq_sf_' + TOKEN.slice(0, 16)); else localStorage.setItem('aq_sf_' + TOKEN.slice(0, 16), JSON.stringify(v)); } catch (e) {} }
+function loadDraft() { try { return JSON.parse(localStorage.getItem('aq_sf_' + TOKEN.slice(0, 16)) || 'null'); } catch (e) { return null; } }
+/* טלפון ישראלי: אותה בדיקה כמו בשרת */
+function normPhone(v) {
+  var s = String(v || '').replace(/^\s+|\s+$/g, '');
+  if (!s) return '';
+  var d = s.replace(/\D/g, ''), pre = false;
+  if (d.indexOf('00972') === 0) { d = d.slice(5); pre = true; } else if (d.indexOf('972') === 0 && d.length >= 11) { d = d.slice(3); pre = true; }
+  if (d.charAt(0) === '0') { d = d.slice(1); pre = true; }
+  if (/^[57]\d{8}$/.test(d)) return '+972' + d;
+  if (pre && /^[2-489]\d{7}$/.test(d)) return '+972' + d;
+  return null;
+}
+function rpc(fn, args, ok, bad, retry) {
+  var x = new XMLHttpRequest();
+  x.open('POST', window.aqApi ? window.aqApi() : API, true);
+  x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+  x.timeout = fn === 'siteFormLoad' ? 30000 : 120000;
+  var failed = function () { if (retry) { setTimeout(function () { rpc(fn, args, ok, bad, false); }, 900); } else if (bad) bad(); };
+  x.onload = function () {
+    var j = null;
+    try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status !== 200 || !j) { failed(); return; }
+    if (j.error === 'moved' && window.aqApiSwitch && window.aqApiSwitch(j.moved)) { rpc(fn, args, ok, bad, retry); return; }
+    if (!j.ok) { ok({ ok: false, message: j.message }); return; }
+    ok(j.result);
+  };
+  x.onerror = failed; x.ontimeout = failed;
+  x.send(JSON.stringify({ fn: fn, args: args }));
+}
+function fail(msg) { $('app').innerHTML = '<h1>לא ניתן לפתוח את הטופס</h1><div class="err">' + esc(msg) + '</div>'; }
+function blank() { var o = {}; for (var i = 0; i < COLS.length; i++) o[COLS[i][0]] = ''; return o; }
+function filled(r) { for (var i = 0; i < COLS.length; i++) if (String(r[COLS[i][0]] || '').replace(/\s/g, '')) return true; return false; }
+function start() {
+  if (!TOKEN) { fail('הקישור אינו תקין.'); return; }
+  rpc('siteFormLoad', [TOKEN], function (r) {
+    if (!r || !r.ok) { fail(r && r.message || 'הקישור אינו בתוקף.'); return; }
+    F = r.form; MAX = F.max || 1000;
+    var d = loadDraft();
+    ROWS = d && d.rows && d.rows.length ? d.rows : (F.rows && F.rows.length ? F.rows : []);
+    while (ROWS.length < 3) ROWS.push(blank());
+    render(d);
+  }, function () { fail('אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולרענן את הדף.'); }, true);
+}
+function rowHtml(r, i) {
+  var h = '<div class="r" data-i="' + i + '"><div class="n">' + (i + 1) + '</div>';
+  for (var k = 0; k < COLS.length; k++) {
+    var c = COLS[k];
+    h += '<label><span class="lb">' + esc(c[1]) + (c[0] === 'city' ? ' *' : '') + '</span><input class="in" data-k="' + c[0] + '" value="' + esc(r[c[0]] || '') + '"' +
+      (c[2] && i === 0 ? ' placeholder="' + esc(c[2]) + '"' : '') + (c[0] === 'contact_phone' || c[0] === 'zip' ? ' dir="ltr" inputmode="' + (c[0] === 'zip' ? 'numeric' : 'tel') + '"' : '') + ' aria-label="' + esc(c[1]) + ' בשורה ' + (i + 1) + '"></label>';
+  }
+  return h + '<div><button type="button" class="btn x" data-del="' + i + '" aria-label="מחיקת שורה ' + (i + 1) + '">מחיקה</button></div></div>';
+}
+function render(d) {
+  var h = '<h1>כתובות להתקנה</h1><div class="muted">' + esc(F.customer) + '</div>';
+  h += '<div class="card soft" style="margin-top:12px">' + (F.note ? '<p style="margin-top:0"><b>' + esc(F.note) + '</b></p>' : '') +
+    '<p style="margin:0">ממלאים שורה לכל אתר שבו יותקן הציוד: שם האתר, כתובת, עיר ואיש קשר במקום. חובה: עיר, ושם האתר או הרחוב. בסיום לוחצים "שליחה".</p>' +
+    '<p class="small muted" style="margin:6px 0 0">הטיוטה נשמרת בדפדפן הזה. אפשר לחזור לקישור, לתקן ולשלוח שוב עד שנאשר את הרשימה. הקישור בתוקף עד ' + esc(F.expires.split('-').reverse().join('.')) + '.</p>' +
+    (F.status === 'התקבל, ממתין לאישור' ? '<div class="note">כבר קיבלנו מכם רשימה' + (F.submitted_at ? ' (' + esc(F.submitted_at.slice(0, 10).split('-').reverse().join('.')) + ')' : '') + '. שליחה נוספת תחליף אותה.</div>' : '') + '</div>';
+  h += '<details class="card more" id="pasteBox"><summary>יש לכם רשימה באקסל? הדבקה או קובץ</summary>' +
+    '<p class="small">מעתיקים מאקסל את הטבלה כולל שורת הכותרות (למשל: שם הסניף, רחוב, עיר, מיקוד, איש קשר, טלפון) ומדביקים כאן. אפשר גם לבחור קובץ CSV. השורות יתווספו לטבלה, ושם אפשר לתקן.</p>' +
+    '<label class="f"><span>הדבקה מאקסל</span><textarea class="in" id="pasteText" dir="auto"></textarea></label>' +
+    '<label class="f"><span>או קובץ CSV</span><input class="in" type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain"></label>' +
+    '<div class="row"><button type="button" class="btn primary" id="pasteGo">הוספה לטבלה</button><button type="button" class="btn" id="tplGo">הורדת קובץ דוגמה</button></div><div id="pasteMsg"></div></details>';
+  h += '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">רשימת האתרים</h2><span id="cnt" class="muted"></span></div>' +
+    '<div class="grid-h" aria-hidden="true"><div>#</div>';
+  for (var k = 0; k < COLS.length; k++) h += '<div>' + esc(COLS[k][1]) + (COLS[k][0] === 'city' ? ' *' : '') + '</div>';
+  h += '<div></div></div><div id="rows"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="add1">+ שורה</button><button type="button" class="btn" id="add10">+ 10 שורות</button></div></div>';
+  h += '<form class="card" id="sendForm" autocomplete="on"><h2>שליחה</h2>' +
+    '<label class="f"><span>שם מלא של הממלא *</span><input class="in" name="name" autocomplete="name" value="' + esc((d && d.name) || F.name || '') + '"></label>' +
+    '<label class="f"><span>טלפון לבירורים</span><input class="in" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" value="' + esc((d && d.phone) || F.phone || '') + '"></label>' +
+    '<label class="check"><input type="checkbox" name="confirm" value="1"><span>אני מאשר/ת שהרשימה מלאה ונכונה</span></label>' +
+    '<div id="sendErr" role="alert"></div><button class="btn primary big" type="submit">שליחה</button></form>';
+  $('app').innerHTML = h;
+  drawRows();
+}
+function drawRows() {
+  var h = '';
+  for (var i = 0; i < ROWS.length; i++) h += rowHtml(ROWS[i], i);
+  $('rows').innerHTML = h;
+  count();
+}
+function count() {
+  var n = 0;
+  for (var i = 0; i < ROWS.length; i++) if (filled(ROWS[i])) n++;
+  $('cnt').textContent = n === 1 ? 'אתר אחד' : n + ' אתרים';
+}
+function saveDraft() { var f = $('sendForm'); store({ rows: ROWS, name: f ? f.elements.name.value : '', phone: f ? f.elements.phone.value : '' }); }
+function addRows(n) {
+  if (ROWS.length + n > MAX) { alertMsg('אפשר עד ' + MAX + ' שורות.'); return; }
+  for (var i = 0; i < n; i++) ROWS.push(blank());
+  drawRows();
+  var ins = $('rows').querySelectorAll('.r');
+  if (ins.length) { var f = ins[ins.length - n].querySelector('input'); if (f) f.focus(); }
+}
+function alertMsg(m) { $('sendErr').innerHTML = '<div class="err">' + esc(m) + '</div>'; }
+/* טבלה מהדבקה או מקובץ: מזהים שורת כותרות, ובלעדיה לפי סדר העמודות של הטופס */
+function parseTable(text) {
+  text = String(text || '').replace(/^﻿/, '');
+  var first = text.split(/\r?\n/)[0] || '';
+  var delim = first.indexOf('\t') >= 0 ? '\t' : first.split(';').length > first.split(',').length ? ';' : ',';
+  var out = [], row = [], cell = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (q) { if (ch === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"' && cell === '') q = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text.charAt(i + 1) === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+function norm(x) { return String(x || '').replace(/["'*:]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').toLowerCase(); }
+function pasteRows(text) {
+  var T = parseTable(text), map = null, start = 0;
+  for (var h = 0; h < Math.min(T.length, 5) && !map; h++) {
+    var m = {}, hits = 0;
+    for (var c = 0; c < T[h].length; c++) { var n = norm(T[h][c]); for (var k in ALIASES) if (m[k] === undefined && ALIASES[k].indexOf(n) >= 0) { m[k] = c; hits++; } }
+    if (hits >= 2 && (m.city !== undefined || m.street !== undefined)) { map = m; start = h + 1; }
+  }
+  if (!map) { map = {}; for (var j = 0; j < COLS.length; j++) map[COLS[j][0]] = j; start = 0; }
+  var add = [];
+  for (var r = start; r < T.length; r++) {
+    var o = blank();
+    for (var key in map) o[key] = String(T[r][map[key]] === undefined ? '' : T[r][map[key]]).replace(/^\s+|\s+$/g, '');
+    if (filled(o)) add.push(o);
+  }
+  return add;
+}
+function applyPaste(text) {
+  var add = pasteRows(text);
+  if (!add.length) { $('pasteMsg').innerHTML = '<div class="err">לא נמצאו שורות. מעתיקים את הטבלה מאקסל כולל שורת הכותרות.</div>'; return; }
+  var keep = [];
+  for (var i = 0; i < ROWS.length; i++) if (filled(ROWS[i])) keep.push(ROWS[i]);
+  if (keep.length + add.length > MAX) { $('pasteMsg').innerHTML = '<div class="err">אפשר עד ' + MAX + ' שורות. ברשימה ' + (keep.length + add.length) + '.</div>'; return; }
+  ROWS = keep.concat(add);
+  $('pasteText').value = '';
+  drawRows(); saveDraft();
+  $('pasteMsg').innerHTML = '<div class="ok" style="font-size:17px">נוספו ' + add.length + ' שורות לטבלה. אפשר לבדוק ולתקן למטה.</div>';
+}
+function template() {
+  var head = [], i;
+  for (i = 0; i < COLS.length; i++) head.push(COLS[i][1].replace(/ \/ .*/, ''));
+  var csv = '﻿' + head.join(',') + '\r\nסניף הרצליה,הרצל 10,הרצליה,,דנה כהן,050-1234567,קומה -1\r\n';
+  try {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'כתובות_להתקנה.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+  } catch (e) {}
+}
+function readFile(file) {
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { $('pasteMsg').innerHTML = '<div class="err">הקובץ גדול מדי (עד 3MB).</div>'; return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    var t = '';
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(rd.result); } catch (e) { try { t = new TextDecoder('windows-1255').decode(rd.result); } catch (e2) { t = ''; } }
+    applyPaste(t);
+  };
+  rd.readAsArrayBuffer(file);
+}
+/* בדיקה לפני שליחה, כמו בשרת. מחזיר את השורות למשלוח ומיפוי לשורות בטבלה */
+function check() {
+  var send = [], idx = [], bad = 0, els = $('rows').querySelectorAll('.r');
+  for (var i = 0; i < ROWS.length; i++) {
+    var r = ROWS[i], el = els[i], m = '';
+    if (el) { el.className = 'r'; var old = el.querySelector('.msg'); if (old) old.parentNode.removeChild(old); }
+    if (!filled(r)) continue;
+    if (!String(r.city || '').replace(/\s/g, '')) m = 'חסרה עיר.';
+    else if (!String(r.site_name || '').replace(/\s/g, '') && !String(r.street || '').replace(/\s/g, '')) m = 'חסר שם אתר או רחוב.';
+    else if (r.contact_phone && normPhone(r.contact_phone) === null) m = 'מספר הטלפון אינו תקין.';
+    if (m) { bad++; mark(i, m); }
+    send.push(r); idx.push(i);
+  }
+  return { rows: send, idx: idx, bad: bad };
+}
+function mark(i, m) {
+  var el = $('rows').querySelectorAll('.r')[i];
+  if (!el) return;
+  el.className = 'r bad';
+  el.insertAdjacentHTML('beforeend', '<div class="msg">' + esc(m) + '</div>');
+}
+function submit(form) {
+  var name = form.elements.name.value, phone = form.elements.phone.value;
+  $('sendErr').innerHTML = '';
+  var c = check();
+  if (!c.rows.length) { alertMsg('הרשימה ריקה. יש למלא לפחות אתר אחד.'); return; }
+  if (c.bad) { alertMsg('יש ' + c.bad + ' שורות לתיקון. הן מסומנות באדום בטבלה.'); var b = $('rows').querySelector('.r.bad'); if (b) b.scrollIntoView({ block: 'center' }); return; }
+  if (String(name).replace(/\s/g, '').length < 2) { alertMsg('יש להזין שם מלא.'); return; }
+  if (phone && normPhone(phone) === null) { alertMsg('מספר הטלפון של הממלא אינו תקין.'); return; }
+  if (!form.elements.confirm.checked) { alertMsg('יש לסמן שהרשימה מלאה ונכונה.'); return; }
+  $('progress').className = 'progress';
+  rpc('siteFormSubmit', [TOKEN, { rows: c.rows, name: name, phone: phone, confirm: true }], function (r) {
+    $('progress').className = 'progress hidden';
+    if (!r || !r.ok) {
+      alertMsg(r && r.message || 'השליחה לא הצליחה.');
+      var e = r && r.errors || [];
+      for (var i = 0; i < e.length; i++) if (e[i].row >= 2 && c.idx[e[i].row - 2] !== undefined) mark(c.idx[e[i].row - 2], e[i].msg);
+      return;
+    }
+    store(null);
+    $('app').innerHTML = '<h1>הרשימה התקבלה</h1><div class="ok">תודה. קיבלנו ' + (r.sites === 1 ? 'אתר אחד' : r.sites + ' אתרים') + '.</div>' +
+      '<div class="card soft" style="margin-top:14px">נבדוק את הרשימה ונחזור אליכם לתיאום ההתקנות. אם צריך לתקן משהו, אפשר לפתוח שוב את אותו קישור ולשלוח מחדש, עד שנאשר את הרשימה.</div>';
+    window.scrollTo(0, 0);
+  }, function () { $('progress').className = 'progress hidden'; alertMsg('אין חיבור לשרת. הרשימה שמורה בדפדפן. יש לנסות לשלוח שוב.'); }, false);
+}
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el.getAttribute('data-k')) {
+    var row = el.parentNode.parentNode, i = Number(row.getAttribute('data-i'));
+    if (ROWS[i]) ROWS[i][el.getAttribute('data-k')] = el.value;
+    count();
+    clearTimeout(saveDraft.t); saveDraft.t = setTimeout(saveDraft, 600);
+  } else if (el.form && el.form.id === 'sendForm') { clearTimeout(saveDraft.t); saveDraft.t = setTimeout(saveDraft, 600); }
+});
+document.addEventListener('click', function (e) {
+  var el = e.target;
+  if (el.getAttribute('data-del') !== null && el.getAttribute('data-del') !== undefined) {
+    ROWS.splice(Number(el.getAttribute('data-del')), 1);
+    if (!ROWS.length) ROWS.push(blank());
+    drawRows(); saveDraft();
+  } else if (el.id === 'add1') addRows(1);
+  else if (el.id === 'add10') addRows(10);
+  else if (el.id === 'pasteGo') applyPaste($('pasteText').value);
+  else if (el.id === 'tplGo') template();
+});
+document.addEventListener('change', function (e) { if (e.target.id === 'csvFile') { readFile(e.target.files[0]); e.target.value = ''; } });
+document.addEventListener('submit', function (e) { if (e.target.id === 'sendForm') { e.preventDefault(); submit(e.target); } });
+if (!window.__AQ_BLOCKED) start();
+</script>
+</body>
+</html>

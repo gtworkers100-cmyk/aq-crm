@@ -538,7 +538,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 22;
+var APP_VERSION = 23;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -859,7 +859,7 @@ function go(view, extra) {
 }
 function openCustomer(id, tab) {
   if (S.view !== 'customer') S.from = S.view === 'list' ? 'list' : S.view === 'home' ? 'home' : 'customers';
-  if (S.cid !== id) { SYNC.viewers = []; S.sf = null; S.rf = null; S.roAll = false; S.assetsAll = false; }
+  if (S.cid !== id) { SYNC.viewers = []; S.sf = null; S.rf = null; S.roAll = false; S.assetsAll = false; S.sfm = null; }
   S.hist = null; go('customer', { cid: id, tab: tab || 'details' });
   if (S.loaded[id] && S.loaded[id] !== S.ver) loadCustomer(id, true).catch(function () {});
   /* בדיקת נוכחות (מי עוד צופה) אחרי טעינת הלקוח, כדי לא להתחרות בה */
@@ -1700,7 +1700,7 @@ function assetMini(a) {
   return '<div class="item" style="cursor:default"><span><b>' + esc(a.product_name || 'מכשיר') + '</b> <span class="muted small">' + esc(a.id) + '</span><br><span class="muted small">' + esc(a.location_in_site || 'מיקום לא צוין') + (a.serial_number ? ' · מספר יצרן ' + esc(a.serial_number) : '') + '</span></span>' + chip(a.status) + '</div>';
 }
 TAB_VIEWS.sites = function (c) {
-  var h = '<div class="line"><h2>סניפים</h2><div class="row" style="gap:8px">' + (S.perm.intake ? '<button class="btn sm" data-a="impOpen">ייבוא מאקסל</button>' : '') + addBtn('Sites', 'סניף חדש') + '</div></div>';
+  var h = '<div class="line"><h2>סניפים</h2><div class="row" style="gap:8px;flex-wrap:wrap">' + (S.perm.intake ? '<button class="btn sm" data-a="sfNew">טופס כתובות ללקוח</button><button class="btn sm" data-a="impOpen">ייבוא מאקסל</button>' : '') + addBtn('Sites', 'סניף חדש') + '</div></div>' + sfSection(c);
   var sites = of('Sites', c.id), allN = sites.length;
   if (!sites.length) h += '<div class="card soft muted">אין סניפים.</div>';
   /* סבב 22: לקוח עם הרבה סניפים: חיפוש ואזור, ו-30 הראשונים */
@@ -4311,7 +4311,7 @@ function impGo() {
     loadCustomer(cid).then(function () { if (S.view === 'customer' && S.cid === cid) { S.tab = 'rollout'; renderKeepScroll(); } }).catch(function () {});
   }).catch(function (e) {
     busy(false);
-    $('impOut').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>' + (e && e.extra && e.extra.errors ? impPreviewHtml({ customer: custName(cid), sites_new: 0, sites_existing: 0, units: 0, model: '', products: [], regions: [], sample: [], no_region: 0, errors: e.extra.errors }, S.imp.off) : '');
+    $('impOut').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>' + (e && e.errors ? impPreviewHtml({ customer: custName(cid), sites_new: 0, sites_existing: 0, units: 0, model: '', products: [], regions: [], sample: [], no_region: 0, errors: e.errors }, S.imp.off) : '');
   });
 }
 
@@ -4407,6 +4407,87 @@ function ctFillLines() {
   ctCalc();
   toast('הטבלה מולאה: ' + order.map(function (pid) { return by[pid]; }).reduce(function (a, b) { return a + b; }, 0) + ' מכשירים מ-' + ids.length + ' סניפים.');
 }
+
+/* ---------- טופס כתובות ללקוח: שליחה, מעקב, בדיקה ואישור ---------- */
+function loadSiteForms(cid) {
+  S.sfm = S.sfm || {};
+  if (S.sfm[cid] === 'loading') return;
+  S.sfm[cid] = 'loading';
+  api('siteForms', { customer_id: cid }).then(function (r) { S.sfm[cid] = r.forms; if (S.view === 'customer' && S.cid === cid) renderKeepScroll(); }).catch(function () { S.sfm[cid] = []; });
+}
+function sfSection(c) {
+  if (!S.perm.intake) return '';
+  var L = S.sfm && S.sfm[c.id];
+  if (!L) { setTimeout(function () { loadSiteForms(c.id); }, 0); return ''; }
+  if (L === 'loading') return '';
+  var show = L.filter(function (f) { return f.status !== 'בוטל'; }).slice(0, 3);
+  if (!show.length) return '';
+  return '<div class="card soft"><h3 style="margin-top:0">טופס כתובות ללקוח</h3>' + show.map(function (f) {
+    var got = f.status === 'התקבל, ממתין לאישור';
+    return '<div class="line" style="gap:8px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:8px;margin-top:8px"><span>' + chip(f.status) +
+      ' <span class="muted small">נשלח ' + esc(fmtDate(String(f.sent_at).slice(0, 10))) + (f.viewed_at ? ' · נפתח ' + esc(fmtDate(String(f.viewed_at).slice(0, 10))) : ' · עוד לא נפתח') +
+      (f.submitted_at ? ' · התקבל ' + esc(fmtDate(String(f.submitted_at).slice(0, 10))) + ' מ' + esc(f.submitter_name) + ' (' + esc(f.rows_count) + ' שורות)' : '') + (f.result ? ' · ' + esc(f.result) : '') + '</span></span>' +
+      '<span class="row" style="gap:6px">' + (got ? '<button class="btn primary sm" data-a="sfReview" data-id="' + esc(f.id) + '">בדיקה ואישור</button>' : '') +
+      (f.status === 'נשלח ללקוח' || got ? '<button class="btn danger sm" data-a="sfCancel" data-id="' + esc(f.id) + '">ביטול הקישור</button>' : '') + '</span></div>';
+  }).join('') + '</div>';
+}
+function sfNewForm() {
+  openModal('<h2>טופס כתובות ללקוח</h2><p class="muted small" style="margin-top:-6px">הלקוח מקבל קישור אישי לטופס, ממלא שורה לכל אתר (או מדביק מאקסל) ושולח. הרשימה נכנסת למערכת רק אחרי שתאשרו אותה כאן. הקישור בתוקף 30 יום. טופס חדש מבטל קישור קודם של אותו לקוח.</p>' +
+    '<form data-form="sfNew"><label class="f"><span>הודעה שתופיע ללקוח בראש הטופס (לא חובה)</span><textarea class="in" name="note" maxlength="500">נשמח שתמלאו את כל האתרים שבהם נתקין את הציוד, עם איש קשר בכל אתר.</textarea></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">יצירת קישור</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function sfLinkModal(link) {
+  var c = byId('Customers', S.cid) || {}, con = (of('Contacts', S.cid).filter(function (x) { return x.is_primary === 'כן'; })[0]) || {};
+  var msg = 'שלום, כאן ' + (S.me.full_name || '') + ' מ-Air-Qualitee. לתיאום ההתקנות, נשמח שתמלאו כאן את כל האתרים שבהם נתקין את הציוד (אפשר גם להדביק מאקסל):\n' + link + '\nהקישור אישי ותקף 30 יום.';
+  var d = intlDigits(con.phone || c.main_phone), mail = con.email || c.main_email || '';
+  openModal('<h2>הקישור לטופס מוכן</h2><p class="muted small" style="margin-top:-6px">שולחים ללקוח בוואטסאפ או במייל. כשהלקוח ישלח, תקבלו מייל, והרשימה תופיע כאן לבדיקה ואישור.</p>' +
+    '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
+    '<div class="mail-prev">' + esc(msg) + '</div>' +
+    '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
+    (mail ? '<a class="btn big" href="mailto:' + esc(mail) + '?subject=' + encodeURIComponent('כתובות להתקנה: Air-Qualitee') + '&body=' + encodeURIComponent(msg) + '">שליחה במייל ל-' + esc(mail) + '</a>' : '') +
+    '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+function sfReview(id) {
+  busy(true, 'הרשימה נבדקת...');
+  api('siteFormPreview', { id: id }).then(function (r) {
+    busy(false);
+    var p = r.preview, rowsH = r.rows.slice(0, 200).map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:right">' + esc(x.site_name) + '</td><td style="text-align:right">' + esc([x.street, x.city].filter(String).join(', ')) + '</td><td style="text-align:right">' + esc([x.contact_name, x.contact_phone ? fmtPhone(x.contact_phone) : ''].filter(String).join(' · ')) + '</td></tr>'; }).join('');
+    openModal('<h2>רשימת כתובות מהלקוח</h2><p class="muted small" style="margin-top:-6px">מילא/ה: ' + esc(r.form.submitter_name) + (r.form.submitter_phone ? ' · ' + esc(fmtPhone(r.form.submitter_phone)) : '') + ' · ' + esc(fmtDate(String(r.form.submitted_at).slice(0, 10))) + '. הסניפים ייפתחו בלי מכשירים: את המכשירים מוסיפים אחר כך בייבוא או בכרטיס.</p>' +
+      impPreviewHtml(p, 0).replace(' · <b>0 מכשירים</b> (שכירות)', '').replace(/, 0 מכשירים/g, '').replace(/ · 0 מכשירים/g, '') +
+      '<div style="max-height:320px;overflow:auto;margin-top:10px"><table class="tiers" aria-label="השורות שהתקבלו"><tr><th>#</th><th style="text-align:right">אתר</th><th style="text-align:right">כתובת</th><th style="text-align:right">איש קשר</th></tr>' + rowsH + '</table>' + (r.rows.length > 200 ? '<div class="muted small">ועוד ' + (r.rows.length - 200) + ' שורות</div>' : '') + '</div>' +
+      '<div id="formErr"></div><div class="wiz-nav">' + (p.errors.length ? '' : '<button class="btn primary big" data-a="sfImport" data-id="' + esc(id) + '">אישור והוספת ' + (p.sites_new + p.sites_existing) + ' סניפים</button>') + '<button class="btn big" data-a="close">סגירה</button></div>');
+  }).catch(function (e) { busy(false); toast(errText(e), true); });
+}
+ACT.sfNew = function () { sfNewForm(); };
+ACT.sfReview = function (el) { sfReview(el.dataset.id); };
+ACT.sfImport = function (el) {
+  var cid = S.cid;
+  busy(true, 'הסניפים נוספים...');
+  api('siteFormImport', { id: el.dataset.id }).then(function (r) {
+    busy(false); dismissModal(); toast(r.done.text);
+    if (S.sfm) delete S.sfm[cid];
+    if (S.loaded[cid]) S.loaded[cid] = -1;
+    S.boardSitesAt = 0;
+    loadCustomer(cid).catch(function () {});
+  }).catch(function (e) { busy(false); var fe = $('formErr'); if (fe) fe.innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; else toast(errText(e), true); });
+};
+ACT.sfCancel = function (el) {
+  var cid = S.cid, id = el.dataset.id;
+  confirmBox({ title: 'ביטול הקישור', text: 'הקישור שנשלח ללקוח יפסיק לעבוד. רשימה שכבר התקבלה ולא אושרה לא תיכנס למערכת. לבטל?', ok: 'ביטול הקישור', danger: true, onOk: function () {
+    api('siteFormCancel', { id: id }).then(function () { if (S.sfm) delete S.sfm[cid]; toast('הקישור בוטל.'); renderKeepScroll(); }).catch(function (e) { toast(errText(e), true); });
+  } });
+};
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form || form.dataset.form !== 'sfNew') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var cid = S.cid;
+  busy(true, 'הקישור נוצר...');
+  api('siteFormCreate', { customer_id: cid, note: form.elements.note.value }).then(function (r) {
+    busy(false); if (S.sfm) delete S.sfm[cid];
+    sfLinkModal(r.link); renderKeepScroll();
+  }).catch(function (x) { busy(false); $('formErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
+}, true);
 
 ACT.impOpen = function () { importForm(S.cid); };
 ACT.impTemplate = function () { impTemplate(); };
