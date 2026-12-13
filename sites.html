@@ -4,7 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Air-Qualitee: כתובות להתקנה</title>
+<title>Air-Qualitee: אתרי התקנה</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
@@ -75,8 +75,8 @@ details.more>p,details.more>label,details.more>.row,details.more>#pasteMsg{margi
 </head>
 <body>
 <div class="top"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
-<div class="wrap" id="app"><div class="card soft">הטופס נטען...</div></div>
-<div id="progress" class="progress hidden"><div id="progText">הרשימה נשלחת...</div></div>
+<div class="wrap" id="app"><div class="card soft">הטופס בטעינה...</div></div>
+<div id="progress" class="progress hidden"><div id="progText">הרשימה בשליחה...</div></div>
 
 <script>
 /* הגנה מהטמעה, כמו בדף החוזה */
@@ -95,7 +95,7 @@ details.more>p,details.more>label,details.more>.row,details.more>#pasteMsg{margi
    כתוב ב-JavaScript פשוט לטלפונים ישנים. טיוטה נשמרת בדפדפן, כדי שרשימה ארוכה לא תאבד. */
 var TOKEN = (/[?&]f=([a-f0-9]{64})(?:&|$)/.exec(window.location.search) || [])[1] || '';
 var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
-var COLS = [['site_name', 'שם הסניף / האתר', 'למשל: סניף הרצליה'], ['street', 'רחוב ומספר', 'הרצל 10'], ['city', 'עיר', ''], ['zip', 'מיקוד', ''],
+var COLS = [['site_name', 'שם הסניף / האתר', 'לדוגמה: סניף הרצליה'], ['street', 'רחוב ומספר', 'הרצל 10'], ['city', 'עיר', ''], ['zip', 'מיקוד', ''],
   ['contact_name', 'איש קשר באתר', ''], ['contact_phone', 'טלפון', '050-1234567'], ['access_notes', 'הוראות הגעה / הערות', 'קומה, חניה, שעות']];
 var ALIASES = { site_name: ['שם הסניף', 'שם סניף', 'סניף', 'שם האתר', 'אתר', 'שם הסניף / האתר', 'site'], street: ['רחוב', 'כתובת', 'רחוב ומספר', 'street', 'address'],
   city: ['עיר', 'יישוב', 'ישוב', 'city'], zip: ['מיקוד', 'zip'], contact_name: ['איש קשר', 'שם איש קשר', 'איש קשר באתר', 'איש קשר בסניף', 'contact'],
@@ -145,7 +145,7 @@ function start() {
     ROWS = d && d.rows && d.rows.length ? d.rows : (F.rows && F.rows.length ? F.rows : []);
     while (ROWS.length < 3) ROWS.push(blank());
     render(d);
-  }, function () { fail('אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולרענן את הדף.'); }, true);
+  }, function () { fail('לא ניתן להתחבר לשרת. יש לבדוק את החיבור לאינטרנט ולרענן את הדף.'); }, true);
 }
 function rowHtml(r, i) {
   var h = '<div class="r" data-i="' + i + '"><div class="n">' + (i + 1) + '</div>';
@@ -157,24 +157,24 @@ function rowHtml(r, i) {
   return h + '<div><button type="button" class="btn x" data-del="' + i + '" aria-label="מחיקת שורה ' + (i + 1) + '">מחיקה</button></div></div>';
 }
 function render(d) {
-  var h = '<h1>כתובות להתקנה</h1><div class="muted">' + esc(F.customer) + '</div>';
+  var h = '<h1>רשימת אתרי התקנה</h1><div class="muted">' + esc(F.customer) + '</div>';
   h += '<div class="card soft" style="margin-top:12px">' + (F.note ? '<p style="margin-top:0"><b>' + esc(F.note) + '</b></p>' : '') +
-    '<p style="margin:0">ממלאים שורה לכל אתר שבו יותקן הציוד: שם האתר, כתובת, עיר ואיש קשר במקום. חובה: עיר, ושם האתר או הרחוב. בסיום לוחצים "שליחה".</p>' +
-    '<p class="small muted" style="margin:6px 0 0">הטיוטה נשמרת בדפדפן הזה. אפשר לחזור לקישור, לתקן ולשלוח שוב עד שנאשר את הרשימה. הקישור בתוקף עד ' + esc(F.expires.split('-').reverse().join('.')) + '.</p>' +
-    (F.status === 'התקבל, ממתין לאישור' ? '<div class="note">כבר קיבלנו מכם רשימה' + (F.submitted_at ? ' (' + esc(F.submitted_at.slice(0, 10).split('-').reverse().join('.')) + ')' : '') + '. שליחה נוספת תחליף אותה.</div>' : '') + '</div>';
-  h += '<details class="card more" id="pasteBox"><summary><span>יש לכם כבר רשימה באקסל? אפשר להדביק אותה או להעלות קובץ</span><span class="go" id="pasteLbl">פתיחה</span></summary>' +
-    '<p class="small">מעתיקים מאקסל את הטבלה כולל שורת הכותרות (למשל: שם הסניף, רחוב, עיר, מיקוד, איש קשר, טלפון) ומדביקים כאן. אפשר גם לבחור קובץ CSV. השורות יתווספו לטבלה, ושם אפשר לתקן.</p>' +
+    '<p style="margin:0">נבקש למלא שורה עבור כל אתר שבו יותקן הציוד: שם האתר, כתובת, עיר ואיש קשר באתר. שדות חובה: עיר, ושם האתר או הרחוב. בסיום יש ללחוץ על "שליחה".</p>' +
+    '<p class="small muted" style="margin:6px 0 0">הנתונים נשמרים בדפדפן זה כטיוטה. ניתן לחזור לקישור, לעדכן ולשלוח מחדש עד לאישור הרשימה. הקישור בתוקף עד ' + esc(F.expires.split('-').reverse().join('.')) + '.</p>' +
+    (F.status === 'התקבל, ממתין לאישור' ? '<div class="note">רשימה התקבלה מכם' + (F.submitted_at ? ' ב-' + esc(F.submitted_at.slice(0, 10).split('-').reverse().join('.')) : '') + '. שליחה נוספת תחליף אותה.</div>' : '') + '</div>';
+  h += '<details class="card more" id="pasteBox"><summary><span>רשימה קיימת באקסל: הדבקה או העלאת קובץ</span><span class="go" id="pasteLbl">פתיחה</span></summary>' +
+    '<p class="small">יש להעתיק מאקסל את הטבלה, כולל שורת הכותרות (לדוגמה: שם הסניף, רחוב, עיר, מיקוד, איש קשר, טלפון), ולהדביק אותה כאן. ניתן גם להעלות קובץ CSV. השורות יתווספו לטבלה שלהלן, ושם ניתן לבדוק ולתקן אותן.</p>' +
     '<label class="f"><span>הדבקה מאקסל</span><textarea class="in" id="pasteText" dir="auto"></textarea></label>' +
-    '<label class="f"><span>או קובץ CSV</span><input class="in" type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain"></label>' +
+    '<label class="f"><span>העלאת קובץ CSV</span><input class="in" type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain"></label>' +
     '<div class="row"><button type="button" class="btn primary" id="pasteGo">הוספה לטבלה</button><button type="button" class="btn" id="tplGo">הורדת קובץ דוגמה</button></div><div id="pasteMsg"></div></details>';
   h += '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">רשימת האתרים</h2><span id="cnt" class="muted"></span></div>' +
     '<div class="grid-h" aria-hidden="true"><div>#</div>';
   for (var k = 0; k < COLS.length; k++) h += '<div>' + esc(COLS[k][1]) + (COLS[k][0] === 'city' ? ' *' : '') + '</div>';
-  h += '<div></div></div><div id="rows"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="add1">+ שורה</button><button type="button" class="btn" id="add10">+ 10 שורות</button></div></div>';
+  h += '<div></div></div><div id="rows"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="add1">הוספת שורה</button><button type="button" class="btn" id="add10">הוספת 10 שורות</button></div></div>';
   h += '<form class="card" id="sendForm" autocomplete="on"><h2>שליחה</h2>' +
-    '<label class="f"><span>שם מלא של הממלא *</span><input class="in" name="name" autocomplete="name" value="' + esc((d && d.name) || F.name || '') + '"></label>' +
-    '<label class="f"><span>טלפון לבירורים</span><input class="in" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" value="' + esc((d && d.phone) || F.phone || '') + '"></label>' +
-    '<label class="check"><input type="checkbox" name="confirm" value="1"><span>אני מאשר/ת שהרשימה מלאה ונכונה</span></label>' +
+    '<label class="f"><span>שם מלא *</span><input class="in" name="name" autocomplete="name" value="' + esc((d && d.name) || F.name || '') + '"></label>' +
+    '<label class="f"><span>טלפון ליצירת קשר</span><input class="in" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" value="' + esc((d && d.phone) || F.phone || '') + '"></label>' +
+    '<label class="check"><input type="checkbox" name="confirm" value="1"><span>הריני מאשר/ת כי הרשימה מלאה ונכונה</span></label>' +
     '<div id="sendErr" role="alert"></div><button class="btn primary big" type="submit">שליחה</button></form>';
   $('app').innerHTML = h;
   drawRows();
@@ -192,7 +192,7 @@ function count() {
 }
 function saveDraft() { var f = $('sendForm'); store({ rows: ROWS, name: f ? f.elements.name.value : '', phone: f ? f.elements.phone.value : '' }); }
 function addRows(n) {
-  if (ROWS.length + n > MAX) { alertMsg('אפשר עד ' + MAX + ' שורות.'); return; }
+  if (ROWS.length + n > MAX) { alertMsg('ניתן להזין עד ' + MAX + ' שורות.'); return; }
   for (var i = 0; i < n; i++) ROWS.push(blank());
   drawRows();
   var ins = $('rows').querySelectorAll('.r');
@@ -235,14 +235,14 @@ function pasteRows(text) {
 }
 function applyPaste(text) {
   var add = pasteRows(text);
-  if (!add.length) { $('pasteMsg').innerHTML = '<div class="err">לא נמצאו שורות. מעתיקים את הטבלה מאקסל כולל שורת הכותרות.</div>'; return; }
+  if (!add.length) { $('pasteMsg').innerHTML = '<div class="err">לא נמצאו שורות. יש להעתיק את הטבלה מאקסל, כולל שורת הכותרות.</div>'; return; }
   var keep = [];
   for (var i = 0; i < ROWS.length; i++) if (filled(ROWS[i])) keep.push(ROWS[i]);
-  if (keep.length + add.length > MAX) { $('pasteMsg').innerHTML = '<div class="err">אפשר עד ' + MAX + ' שורות. ברשימה ' + (keep.length + add.length) + '.</div>'; return; }
+  if (keep.length + add.length > MAX) { $('pasteMsg').innerHTML = '<div class="err">ניתן להזין עד ' + MAX + ' שורות. ברשימה ' + (keep.length + add.length) + ' שורות.</div>'; return; }
   ROWS = keep.concat(add);
   $('pasteText').value = '';
   drawRows(); saveDraft();
-  $('pasteMsg').innerHTML = '<div class="ok" style="font-size:17px">נוספו ' + add.length + ' שורות לטבלה. אפשר לבדוק ולתקן למטה.</div>';
+  $('pasteMsg').innerHTML = '<div class="ok" style="font-size:17px">נוספו ' + add.length + ' שורות לטבלה. ניתן לבדוק ולתקן אותן להלן.</div>';
 }
 function template() {
   var head = [], i;
@@ -257,7 +257,7 @@ function template() {
 }
 function readFile(file) {
   if (!file) return;
-  if (file.size > 3 * 1024 * 1024) { $('pasteMsg').innerHTML = '<div class="err">הקובץ גדול מדי (עד 3MB).</div>'; return; }
+  if (file.size > 3 * 1024 * 1024) { $('pasteMsg').innerHTML = '<div class="err">גודל הקובץ חורג מהמותר (עד 3MB).</div>'; return; }
   var rd = new FileReader();
   rd.onload = function () {
     var t = '';
@@ -273,8 +273,8 @@ function check() {
     var r = ROWS[i], el = els[i], m = '';
     if (el) { el.className = 'r'; var old = el.querySelector('.msg'); if (old) old.parentNode.removeChild(old); }
     if (!filled(r)) continue;
-    if (!String(r.city || '').replace(/\s/g, '')) m = 'חסרה עיר.';
-    else if (!String(r.site_name || '').replace(/\s/g, '') && !String(r.street || '').replace(/\s/g, '')) m = 'חסר שם אתר או רחוב.';
+    if (!String(r.city || '').replace(/\s/g, '')) m = 'יש להזין עיר.';
+    else if (!String(r.site_name || '').replace(/\s/g, '') && !String(r.street || '').replace(/\s/g, '')) m = 'יש להזין שם אתר או רחוב.';
     else if (r.contact_phone && normPhone(r.contact_phone) === null) m = 'מספר הטלפון אינו תקין.';
     if (m) { bad++; mark(i, m); }
     send.push(r); idx.push(i);
@@ -292,24 +292,24 @@ function submit(form) {
   $('sendErr').innerHTML = '';
   var c = check();
   if (!c.rows.length) { alertMsg('הרשימה ריקה. יש למלא לפחות אתר אחד.'); return; }
-  if (c.bad) { alertMsg('יש ' + c.bad + ' שורות לתיקון. הן מסומנות באדום בטבלה.'); var b = $('rows').querySelector('.r.bad'); if (b) b.scrollIntoView({ block: 'center' }); return; }
+  if (c.bad) { alertMsg('נמצאו ' + c.bad + ' שורות הדורשות תיקון. השורות מסומנות באדום בטבלה.'); var b = $('rows').querySelector('.r.bad'); if (b) b.scrollIntoView({ block: 'center' }); return; }
   if (String(name).replace(/\s/g, '').length < 2) { alertMsg('יש להזין שם מלא.'); return; }
   if (phone && normPhone(phone) === null) { alertMsg('מספר הטלפון של הממלא אינו תקין.'); return; }
-  if (!form.elements.confirm.checked) { alertMsg('יש לסמן שהרשימה מלאה ונכונה.'); return; }
+  if (!form.elements.confirm.checked) { alertMsg('יש לאשר כי הרשימה מלאה ונכונה.'); return; }
   $('progress').className = 'progress';
   rpc('siteFormSubmit', [TOKEN, { rows: c.rows, name: name, phone: phone, confirm: true }], function (r) {
     $('progress').className = 'progress hidden';
     if (!r || !r.ok) {
-      alertMsg(r && r.message || 'השליחה לא הצליחה.');
+      alertMsg(r && r.message || 'השליחה לא הושלמה. יש לנסות שוב.');
       var e = r && r.errors || [];
       for (var i = 0; i < e.length; i++) if (e[i].row >= 2 && c.idx[e[i].row - 2] !== undefined) mark(c.idx[e[i].row - 2], e[i].msg);
       return;
     }
     store(null);
-    $('app').innerHTML = '<h1>הרשימה התקבלה</h1><div class="ok">תודה. קיבלנו ' + (r.sites === 1 ? 'אתר אחד' : r.sites + ' אתרים') + '.</div>' +
-      '<div class="card soft" style="margin-top:14px">נבדוק את הרשימה ונחזור אליכם לתיאום ההתקנות. אם צריך לתקן משהו, אפשר לפתוח שוב את אותו קישור ולשלוח מחדש, עד שנאשר את הרשימה.</div>';
+    $('app').innerHTML = '<h1>הרשימה התקבלה</h1><div class="ok">תודה. הרשימה התקבלה: ' + (r.sites === 1 ? 'אתר אחד' : r.sites + ' אתרים') + '.</div>' +
+      '<div class="card soft" style="margin-top:14px">הרשימה תיבדק, ונציגנו ייצרו עמכם קשר לתיאום ההתקנות. לעדכון הרשימה ניתן לפתוח שוב את אותו קישור ולשלוח מחדש, עד לאישורה.</div>';
     window.scrollTo(0, 0);
-  }, function () { $('progress').className = 'progress hidden'; alertMsg('אין חיבור לשרת. הרשימה שמורה בדפדפן. יש לנסות לשלוח שוב.'); }, false);
+  }, function () { $('progress').className = 'progress hidden'; alertMsg('לא ניתן להתחבר לשרת. הרשימה שמורה בדפדפן, ויש לנסות לשלוח שוב.'); }, false);
 }
 document.addEventListener('input', function (e) {
   var el = e.target;
