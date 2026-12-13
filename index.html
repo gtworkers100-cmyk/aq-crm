@@ -538,7 +538,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 21;
+var APP_VERSION = 22;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -859,7 +859,7 @@ function go(view, extra) {
 }
 function openCustomer(id, tab) {
   if (S.view !== 'customer') S.from = S.view === 'list' ? 'list' : S.view === 'home' ? 'home' : 'customers';
-  if (S.cid !== id) SYNC.viewers = [];
+  if (S.cid !== id) { SYNC.viewers = []; S.sf = null; S.rf = null; S.roAll = false; S.assetsAll = false; }
   S.hist = null; go('customer', { cid: id, tab: tab || 'details' });
   if (S.loaded[id] && S.loaded[id] !== S.ver) loadCustomer(id, true).catch(function () {});
   /* בדיקת נוכחות (מי עוד צופה) אחרי טעינת הלקוח, כדי לא להתחרות בה */
@@ -1603,7 +1603,7 @@ function addBtn(ent, text, extra) { return canAdd(ent) ? '<button class="btn pri
 function dqLine(r) { return r.data_quality === 'דורש בדיקה' ? '<div class="note-box small"><b>דורש בדיקה.</b> ' + esc(r.check_note || '') + '</div>' : ''; }
 
 var AGENT_TABS = ['details', 'sites', 'assets', 'contacts', 'docs'];
-var TABS = [['details', 'פרטים'], ['sites', 'סניפים'], ['assets', 'מכשירים'], ['service', 'שירות'], ['tasks', 'משימות'], ['contacts', 'אנשי קשר'], ['money', 'מחירים ותשלומים'], ['docs', 'מסמכים'], ['history', 'היסטוריה']];
+var TABS = [['details', 'פרטים'], ['sites', 'סניפים'], ['assets', 'מכשירים'], ['rollout', 'התקדמות'], ['service', 'שירות'], ['tasks', 'משימות'], ['contacts', 'אנשי קשר'], ['money', 'מחירים ותשלומים'], ['docs', 'מסמכים'], ['history', 'היסטוריה']];
 VIEWS.customer = function () {
   var c = byId('Customers', S.cid);
   if (!S.loaded[S.cid]) {
@@ -1618,7 +1618,7 @@ VIEWS.customer = function () {
     '<div class="line"><div><h1>' + esc(c.display_name) + '</h1><div class="row" style="gap:6px">' + chip(c.status || 'לא צוין שלב') + (c.data_quality ? chip(c.data_quality) : '') + affTags(c) + '<span class="muted small">' + esc(c.id) + '</span></div></div>' +
     '<div class="row">' + (intlDigits(c.main_phone) ? phoneBtns(c.main_phone, c.display_name) : '') + '</div></div>' +
     '<div id="presence" aria-live="polite">' + presenceHtml() + '</div>' + custSummary(c);
-  h += '<div class="tabs" role="tablist">' + TABS.filter(function (t) { return (t[0] !== 'money' || S.perm.prices) && (!S.perm.agent || AGENT_TABS.indexOf(t[0]) >= 0); }).map(function (t) {
+  h += '<div class="tabs" role="tablist">' + TABS.filter(function (t) { return (t[0] !== 'money' || S.perm.prices) && (t[0] !== 'rollout' || rolloutShow(c)) && (!S.perm.agent || AGENT_TABS.indexOf(t[0]) >= 0); }).map(function (t) {
     return '<button role="tab" data-a="tab" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + (counts[t[0]] ? '<span class="cnt">' + counts[t[0]] + '</span>' : '') + '</button>';
   }).join('') + '</div>';
   h += (TAB_VIEWS[S.tab] || TAB_VIEWS.details)(c);
@@ -1700,26 +1700,38 @@ function assetMini(a) {
   return '<div class="item" style="cursor:default"><span><b>' + esc(a.product_name || 'מכשיר') + '</b> <span class="muted small">' + esc(a.id) + '</span><br><span class="muted small">' + esc(a.location_in_site || 'מיקום לא צוין') + (a.serial_number ? ' · מספר יצרן ' + esc(a.serial_number) : '') + '</span></span>' + chip(a.status) + '</div>';
 }
 TAB_VIEWS.sites = function (c) {
-  var h = '<div class="line"><h2>סניפים</h2>' + addBtn('Sites', 'סניף חדש') + '</div>';
-  var sites = of('Sites', c.id);
+  var h = '<div class="line"><h2>סניפים</h2><div class="row" style="gap:8px">' + (S.perm.intake ? '<button class="btn sm" data-a="impOpen">ייבוא מאקסל</button>' : '') + addBtn('Sites', 'סניף חדש') + '</div></div>';
+  var sites = of('Sites', c.id), allN = sites.length;
   if (!sites.length) h += '<div class="card soft muted">אין סניפים.</div>';
+  /* סבב 22: לקוח עם הרבה סניפים: חיפוש ואזור, ו-30 הראשונים */
+  if (allN > 12) {
+    var sf = S.sf = S.sf || { q: '', region: '', all: false }, qn = String(sf.q || '').trim().toLowerCase();
+    sites = sites.filter(function (s) { return (!sf.region || (s.region || '_none') === sf.region) && (!qn || [s.site_name, s.street, s.city].join(' ').toLowerCase().indexOf(qn) >= 0); });
+    h += '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px"><label class="f" style="flex:1;min-width:200px;margin:0"><span>חיפוש סניף</span><input class="in" data-i="sfQ" value="' + esc(sf.q) + '" placeholder="שם, רחוב או עיר"></label>' +
+      '<label class="f" style="max-width:220px;margin:0"><span>אזור</span><select class="in" data-i="sfReg"><option value="">כל האזורים</option>' + (S.lists.region || []).concat(['_none']).map(function (r) { return '<option value="' + esc(r) + '"' + (sf.region === r ? ' selected' : '') + '>' + (r === '_none' ? 'ללא אזור' : esc(r)) + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="muted small" style="margin-bottom:8px">' + sites.length + ' מתוך ' + allN + ' סניפים</div>';
+    if (!sf.all && sites.length > 30) { var more = sites.length - 30; sites = sites.slice(0, 30); setTimeout(function () { var b = $('sfMore'); if (b) b.textContent = 'הצגת עוד ' + more + ' סניפים'; }, 0); }
+  }
   sites.forEach(function (s) {
     var con = byId('Contacts', s.contact_id), assets = of('Assets', c.id).filter(function (a) { return a.site_id === s.id; });
     h += '<div class="card"><div class="line"><h3>' + esc(s.site_name) + '</h3>' + chip(s.status) + '</div>' +
       '<div class="meta">' + (s.street || s.city ? esc([s.street, s.city].filter(String).join(', ')) : '<em>כתובת לא צוינה</em>') + '</div>' +
-      (s.zip ? '<div class="meta">מיקוד: ' + esc(s.zip) + '</div>' : '') + (s.room_type ? '<div class="meta">סוג החדר: <b>' + esc(s.room_type) + '</b></div>' : '') +
+      (s.zip ? '<div class="meta">מיקוד: ' + esc(s.zip) + '</div>' : '') + (s.region ? '<div class="meta">אזור: <b>' + esc(s.region) + '</b></div>' : '') + (s.room_type ? '<div class="meta">סוג החדר: <b>' + esc(s.room_type) + '</b></div>' : '') +
       (s.access_notes ? '<div class="meta pre">הוראות הגעה: ' + esc(s.access_notes) + '</div>' : '') +
       (con ? '<div class="meta" style="margin-top:6px">איש קשר: <b>' + esc(con.full_name) + '</b> ' + phoneBtns(con.phone, con.full_name) + '</div>' : '') +
       '<h3 style="margin-top:14px">מכשירים בסניף (' + assets.length + ')</h3>' + (assets.length ? assets.map(assetMini).join('') : '<div class="muted small">אין מכשירים בסניף הזה.</div>') +
       '<div class="row end" style="margin-top:10px">' + editBtn('Sites', s.id, 'עריכת סניף') +
       (canEdit('Assets') ? '<button class="btn primary sm" data-a="add" data-ent="Assets" data-site="' + esc(s.id) + '">' + ICON.plus + ' מכשיר לסניף</button>' : '') + '</div></div>';
   });
+  if (allN > 12 && !S.sf.all && of('Sites', c.id).length > 30) h += '<button class="btn" id="sfMore" data-a="sfAll">הצגת כל הסניפים</button>';
   return h;
 };
 TAB_VIEWS.assets = function (c) {
   var h = '<div class="line"><h2>מכשירים</h2>' + addBtn('Assets', 'מכשיר חדש') + '</div>';
-  var list = of('Assets', c.id);
+  var list = of('Assets', c.id), allA = list.length;
   if (!list.length) h += '<div class="card soft muted">אין מכשירים.</div>';
+  /* סבב 22: לקוח עם מאות מכשירים: 60 הראשונים, וכפתור להצגת כולם */
+  if (allA > 60 && !S.assetsAll) list = list.slice(0, 60);
   h += '<div class="grid">';
   list.forEach(function (a) {
     var keys = ['ownership_model', 'install_date', 'next_service_date', 'contract_end', 'warranty_end', 'serial_number'];
@@ -1730,7 +1742,7 @@ TAB_VIEWS.assets = function (c) {
       '<div class="row end" style="margin-top:10px">' + editBtn('Assets', a.id) +
       (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') + '</div></div>';
   });
-  return h + '</div>';
+  return h + '</div>' + (allA > list.length ? '<button class="btn" data-a="assetsAll">הצגת כל ' + allA + ' המכשירים</button>' : '');
 };
 function workList(ent, c, keys) {
   var done = ['הושלם', 'בוטל'];
@@ -1892,7 +1904,7 @@ function loadHistory() {
 var FORMS = {
   Customers: { main: ['display_name', 'status', 'owner', 'main_phone', 'main_email', 'next_action', 'next_action_date'],
     more: ['legal_name', 'company_number', 'customer_type', 'reg_street', 'reg_city', 'reg_zip', 'reg_country', 'data_quality', 'check_note', 'source_ref', 'notes'] },
-  Sites: { main: ['site_name', 'street', 'city', 'zip', 'room_type', 'contact_id', 'access_notes'], more: ['country', 'status', 'notes'] },
+  Sites: { main: ['site_name', 'street', 'city', 'region', 'zip', 'room_type', 'contact_id', 'access_notes'], more: ['country', 'status', 'notes'] },
   Contacts: { main: ['full_name', 'role', 'phone', 'email', 'is_primary'], more: ['phone2', 'title', 'site_id', 'data_quality', 'check_note', 'source_ref'] },
   Products: { main: ['name', 'model', 'item_type', 'product_group', 'list_monthly_price', 'list_purchase_price', 'service_interval_months', 'service_parts'], more: ['tracked_unit', 'description', 'data_quality', 'check_note', 'source_ref'] },
   Assets: { main: ['site_id', 'product_id', 'location_in_site', 'status', 'ownership_model', 'monthly_price', 'purchase_price', 'install_date', 'service_interval_months', 'next_service_date'],
@@ -2888,6 +2900,7 @@ VIEWS.technicians = function () {
     return '<div class="card"><div class="line"><h3>' + esc(t.full_name) + '</h3>' + chip(t.active === 'כן' ? 'פעיל' : 'לא פעיל') + '</div>' +
       (t.email ? '<div class="meta"><bdi class="ltr">' + esc(t.email) + '</bdi></div>' : '') +
       '<div class="meta">' + [t.phone ? '<bdi class="ltr">' + esc(fmtPhone(t.phone)) + '</bdi>' : '', esc(t.company || '')].filter(String).join(' · ') + '</div>' +
+      (t.regions ? '<div class="meta">אזורי עבודה: ' + esc(t.regions) + '</div>' : '') +
       (dv ? '<div class="small" style="margin-top:8px"><b>מכשירים שזוכרים את הטכנאי (' + dv.length + ')</b>' + (dv.length ? dv.map(function (d) { return '<div class="line" style="margin-top:4px"><span>' + esc(d.device_label) + ' · שימוש אחרון ' + esc(fmtDate(String(d.last_used).slice(0, 10))) + '</span><button class="btn danger sm" data-a="techDevOff" data-id="' + esc(d.id) + '" data-t="' + esc(t.id) + '">ניתוק</button></div>'; }).join('') : '<div class="muted">אין.</div>') + '</div>' : '') +
       (S.perm.jobs && t.active === 'כן' ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="portalSend" data-id="' + esc(t.id) + '">' + ICON.chat + ' קישור קבוע</button></div>' : '') + (staff ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="techDevs" data-id="' + esc(t.id) + '">מכשירים</button><button class="btn sm" data-a="techEdit" data-id="' + esc(t.id) + '">עריכה</button></div>' : '') + '</div>';
   }).join('') + '</div>';
@@ -2900,6 +2913,8 @@ function techForm(t) {
     '<label class="f"><span>דוא"ל <i>*</i></span><input class="in" type="email" name="email" dir="ltr" required value="' + esc(t.email || '') + '"></label>' +
     '<label class="f"><span>נייד</span><input class="in" type="tel" inputmode="tel" name="phone" dir="ltr" placeholder="050-1234567" value="' + esc(fmtPhone(t.phone || '')) + '"></label>' +
     '<label class="f"><span>חברה</span><input class="in" name="company" value="' + esc(t.company || '') + '"></label></div>' +
+    '<div class="f"><span class="lbl-s">אזורי עבודה (לשיבוץ התקנות לפי אזור)</span><div class="row" style="gap:4px 14px;flex-wrap:wrap">' + (S.lists.region || []).map(function (r) {
+      return '<label class="check" style="margin:0"><input type="checkbox" name="regions" value="' + esc(r) + '"' + (String(t.regions || '').split(', ').indexOf(r) >= 0 ? ' checked' : '') + '><span>' + esc(r) + '</span></label>'; }).join('') + '</div></div>' +
     '<label class="check"><input type="checkbox" name="active" value="כן"' + (t.active === 'כן' ? ' checked' : '') + '><span><b>פעיל</b></span></label>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
 }
@@ -2913,7 +2928,7 @@ function loadBoard(quiet) {
   var want = jday();
   api('jobsBoard', { date: want, withSites: !S.boardSites }).then(function (r) {
     S.boardBusy = false;
-    if (r.sites) S.boardSites = { sites: r.sites, customers: r.customers, siteAssets: r.siteAssets || {} };
+    if (r.sites) { S.boardSites = { sites: r.sites, customers: r.customers, siteAssets: r.siteAssets || {}, sitePending: r.sitePending || {}, siteOpenInstall: r.siteOpenInstall || {} }; S.boardSitesAt = Date.now(); }
     S.board = r;
     if (S.view === 'jobs') renderKeepScroll();
     if (S.bulkWait) { var f = S.bulkWait; S.bulkWait = null; f(); }
@@ -3029,11 +3044,13 @@ function bulkRowVals(el) {
   return { tech: q('b_tech').value, cust: q('b_cust').value, site: q('b_site').value, time: q('b_time').value, type: q('b_type').value, all: q('b_all').checked };
 }
 function bulkCount() { var n = document.querySelectorAll('#bulkRows .brow').length, b = $('bulkGo'); if (b) b.textContent = n === 1 ? 'יצירת עבודה אחת' : 'יצירת ' + n + ' עבודות'; }
-function bulkForm() {
-  if (!S.boardSites) { S.bulkWait = bulkForm; loadBoard(true); return; }
+function bulkForm(preset) {
+  if (S.boardSites && Date.now() - (S.boardSitesAt || 0) > 60000) S.boardSites = null;
+  if (!S.boardSites) { S.bulkWait = function () { bulkForm(preset); }; loadBoard(true); return; }
   if (!techs(true).length) { toast('אין טכנאים ברשימה. מוסיפים בתפריט המשתמש ← טכנאים.', true); return; }
   openModal('<h2>שיבוץ עבודות</h2><p class="muted small" style="margin-top:-6px">שורה לכל עבודה. טכנאי אחד לכמה אתרים: "שכפול השורה" ומחליפים לקוח. בסיום כל טכנאי מקבל הודעה אחת עם כל העבודות שלו.</p>' +
     '<form data-form="bulk" autocomplete="off"><label class="f" style="max-width:220px"><span>תאריך <i>*</i></span><input class="in" type="date" name="b_date" required value="' + esc(jday() < S.today ? S.today : jday()) + '"></label>' +
+    bulkAutoHtml(preset) +
     '<div id="bulkRows">' + bulkRow({}) + '</div>' +
     '<button type="button" class="btn" data-a="bulkAdd">' + ICON.plus + ' עוד עבודה</button>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit" id="bulkGo">יצירת עבודה אחת</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
@@ -3058,14 +3075,17 @@ function bulkSubmit(form, err) {
     var siteN = {}; S.boardSites.sites.forEach(function (s) { siteN[s.id] = s; });
     var by = {};
     r.jobs.forEach(function (j) { var s = siteN[j.site_id] || {}; (by[j.technician_id] = by[j.technician_id] || []).push({ scheduled_at: j.scheduled_at, job_type: j.job_type, customer_name: custN[j.customer_id] || '', site_name: s.site_name || '', city: s.city || '' }); });
-    S.jday = day; S.board = null;
+    S.jday = day; S.board = null; S.boardSitesAt = 0;
+    /* סבב 22: מעבר ללוח העבודות לפני ההודעות לטכנאים, כדי שהמעבר לא יסגור אותן (שיבוץ שנפתח מכרטיס לקוח) */
+    var wasJobs = S.view === 'jobs';
+    if (!wasJobs) go('jobs');
     openModal('<h2>' + (r.jobs.length === 1 ? 'העבודה נוצרה' : r.jobs.length + ' עבודות נוצרו') + '</h2><p class="muted small" style="margin-top:-6px">שולחים לכל טכנאי את ההודעה שלו. הקישור קבוע: גם בפעם הבאה הוא יראה בו את כל העבודות הפתוחות שלו.</p>' +
       Object.keys(by).map(function (tid) {
         var t = (S.techs || []).filter(function (x) { return x.id === tid; })[0] || { id: tid, full_name: '' };
         by[tid].sort(function (a, b) { return String(a.scheduled_at) < String(b.scheduled_at) ? -1 : 1; });
         return portalModal(t, r.portals[tid], by[tid], day);
       }).join('') + '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
-    if (S.view !== 'jobs') go('jobs'); else loadBoard(true);
+    if (wasJobs) loadBoard(true);
   }).catch(function (x) { busy(false); err(errText(x)); });
 }
 
@@ -3086,7 +3106,7 @@ function contractsSection(c) {
   return h + d.contracts.map(function (k) {
     var lines = k.lines || [], units = lines.reduce(function (a, l) { return a + Number(l.qty || 0); }, 0);
     var h2 = '<div class="card" style="margin-top:8px"><div class="line"><h3>' + (k.ct_type === 'רכישה' ? 'חוזה רכישה' : 'חוזה שכירות') + ' · ' + esc(k.id) + '</h3>' + chip(k.status) + '</div>' +
-      '<div class="meta">' + units + ' יחידות' + (k.monthly_total ? ' · <b>' + ctMoney(k.monthly_total) + ' ₪ לחודש</b> + מע"מ · ' + esc(k.term_months) + ' חודשים' : '') + (k.purchase_total ? ' · קנייה <b>' + ctMoney(k.purchase_total) + ' ₪</b> + מע"מ' : '') + '</div>' +
+      '<div class="meta">' + units + ' יחידות' + (k.sites && k.sites.length > 1 ? ' ב-' + k.sites.length + ' אתרים (נספח ב\')' : '') + (k.monthly_total ? ' · <b>' + ctMoney(k.monthly_total) + ' ₪ לחודש</b> + מע"מ · ' + esc(k.term_months) + ' חודשים' : '') + (k.purchase_total ? ' · קנייה <b>' + ctMoney(k.purchase_total) + ' ₪</b> + מע"מ' : '') + '</div>' +
       '<div class="meta">' + lines.map(function (l) { return esc(l.product_name) + ' × ' + l.qty + ' (' + ctMoney(l.unit_price) + ' ₪' + (l.model === 'קנייה' ? '' : ' לחודש') + ')'; }).join(' · ') + '</div>' +
       (k.needs_approval && k.status !== 'נחתם' ? '<div class="note-box small" style="margin-top:6px"><b>מתחת למחירון:</b> ' + esc(k.approval_note) + (k.approved_by ? '<br>אושר על ידי ' + esc(k.approved_by) : '') + '</div>' : '') +
       (k.status === 'נחתם' ? '<div class="meta">נחתם ב-' + esc(fmtDate(k.signed_at)) + ' על ידי ' + esc(k.signer_name) + (k.signer_role ? ', ' + esc(k.signer_role) : '') + '. ה-PDF ברשימת המסמכים.</div>' : '') +
@@ -3134,12 +3154,13 @@ function ctForm(k, type) {
   k = k || {};
   var sale = (k.ct_type || type) === 'רכישה';
   var site = k.site_id || (sites[0] ? sites[0].id : ''), s0 = byId('Sites', site) || {};
+  var multiOk = sites.length > 1, kSites = (k.sites || []).map(function (x) { return x.id; }), multiOn = multiOk && kSites.length > 1;
   var con = (of('Contacts', S.cid).filter(function (x) { return x.is_primary === 'כן'; })[0]) || of('Contacts', S.cid)[0] || {};
   var v = {
     lessee_name: k.lessee_name || c.legal_name || c.display_name || '', lessee_tax_id: k.lessee_tax_id || c.company_number || '',
     lessee_address: k.lessee_address || [c.reg_street, c.reg_city].filter(Boolean).join(', ') || [s0.street, s0.city].filter(Boolean).join(', '),
     lessee_phone: k.lessee_phone || fmtPhone(c.main_phone || con.phone || ''), lessee_email: k.lessee_email || c.main_email || con.email || '',
-    install_address: k.install_address || [s0.street, s0.city].filter(Boolean).join(', ')
+    install_address: (multiOn ? '' : k.install_address) || [s0.street, s0.city].filter(Boolean).join(', ')
   };
   var lines = k.lines && k.lines.length ? k.lines : [{}];
   var inp = function (n, label, req, attrs) { return '<label class="f"><span>' + label + (req ? ' <i>*</i>' : '') + '</span><input class="in" name="' + n + '" value="' + esc(v[n] || '') + '"' + (attrs || '') + '></label>'; };
@@ -3148,9 +3169,11 @@ function ctForm(k, type) {
     '<form data-form="ct" data-id="' + esc(k.id || '') + '" data-type="' + (sale ? 'רכישה' : 'שכירות') + '" autocomplete="off">' +
     '<h3>פרטי ' + who + '</h3><div class="cols">' + inp('lessee_name', 'שם ' + who + ' (כמו ברשם)', true) + inp('lessee_tax_id', 'ח.פ. / ע.מ.', true, ' dir="ltr" inputmode="numeric"') +
     inp('lessee_address', 'כתובת', true) + inp('lessee_phone', 'טלפון', false, ' dir="ltr" type="tel"') + inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' dir="ltr" type="email"') + '</div>' +
-    '<h3>' + (sale ? 'אתר ההתקנה ותנאים' : 'אתר ההתקנה ותקופה') + '</h3><div class="cols">' +
+    '<h3>' + (sale ? 'אתר ההתקנה ותנאים' : 'אתר ההתקנה ותקופה') + '</h3>' +
+    (multiOk ? '<label class="check"><input type="checkbox" name="ct_multi" value="1" data-i="ctMulti"' + (multiOn ? ' checked' : '') + '><span><b>כמה סניפים (נספח ב\')</b>: רשימת האתרים והציוד בכל אתר נכנסת לחוזה</span></label><div id="ctSitesBox" class="' + (multiOn ? '' : 'hidden') + '">' + ctSitesBoxHtml(kSites) + '</div>' : '') +
+    '<div class="cols ct-single' + (multiOn ? ' hidden' : '') + '">' +
     '<label class="f"><span>סניף</span><select class="in" name="site_id" data-i="ctSite"><option value="">ללא</option>' + sites.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === site ? ' selected' : '') + '>' + esc(siteLabel(s)) + '</option>'; }).join('') + '</select></label>' +
-    inp('install_address', 'אתר/י התקנת הציוד', true) +
+    inp('install_address', 'אתר/י התקנת הציוד', true) + '</div><div class="cols">' +
     (sale ? '<label class="f"><span>תנאי תשלום</span><input class="in" name="payment_terms" value="' + esc(k.payment_terms || 'תשלום מלא במועד התקנת הציוד') + '"></label>' +
       '<label class="f"><span>אחריות (חודשים)</span><input class="in" type="number" min="0" max="120" name="warranty_months" value="' + esc(k.warranty_months || 12) + '"></label></div>'
     : '<label class="f"><span>תקופת התקשרות</span><select class="in" name="term_months">' + (M.terms || [60, 36]).map(function (t) { return '<option value="' + t + '"' + (String(t) === String(k.term_months || M.terms[0]) ? ' selected' : '') + '>' + t + ' חודשים</option>'; }).join('') + '</select></label>' +
@@ -3160,7 +3183,7 @@ function ctForm(k, type) {
     '<button type="button" class="btn" data-a="ctAddRow">' + ICON.plus + ' עוד מכשיר</button>' +
     '<div class="card soft" id="ctTotal" style="margin-top:12px"></div>' +
     '<div id="formErr"></div><div class="wiz-nav" style="flex-wrap:wrap"><button class="btn primary big" type="submit" data-send="1">שמירה ושליחה ללקוח</button><button class="btn big" type="submit">שמירה כטיוטה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
-  ctCalc();
+  ctCalc(); ctSitesCount();
 }
 function ctCollect(form) {
   var f = form.elements, lines = [], sale = form.dataset.type === 'רכישה';
@@ -3170,6 +3193,7 @@ function ctCollect(form) {
   });
   var o = { customer_id: S.cid, ct_type: sale ? 'רכישה' : 'שכירות', site_id: f.site_id.value, lessee_name: f.lessee_name.value, lessee_tax_id: f.lessee_tax_id.value, lessee_address: f.lessee_address.value,
     lessee_phone: f.lessee_phone.value, lessee_email: f.lessee_email.value, install_address: f.install_address.value, lines: lines };
+  if (f.ct_multi && f.ct_multi.checked) { o.site_ids = ctSelSites(); o.site_id = ''; o.install_address = ''; }
   if (sale) { o.payment_terms = f.payment_terms.value; o.warranty_months = f.warranty_months.value; }
   else { o.term_months = Number(f.term_months.value); o.start_date = f.start_date.value; o.multi_site = f.multi_site.checked; }
   return o;
@@ -3413,6 +3437,7 @@ var ACT = {
     if (k === 'home') { S.seg = ''; try { sessionStorage.setItem('aq_seg', ''); } catch (e) {} }
     if (k === 'jobs') { S.jf = { tech: '', status: '' }; }
   if (k === 'ct') { S.ctf = ''; }
+    if (k === 'ro') { S.rf = { region: '', st: '', q: '' }; S.roAll = false; }
     renderKeepScroll();
   },
   seg: function (el) { S.seg = el.dataset.v || ''; try { sessionStorage.setItem('aq_seg', S.seg); } catch (e) {} renderKeepScroll(); },
@@ -3985,6 +4010,7 @@ document.addEventListener('submit', function (e) {
     var cd = ctCollect(form), sendIt = !!(e.submitter && e.submitter.dataset.send);
     if (!String(cd.lessee_name).trim()) return err('יש להזין את שם השוכר.');
     if (cd.lines.some(function (l) { return !l.product_id; })) return err('בכל שורה בטבלה יש לבחור מכשיר.');
+    if (cd.site_ids && cd.site_ids.length < 2) return err('בחוזה של כמה סניפים בוחרים לפחות שני סניפים. לסניף אחד: מורידים את הסימון "כמה סניפים".');
     busy(true, sendIt ? 'החוזה נשמר ונשלח...' : 'החוזה נשמר...');
     api('contractSave', { id: form.dataset.id || '', data: cd, send: sendIt }).then(function (r) {
       busy(false);
@@ -4026,7 +4052,7 @@ document.addEventListener('submit', function (e) {
     var tf = formData(form);
     if (looksLikePhone(tf.full_name)) return err('בשדה "שם מלא" הוזן מה שנראה כמו מספר טלפון.');
     if (tf.phone && normPhone(tf.phone) === null) return err('מספר הנייד אינו תקין.');
-    var td = { full_name: tf.full_name, email: tf.email, phone: tf.phone, company: tf.company, active: (tf.active || []).length ? 'כן' : 'לא' };
+    var td = { full_name: tf.full_name, email: tf.email, phone: tf.phone, company: tf.company, active: (tf.active || []).length ? 'כן' : 'לא', regions: (tf.regions || []).join(', ') };
     var sendT = function () {
       busy(true);
       api('techSave', { id: form.dataset.id || '', data: td }).then(function (r) {
@@ -4120,6 +4146,308 @@ document.addEventListener('submit', function (e) {
 /* ======================= טעינה מוקדמת של לקוחות =======================
    אחרי הפתיחה נטענים ברקע חמשת הלקוחות שנפתחו לאחרונה והלקוחות שמופיעים ב"דורש טיפול" (עד 10).
    מעבר עכבר או נגיעה בכרטיס לקוח מקדימים אותו בתור. קריאת רקע אחת בכל רגע, ולא בזמן בדיקת שינויים. */
+/* ======================= סבב 22: עסקה גדולה בפריסה ארצית ======================= */
+/* ---------- התקדמות בכרטיס הלקוח ---------- */
+function rolloutShow(c) { return !S.perm.agent && (of('Sites', c.id).length > 1 || of('Assets', c.id).some(function (a) { return a.status === 'ממתין להתקנה'; })); }
+function rolloutData(c) {
+  var per = {}, order = [], open = {};
+  of('Sites', c.id).forEach(function (s) { per[s.id] = { s: s, total: 0, pend: 0 }; order.push(s.id); });
+  of('Assets', c.id).forEach(function (a) { var p = per[a.site_id]; if (!p || a.status === 'הוסר') return; p.total++; if (a.status === 'ממתין להתקנה') p.pend++; });
+  of('Jobs', c.id).forEach(function (j) {
+    if (j.job_type !== 'התקנה' || JOB_OPEN.indexOf(j.status) < 0) return;
+    var d = String(j.scheduled_at || '').slice(0, 10);
+    if (!open[j.site_id] || (d && d < open[j.site_id].d)) open[j.site_id] = { d: d, t: j.technician_name || '' };
+  });
+  return order.map(function (id) {
+    var p = per[id];
+    p.job = open[id] || null;
+    p.state = !p.total ? 'empty' : !p.pend ? 'done' : p.job ? 'sched' : 'wait';
+    return p;
+  });
+}
+var RO_STATES = [['', 'הכול'], ['wait', 'ממתינים לשיבוץ'], ['sched', 'שובצו'], ['done', 'הותקנו'], ['empty', 'בלי מכשירים']];
+function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+TAB_VIEWS.rollout = function (c) {
+  var L = rolloutData(c), rf = S.rf = S.rf || { region: '', st: '', q: '' };
+  var tot = 0, pend = 0, regs = {}, cnt = { wait: 0, sched: 0, done: 0, empty: 0 };
+  L.forEach(function (p) {
+    tot += p.total; pend += p.pend; cnt[p.state]++;
+    var r = p.s.region || 'ללא אזור', R = regs[r] = regs[r] || { sites: 0, total: 0, pend: 0, done: 0 };
+    R.sites++; R.total += p.total; R.pend += p.pend; if (p.state === 'done') R.done++;
+  });
+  var done = tot - pend;
+  var h = '<div class="line"><h2>התקדמות ההתקנות</h2><div class="row" style="gap:8px;flex-wrap:wrap">' +
+    (S.perm.intake ? '<button class="btn sm" data-a="impOpen">ייבוא סניפים ומכשירים</button>' : '') +
+    (S.perm.jobs && cnt.wait ? '<button class="btn primary sm" data-a="roBulk">' + ICON.plus + ' שיבוץ התקנות לפי אזור</button>' : '') + '</div></div>';
+  h += '<div class="kpis"><div class="kpi"><span class="lb">סניפים</span><span class="v">' + L.length + '</span></div>' +
+    '<div class="kpi"><span class="lb">מכשירים</span><span class="v">' + tot + '</span></div>' +
+    '<div class="kpi"><span class="lb">הותקנו</span><span class="v">' + done + '</span></div>' +
+    '<div class="kpi' + (pend ? ' alert' : '') + '"><span class="lb">ממתינים להתקנה</span><span class="v">' + pend + '</span></div></div>';
+  h += '<div class="card"><div class="line"><b>' + pct(done, tot) + '% מהמכשירים הותקנו</b><span class="muted small">' + cnt.done + ' סניפים הושלמו · ' + cnt.sched + ' שובצו · ' + cnt.wait + ' ממתינים לשיבוץ</span></div>' +
+    '<div class="prog" role="progressbar" aria-valuenow="' + pct(done, tot) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct(done, tot) + '%"></i></div></div>';
+  var rk = Object.keys(regs).sort(function (a, b) { return regs[b].total - regs[a].total; });
+  if (rk.length > 1 || (rk[0] && rk[0] !== 'ללא אזור')) h += '<div class="card"><h3>לפי אזור</h3><table class="tiers" aria-label="התקדמות לפי אזור"><tr><th style="text-align:right">אזור</th><th>סניפים</th><th>מכשירים</th><th>הותקנו</th><th>ממתינים</th><th>%</th></tr>' +
+    rk.map(function (r) { var R = regs[r]; return '<tr><td style="text-align:right"><button class="linkbtn" data-a="roRegion" data-v="' + esc(r === 'ללא אזור' ? '_none' : r) + '">' + esc(r) + '</button></td><td>' + R.sites + '</td><td>' + R.total + '</td><td>' + (R.total - R.pend) + '</td><td>' + R.pend + '</td><td>' + pct(R.total - R.pend, R.total) + '%</td></tr>'; }).join('') + '</table></div>';
+  var qn = String(rf.q || '').trim().toLowerCase();
+  var list = L.filter(function (p) { return (!rf.st || p.state === rf.st) && (!rf.region || (p.s.region || '_none') === rf.region) && (!qn || [p.s.site_name, p.s.street, p.s.city].join(' ').toLowerCase().indexOf(qn) >= 0); });
+  var sum = []; if (rf.region) sum.push(rf.region === '_none' ? 'ללא אזור' : rf.region); if (rf.st) sum.push(RO_STATES.filter(function (x) { return x[0] === rf.st; })[0][1]); if (rf.q) sum.push('"' + rf.q + '"');
+  h += filterBar('ro', sum, '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1;min-width:200px;margin:0"><span>חיפוש סניף</span><input class="in" data-i="rfQ" value="' + esc(rf.q) + '" placeholder="שם, רחוב או עיר"></label>' +
+    '<label class="f" style="max-width:220px;margin:0"><span>אזור</span><select class="in" data-i="rfReg"><option value="">כל האזורים</option>' + (S.lists.region || []).concat(['_none']).map(function (r) { return '<option value="' + esc(r) + '"' + (rf.region === r ? ' selected' : '') + '>' + (r === '_none' ? 'ללא אזור' : esc(r)) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div class="filters" style="margin-top:8px">' + RO_STATES.map(function (x) { var n = x[0] ? cnt[x[0]] : L.length; return '<button class="fchip' + (rf.st === x[0] ? ' on' : '') + '" data-a="roSt" data-v="' + x[0] + '" aria-pressed="' + (rf.st === x[0]) + '">' + x[1] + '<span class="n">' + n + '</span></button>'; }).join('') + '</div>');
+  if (!list.length) return h + '<div class="empty">אין סניפים שמתאימים לסינון.</div>';
+  var shown = list.slice(0, S.roAll ? list.length : 60);
+  h += '<div class="card">' + shown.map(function (p) {
+    var s = p.s, st = p.state === 'done' ? chip('הושלם') : p.state === 'sched' ? '<span class="chip">שובץ' + (p.job.d ? ' ל-' + esc(fmtDate(p.job.d)) : '') + '</span>' : p.state === 'wait' ? '<span class="chip r">ממתין לשיבוץ</span>' : '<span class="chip">בלי מכשירים</span>';
+    return '<div class="item" style="cursor:default"><span><b>' + esc(s.site_name) + '</b>' + (s.region ? ' <span class="muted small">· ' + esc(s.region) + '</span>' : '') +
+      '<br><span class="muted small">' + esc([s.street, s.city].filter(String).join(', ') || 'כתובת לא צוינה') + '</span></span>' +
+      '<span class="when">' + st + '<br><span class="muted small">' + (p.total - p.pend) + '/' + p.total + ' הותקנו' + (p.job && p.job.t ? ' · ' + esc(p.job.t) : '') + '</span></span></div>';
+  }).join('') + '</div>';
+  if (shown.length < list.length) h += '<button class="btn" data-a="roAll">הצגת כל ' + list.length + ' הסניפים</button>';
+  return h;
+};
+
+/* ---------- ייבוא סניפים ומכשירים מאקסל ---------- */
+var IMP_COLS = {
+  site_name: ['שם הסניף', 'שם סניף', 'סניף', 'שם האתר', 'אתר', 'site'], street: ['רחוב', 'כתובת', 'רחוב ומספר', 'street', 'address'], city: ['עיר', 'יישוב', 'ישוב', 'city'],
+  zip: ['מיקוד', 'zip'], region: ['אזור', 'region'], room_type: ['סוג החדר', 'סוג חדר'], contact_name: ['איש קשר', 'שם איש קשר', 'איש קשר בסניף', 'contact'],
+  contact_phone: ['טלפון', 'נייד', 'טלפון איש קשר', 'phone'], access_notes: ['הוראות הגעה', 'הערות', 'הוראות הגעה וכניסה'], product: ['מכשיר', 'מוצר', 'דגם', 'product'], qty: ['כמות', 'qty']
+};
+var IMP_HEAD = ['שם הסניף', 'רחוב', 'עיר', 'מיקוד', 'אזור', 'איש קשר', 'טלפון', 'הוראות הגעה', 'מכשיר', 'כמות'];
+function parseTable(text) {
+  text = String(text || '').replace(/^﻿/, '');
+  var first = text.split(/\r?\n/)[0] || '';
+  var delim = first.indexOf('\t') >= 0 ? '\t' : first.split(';').length > first.split(',').length ? ';' : ',';
+  var out = [], row = [], cell = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (q) { if (ch === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"' && cell === '') q = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text.charAt(i + 1) === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+function impRows(text) {
+  var T = parseTable(text), norm = function (x) { return String(x || '').replace(/["'*:]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  for (var h = 0; h < Math.min(T.length, 5); h++) {
+    var map = {};
+    T[h].forEach(function (cell, i) { var n = norm(cell); Object.keys(IMP_COLS).forEach(function (k) { if (map[k] === undefined && IMP_COLS[k].indexOf(n) >= 0) map[k] = i; }); });
+    if (map.city !== undefined && (map.site_name !== undefined || map.street !== undefined)) {
+      var rowsOut = T.slice(h + 1).map(function (r) { var o = {}; Object.keys(map).forEach(function (k) { o[k] = String(r[map[k]] === undefined ? '' : r[map[k]]).trim(); }); return o; });
+      while (rowsOut.length && !Object.keys(rowsOut[rowsOut.length - 1]).some(function (k) { return rowsOut[rowsOut.length - 1][k]; })) rowsOut.pop();
+      return { rows: rowsOut, offset: h, cols: Object.keys(map) };
+    }
+  }
+  return null;
+}
+function impProducts() { return rows('Products').filter(function (p) { return !p.item_type || p.item_type === 'מכשיר'; }).map(function (p) { return p.name; }); }
+function importForm(cid) {
+  S.imp = { cid: cid };
+  openModal('<h2>ייבוא סניפים ומכשירים</h2><p class="muted small" style="margin-top:-6px">ל' + esc(custName(cid)) + '. המכשירים נכנסים במצב "ממתין להתקנה", ומשם משבצים טכנאים.</p>' +
+    '<ol class="small" style="margin:0 0 10px;padding-inline-start:20px"><li>מורידים את קובץ הדוגמה וממלאים שורה לכל סניף ומכשיר. בסניף עם כמה סוגי מכשירים: שורה לכל סוג, עם אותו שם סניף ועיר.</li>' +
+    '<li>מעתיקים מאקסל את הטבלה כולל שורת הכותרות ומדביקים כאן, או בוחרים קובץ CSV.</li><li>"בדיקה" מציגה מה ייכנס. שום דבר לא נשמר עד שלוחצים "ייבוא".</li></ol>' +
+    '<button type="button" class="btn sm" data-a="impTemplate">הורדת קובץ דוגמה</button>' +
+    '<label class="f" style="margin-top:10px"><span>הדבקה מאקסל</span><textarea class="in" id="impText" dir="auto" style="min-height:140px" placeholder="' + esc(IMP_HEAD.join('   ')) + '"></textarea></label>' +
+    '<label class="f"><span>או קובץ CSV</span><input class="in" type="file" id="impFile" accept=".csv,.txt,text/csv,text/plain"></label>' +
+    '<label class="f" style="max-width:280px"><span>סוג ההתקשרות של המכשירים</span>' + selectHtml('impModel', ['שכירות', 'קנייה', 'ניסיון'], 'שכירות', 'שכירות', 'id="impModel"').replace('<option value="">שכירות</option>', '') + '</label>' +
+    '<div class="muted small">שמות המכשירים בקטלוג: ' + esc(impProducts().join(', ')) + '. אזורים: ' + esc((S.lists.region || []).join(', ')) + ' (ריק: לפי העיר).</div>' +
+    '<div id="impOut"></div><div class="wiz-nav" id="impNav"><button type="button" class="btn primary big" data-a="impCheck">בדיקה</button><button type="button" class="btn big" data-a="close">ביטול</button></div>');
+}
+function impTemplate() {
+  var P = impProducts(), cell = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var ex = [['סניף מרכז', 'הרצל 10', 'תל אביב', '', '', 'דנה כהן', '050-1234567', 'חדר אשפה בקומה -1', P[0] || '', '2'],
+    ['סניף מרכז', 'הרצל 10', 'תל אביב', '', '', '', '', '', P[1] || P[0] || '', '1'], ['סניף צפון', 'העצמאות 5', 'חיפה', '', '', '', '', '', P[0] || '', '3']];
+  downloadBlob(new Blob(['﻿' + [IMP_HEAD].concat(ex).map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'ייבוא_סניפים_דוגמה.csv');
+}
+function impRead(file) {
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { toast('הקובץ גדול מדי (עד 3MB). יש לחלק אותו.', true); return; }
+  readAs(file, 'buf').then(function (buf) {
+    var t;
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { t = new TextDecoder('windows-1255').decode(buf); } catch (e2) { t = ''; } }
+    $('impText').value = t; $('impOut').innerHTML = '';
+    toast('הקובץ נטען. לוחצים "בדיקה".');
+  }).catch(function () { toast('לא ניתן לקרוא את הקובץ.', true); });
+}
+function impPreviewHtml(p, off) {
+  var rowN = function (n) { return n ? 'שורה ' + (n + off) + ': ' : ''; };
+  var h = '<div class="card" style="margin-top:12px"><h3>מה ייכנס ל' + esc(p.customer) + '</h3>' +
+    '<div class="meta">' + p.sites_new + ' סניפים חדשים' + (p.sites_existing ? ' · ' + p.sites_existing + ' סניפים שכבר קיימים (המכשירים יתווספו אליהם)' : '') + ' · <b>' + p.units + ' מכשירים</b> (' + esc(p.model) + ')</div>' +
+    (p.products.length ? '<div class="meta">' + p.products.map(function (x) { return esc(x.name) + ' × ' + x.qty; }).join(' · ') + '</div>' : '') +
+    '<div class="meta">לפי אזור: ' + p.regions.map(function (x) { return esc(x.region) + ' ' + x.sites + ' סניפים, ' + x.units + ' מכשירים'; }).join(' · ') + '</div>' +
+    (p.no_region ? '<div class="small warn-t" style="margin-top:4px">' + p.no_region + ' סניפים בלי אזור (העיר לא מוכרת). אפשר להוסיף עמודת "אזור", או לעדכן אחר כך בסניף.</div>' : '') +
+    '<div style="margin-top:8px">' + p.sample.map(function (x) { return '<div class="small">' + esc(x.site_name) + ', ' + esc(x.city) + (x.region ? ' · ' + esc(x.region) : '') + ' · ' + x.units + ' מכשירים' + (x.existing ? ' · <b>סניף קיים</b>' : '') + '</div>'; }).join('') +
+    (p.sites_new + p.sites_existing > p.sample.length ? '<div class="muted small">ועוד ' + (p.sites_new + p.sites_existing - p.sample.length) + ' סניפים</div>' : '') + '</div></div>';
+  if (p.errors.length) h += '<div class="err-box" style="margin-top:10px"><b>יש ' + p.errors.length + ' שגיאות. מתקנים באקסל, מדביקים שוב ולוחצים "בדיקה".</b>' + p.errors.slice(0, 30).map(function (e) { return '<div class="small">' + esc(rowN(e.row) + e.msg) + '</div>'; }).join('') + (p.errors.length > 30 ? '<div class="small">ועוד ' + (p.errors.length - 30) + '</div>' : '') + '</div>';
+  return h;
+}
+function impCheck() {
+  var t = $('impText').value, R = impRows(t);
+  if (!String(t).trim()) { $('impOut').innerHTML = '<div class="err-box">מדביקים את הטבלה מאקסל או בוחרים קובץ.</div>'; return; }
+  if (!R) { $('impOut').innerHTML = '<div class="err-box">לא נמצאה שורת כותרות. השורה הראשונה צריכה לכלול לפחות "עיר" ו"שם הסניף" (או "רחוב"). אפשר להיעזר בקובץ הדוגמה.</div>'; return; }
+  if (!R.rows.length) { $('impOut').innerHTML = '<div class="err-box">אין שורות מתחת לשורת הכותרות.</div>'; return; }
+  S.imp.rows = R.rows; S.imp.off = R.offset; S.imp.model = $('impModel').value || 'שכירות';
+  busy(true, 'בדיקת ' + R.rows.length + ' שורות...');
+  api('importSites', { customer_id: S.imp.cid, rows: R.rows, model: S.imp.model }).then(function (r) {
+    busy(false);
+    var p = r.preview;
+    $('impOut').innerHTML = impPreviewHtml(p, S.imp.off);
+    $('impNav').innerHTML = (p.errors.length ? '<button type="button" class="btn primary big" data-a="impCheck">בדיקה שוב</button>' :
+      '<button type="button" class="btn primary big" data-a="impGo">ייבוא ' + (p.sites_new + p.sites_existing) + ' סניפים ו-' + p.units + ' מכשירים</button><button type="button" class="btn big" data-a="impCheck">בדיקה שוב</button>') +
+      '<button type="button" class="btn big" data-a="close">ביטול</button>';
+  }).catch(function (e) { busy(false); $('impOut').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; });
+}
+function impGo() {
+  if (!S.imp || !S.imp.rows) return;
+  var cid = S.imp.cid;
+  busy(true, 'הייבוא מתבצע...');
+  api('importSites', { customer_id: cid, rows: S.imp.rows, model: S.imp.model, commit: true }).then(function (r) {
+    busy(false); S.imp = null; S.boardSitesAt = 0;
+    dismissModal();
+    toast(r.done.text);
+    if (S.loaded[cid]) S.loaded[cid] = -1;
+    loadCustomer(cid).then(function () { if (S.view === 'customer' && S.cid === cid) { S.tab = 'rollout'; renderKeepScroll(); } }).catch(function () {});
+  }).catch(function (e) {
+    busy(false);
+    $('impOut').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>' + (e && e.extra && e.extra.errors ? impPreviewHtml({ customer: custName(cid), sites_new: 0, sites_existing: 0, units: 0, model: '', products: [], regions: [], sample: [], no_region: 0, errors: e.extra.errors }, S.imp.off) : '');
+  });
+}
+
+/* ---------- שיבוץ לפי אזור ---------- */
+function baCands(cid, region) {
+  var B = S.boardSites, pend = B.sitePending || {}, open = B.siteOpenInstall || {}, used = {};
+  Array.prototype.forEach.call(document.querySelectorAll('#bulkRows .brow'), function (el) { var v = bulkRowVals(el); if (v.site) used[v.site] = 1; });
+  return B.sites.filter(function (s) { return s.customer_id === cid && pend[s.id] && !open[s.id] && !used[s.id] && (!region || (s.region || '_none') === region); })
+    .sort(function (a, b) { return String(a.region + '|' + a.city + '|' + a.site_name).localeCompare(String(b.region + '|' + b.city + '|' + b.site_name), 'he'); });
+}
+function baRegionOpts(cid) {
+  var c = {}, all = cid ? baCands(cid, '') : [];
+  all.forEach(function (s) { var r = s.region || '_none'; c[r] = (c[r] || 0) + 1; });
+  return '<option value="">כל האזורים (' + all.length + ')</option>' + Object.keys(c).sort().map(function (r) { return '<option value="' + esc(r) + '">' + (r === '_none' ? 'ללא אזור' : esc(r)) + ' (' + c[r] + ')</option>'; }).join('');
+}
+function bulkAutoHtml(preset) {
+  var B = S.boardSites, pend = B.sitePending || {}, open = B.siteOpenInstall || {};
+  var custs = B.customers.filter(function (c) { return B.sites.some(function (s) { return s.customer_id === c.id && pend[s.id] && !open[s.id]; }); });
+  if (!custs.length) return '';
+  var cid = preset && preset.cust && custs.some(function (c) { return c.id === preset.cust; }) ? preset.cust : '';
+  return '<details class="more"' + (cid ? ' open' : '') + ' style="margin-bottom:12px"><summary>מילוי אוטומטי: התקנות לפי אזור</summary><div class="card soft" style="margin-top:8px">' +
+    '<p class="muted small" style="margin-top:0">ממלא שורה לכל סניף שיש בו מכשירים שממתינים להתקנה ועוד אין לו עבודת התקנה פתוחה. אחר כך אפשר לשנות כל שורה.</p><div class="cols">' +
+    '<label class="f"><span>לקוח</span><select class="in" id="baCust" data-i="baCust"><option value="">בחירת לקוח</option>' + custs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === cid ? ' selected' : '') + '>' + esc(c.display_name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>אזור</span><select class="in" id="baRegion">' + baRegionOpts(cid) + '</select></label>' +
+    '<label class="f"><span>טכנאי</span><select class="in" id="baTech"><option value="auto">לפי אזורי העבודה של הטכנאים</option>' + techs(true).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.full_name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>כמה סניפים</span><input class="in" type="number" id="baN" min="1" max="100" value="8"></label>' +
+    '<label class="f"><span>שעת התחלה</span><input class="in" type="time" id="baStart" value="08:00"></label>' +
+    '<label class="f"><span>דקות לכל סניף</span><input class="in" type="number" id="baMin" min="0" max="600" value="60"></label></div>' +
+    '<button type="button" class="btn" data-a="bulkAuto">מילוי השורות</button></div></details>';
+}
+function addMin(hm, m) { var p = String(hm || '08:00').split(':').map(Number), t = (p[0] || 0) * 60 + (p[1] || 0) + m; t = Math.min(t, 23 * 60 + 59); return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2); }
+function bulkAuto() {
+  var cid = $('baCust').value, region = $('baRegion').value, tsel = $('baTech').value, n = Math.max(1, Math.min(100, Number($('baN').value) || 8));
+  var start = $('baStart').value || '08:00', step = Math.max(0, Number($('baMin').value) || 0);
+  if (!cid) { toast('בוחרים לקוח.', true); return; }
+  var rowsNow = document.querySelectorAll('#bulkRows .brow');
+  var empty = Array.prototype.filter.call(rowsNow, function (el) { var v = bulkRowVals(el); return !v.tech && !v.cust; });
+  var room = 100 - (rowsNow.length - empty.length);
+  var list = baCands(cid, region).slice(0, Math.min(n, room));
+  if (!list.length) { toast(room ? 'אין סניפים שממתינים לשיבוץ באזור הזה.' : 'כבר יש 100 שורות.', true); return; }
+  var act = techs(true), rr = {}, clock = {}, noTech = 0, html = '';
+  list.forEach(function (s) {
+    var tid = tsel;
+    if (tsel === 'auto') {
+      var pool = act.filter(function (t) { return s.region && String(t.regions || '').split(', ').indexOf(s.region) >= 0; });
+      tid = pool.length ? pool[(rr[s.region] = (rr[s.region] || 0) + 1) % pool.length].id : '';
+    }
+    if (!tid) noTech++;
+    var k = tid || '_', i = clock[k] = (clock[k] === undefined ? 0 : clock[k] + 1);
+    html += bulkRow({ tech: tid, cust: cid, site: s.id, time: step ? addMin(start, i * step) : start, type: 'התקנה', all: true });
+  });
+  empty.forEach(function (el) { el.remove(); });
+  $('bulkRows').insertAdjacentHTML('beforeend', html);
+  bulkCount();
+  $('baRegion').innerHTML = baRegionOpts(cid);
+  toast('נוספו ' + list.length + ' שורות.' + (noTech ? ' ב-' + noTech + ' מהן אין טכנאי לאזור: בוחרים טכנאי בשורה, או מגדירים אזורי עבודה בטכנאים.' : ''), !!noTech);
+}
+
+/* ---------- חוזה עם כמה סניפים ---------- */
+function ctSiteUnits(sid) { return of('Assets', S.cid).filter(function (a) { return a.site_id === sid && a.status !== 'הוסר'; }).length; }
+function ctSitesBoxHtml(sel) {
+  var regs = S.lists.region || [];
+  return '<div class="card soft"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="max-width:220px;margin:0"><span>הצגה לפי אזור</span><select class="in" data-i="ctSiteReg"><option value="">כל האזורים</option>' +
+    regs.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') + '<option value="_none">ללא אזור</option></select></label>' +
+    '<button type="button" class="btn sm" data-a="ctSitesAll" data-v="1">בחירת כל המוצגים</button><button type="button" class="btn sm" data-a="ctSitesAll" data-v="0">ניקוי</button></div>' +
+    '<div class="ct-sites" style="max-height:300px;overflow:auto;margin-top:8px">' + of('Sites', S.cid).map(function (s) {
+      var n = ctSiteUnits(s.id);
+      return '<label class="check ct-site" data-reg="' + esc(s.region || '_none') + '" style="margin:2px 0"><input type="checkbox" name="ct_site" value="' + esc(s.id) + '" data-i="ctSiteChk"' + (sel.indexOf(s.id) >= 0 ? ' checked' : '') + '><span>' + esc(siteLabel(s)) +
+        (s.region ? ' · ' + esc(s.region) : '') + ' <span class="muted small">' + (n ? n + ' מכשירים' : 'בלי מכשירים') + '</span></span></label>';
+    }).join('') + '</div><div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:8px"><span class="small" id="ctSitesCnt"></span><button type="button" class="btn primary sm" data-a="ctFillLines">מילוי טבלת הציוד מהסניפים</button></div>' +
+    '<p class="muted small" style="margin:6px 0 0">הכמויות בטבלה חייבות להתאים למכשירים שרשומים בסניפים שנבחרו. מכשירים מוסיפים בכרטיס הלקוח, או בייבוא מאקסל.</p></div>';
+}
+function ctSelSites() { return Array.prototype.map.call(document.querySelectorAll('#ctSitesBox [name="ct_site"]:checked'), function (x) { return x.value; }); }
+function ctSitesCount() {
+  var el = $('ctSitesCnt'); if (!el) return;
+  var ids = ctSelSites(), u = ids.reduce(function (a, id) { return a + ctSiteUnits(id); }, 0);
+  el.textContent = ids.length ? 'נבחרו ' + ids.length + ' סניפים, ' + u + ' מכשירים' : 'לא נבחרו סניפים';
+}
+function ctFillLines() {
+  var ids = ctSelSites(), want = {}, by = {}, order = [];
+  if (!ids.length) { toast('בוחרים סניפים.', true); return; }
+  ids.forEach(function (x) { want[x] = 1; });
+  of('Assets', S.cid).forEach(function (a) { if (!want[a.site_id] || a.status === 'הוסר' || !a.product_id) return; if (!by[a.product_id]) order.push(a.product_id); by[a.product_id] = (by[a.product_id] || 0) + 1; });
+  if (!order.length) { toast('בסניפים שנבחרו אין מכשירים רשומים.', true); return; }
+  var keep = {};
+  Array.prototype.forEach.call(document.querySelectorAll('#ctRows .ctrow'), function (r) {
+    var pid = r.querySelector('[name="c_prod"]').value, pin = r.querySelector('[name="c_price"]');
+    if (pid && pin.dataset.touched) keep[pid] = { price: pin.value, desc: r.querySelector('[name="c_desc"]').value };
+  });
+  $('ctRows').innerHTML = order.map(function (pid) { return ctRow({ product_id: pid, qty: by[pid], unit_price: keep[pid] ? keep[pid].price : '', service_desc: keep[pid] ? keep[pid].desc : '' }); }).join('');
+  var f = document.querySelector('form[data-form="ct"]');
+  if (f && f.elements.multi_site) f.elements.multi_site.checked = ids.length > 1;
+  ctCalc();
+  toast('הטבלה מולאה: ' + order.map(function (pid) { return by[pid]; }).reduce(function (a, b) { return a + b; }, 0) + ' מכשירים מ-' + ids.length + ' סניפים.');
+}
+
+ACT.impOpen = function () { importForm(S.cid); };
+ACT.impTemplate = function () { impTemplate(); };
+ACT.impCheck = function () { impCheck(); };
+ACT.impGo = function () { impGo(); };
+ACT.roBulk = function () { bulkForm({ cust: S.cid }); };
+ACT.roSt = function (el) { S.rf = S.rf || {}; S.rf.st = el.dataset.v; S.roAll = false; renderKeepScroll(); };
+ACT.roRegion = function (el) { S.rf = S.rf || {}; S.rf.region = el.dataset.v; S.roAll = false; renderKeepScroll(); };
+ACT.roAll = function () { S.roAll = true; renderKeepScroll(); };
+ACT.assetsAll = function () { S.assetsAll = true; renderKeepScroll(); };
+ACT.sfAll = function () { S.sf.all = true; renderKeepScroll(); };
+ACT.bulkAuto = function () { bulkAuto(); };
+ACT.ctSitesAll = function (el) {
+  Array.prototype.forEach.call(document.querySelectorAll('#ctSitesBox .ct-site'), function (lb) { if (!lb.classList.contains('hidden')) lb.querySelector('input').checked = el.dataset.v === '1'; });
+  ctSitesCount();
+};
+ACT.ctFillLines = function () { ctFillLines(); };
+document.addEventListener('change', function (e) {
+  var el = e.target, d = el.dataset || {};
+  if (el.id === 'impFile') { impRead(el.files[0]); el.value = ''; }
+  if (d.i === 'baCust') $('baRegion').innerHTML = baRegionOpts(el.value);
+  if (d.i === 'ctMulti') {
+    var on = el.checked, f = el.form;
+    $('ctSitesBox').classList.toggle('hidden', !on);
+    f.querySelector('.ct-single').classList.toggle('hidden', on);
+    ctSitesCount();
+  }
+  if (d.i === 'ctSiteChk') ctSitesCount();
+  if (d.i === 'ctSiteReg') Array.prototype.forEach.call(document.querySelectorAll('#ctSitesBox .ct-site'), function (lb) { lb.classList.toggle('hidden', !!el.value && lb.dataset.reg !== el.value); });
+  if (d.i === 'rfReg') { S.rf = S.rf || {}; S.rf.region = el.value; S.roAll = false; renderKeepScroll(); }
+  if (d.i === 'sfReg') { S.sf.region = el.value; S.sf.all = false; renderKeepScroll(); }
+});
+document.addEventListener('input', function (e) {
+  var el = e.target, d = el.dataset || {};
+  if (d.i === 'rfQ' || d.i === 'sfQ') {
+    var st = d.i === 'rfQ' ? (S.rf = S.rf || {}) : S.sf, cp = el.selectionStart, key = d.i;
+    st.q = el.value;
+    clearTimeout(ACT._qT); ACT._qT = setTimeout(function () { renderKeepScroll(); var q = document.querySelector('[data-i="' + key + '"]'); if (q) { q.focus(); try { q.setSelectionRange(cp, cp); } catch (x) {} } }, 250);
+  }
+});
+
 var PF = { q: [], busy: false, max: 15 };
 function pfWant(id) { return !!id && !!S.me && !S.loading[id] && S.loaded[id] !== S.ver && !!byId('Customers', id); }
 function prefetch(ids, front) {
