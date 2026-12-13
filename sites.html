@@ -45,7 +45,15 @@ label.check input{width:26px;height:26px;flex:none;margin-top:2px}
 .progress{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
 .progress div{border:2px solid var(--teal);border-radius:16px;padding:20px 24px;font-size:22px;font-weight:700;background:#fff;max-width:420px}
 .hidden{display:none !important}
-details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.more{padding:12px}
+details.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 16px;border:2px solid var(--teal);border-radius:12px;background:var(--teal-soft);font-weight:700;font-size:19px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:hover{background:#d2f0ea}
+details.more summary .go{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:var(--navy);border-radius:10px;padding:6px 14px;font-size:16px}
+details.more summary .go::after{content:'';width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);margin-top:-4px;transition:transform .15s}
+details.more[open] summary .go::after{transform:rotate(135deg);margin-top:4px}
+details.more[open] summary{margin-bottom:12px}
+details.more>p,details.more>label,details.more>.row,details.more>#pasteMsg{margin-right:4px;margin-left:4px}
 /* הטבלה: במחשב שורה אחת לכל כתובת, בטלפון כרטיס לכל כתובת */
 .grid-h,.r{display:grid;grid-template-columns:34px 1.3fr 1.4fr 1fr .7fr 1fr 1fr 1.3fr 64px;gap:6px;align-items:start}
 .grid-h{font-weight:700;font-size:15px;color:var(--muted);padding:0 0 6px;border-bottom:1px solid var(--line);background:#fff}
@@ -154,7 +162,7 @@ function render(d) {
     '<p style="margin:0">ממלאים שורה לכל אתר שבו יותקן הציוד: שם האתר, כתובת, עיר ואיש קשר במקום. חובה: עיר, ושם האתר או הרחוב. בסיום לוחצים "שליחה".</p>' +
     '<p class="small muted" style="margin:6px 0 0">הטיוטה נשמרת בדפדפן הזה. אפשר לחזור לקישור, לתקן ולשלוח שוב עד שנאשר את הרשימה. הקישור בתוקף עד ' + esc(F.expires.split('-').reverse().join('.')) + '.</p>' +
     (F.status === 'התקבל, ממתין לאישור' ? '<div class="note">כבר קיבלנו מכם רשימה' + (F.submitted_at ? ' (' + esc(F.submitted_at.slice(0, 10).split('-').reverse().join('.')) + ')' : '') + '. שליחה נוספת תחליף אותה.</div>' : '') + '</div>';
-  h += '<details class="card more" id="pasteBox"><summary>יש לכם רשימה באקסל? הדבקה או קובץ</summary>' +
+  h += '<details class="card more" id="pasteBox"><summary><span>יש לכם כבר רשימה באקסל? אפשר להדביק אותה או להעלות קובץ</span><span class="go" id="pasteLbl">פתיחה</span></summary>' +
     '<p class="small">מעתיקים מאקסל את הטבלה כולל שורת הכותרות (למשל: שם הסניף, רחוב, עיר, מיקוד, איש קשר, טלפון) ומדביקים כאן. אפשר גם לבחור קובץ CSV. השורות יתווספו לטבלה, ושם אפשר לתקן.</p>' +
     '<label class="f"><span>הדבקה מאקסל</span><textarea class="in" id="pasteText" dir="auto"></textarea></label>' +
     '<label class="f"><span>או קובץ CSV</span><input class="in" type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain"></label>' +
@@ -323,6 +331,7 @@ document.addEventListener('click', function (e) {
   else if (el.id === 'pasteGo') applyPaste($('pasteText').value);
   else if (el.id === 'tplGo') template();
 });
+document.addEventListener('toggle', function (e) { if (e.target.id === 'pasteBox') $('pasteLbl').textContent = e.target.open ? 'סגירה' : 'פתיחה'; }, true);
 document.addEventListener('change', function (e) { if (e.target.id === 'csvFile') { readFile(e.target.files[0]); e.target.value = ''; } });
 document.addEventListener('submit', function (e) { if (e.target.id === 'sendForm') { e.preventDefault(); submit(e.target); } });
 if (!window.__AQ_BLOCKED) start();
