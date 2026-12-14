@@ -43,7 +43,7 @@ a{color:var(--blue-ink)}
 
 /* כותרת וניווט */
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.top-in{max-width:1180px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:60px}
+.top-in{max-width:1600px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:60px}
 .brand{font-weight:700;font-size:21px;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .brand .mark{width:34px;height:34px;border-radius:50%;background:url(favicon.png?v=27) center/100% no-repeat;display:inline-block}
 button.brand{background:none;border:0;color:inherit;font:inherit;font-weight:700;font-size:21px;padding:4px 6px;margin:-4px -6px;border-radius:10px;cursor:pointer;min-height:44px}
@@ -62,7 +62,7 @@ button.brand:hover{background:rgba(255,255,255,.08)}
 .av.big{width:44px;height:44px;font-size:17px}
 .sync{font-size:13px;font-weight:600;color:var(--navy);background:var(--amber-soft);border-radius:999px;padding:2px 10px}
 .mback{position:fixed;inset:0;z-index:40}
-.mbox{position:fixed;top:64px;left:max(16px,calc((100vw - 1180px)/2 + 16px));z-index:41;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(11,29,48,.22);padding:8px}
+.mbox{position:fixed;top:64px;left:max(16px,calc((100vw - 1600px)/2 + 16px));z-index:41;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(11,29,48,.22);padding:8px}
 .mhead{display:flex;gap:12px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line2);margin-bottom:6px}
 .mi{display:block;width:100%;text-align:right;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:52px;color:var(--ink)}
 .mi:hover,.mi:focus-visible{background:var(--surface)}
@@ -117,7 +117,7 @@ button.brand:hover{background:rgba(255,255,255,.08)}
 .presence{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue-ink);font-size:14px;font-weight:600}
 .presence .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .stale-warn{background:var(--amber-soft);border:1.5px solid #d4a017;border-radius:12px;padding:12px 14px;margin:0 0 16px;color:#4d3500}
-main{max-width:1180px;margin:0 auto;padding:var(--s5) 24px 48px}
+main{max-width:1600px;margin:0 auto;padding:var(--s5) 24px 48px}
 
 /* טיפוגרפיה */
 h1{font-size:26px;margin:0 0 var(--s1);line-height:1.25;font-weight:700}
@@ -481,6 +481,19 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
   .tabs button.on .cnt{background:var(--teal);color:var(--navy)}
   .sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* סבב 27: מותאם מחשב ועברית. כותרות ופעולות צמודות לימין, ותוכן רחב יותר במסך גדול. */
+@media (min-width:1280px){main{padding-inline:32px}.top-in{padding-inline:32px}.modal .box{max-width:840px}}
+.ph{justify-content:flex-start;column-gap:28px}
+.ph>:first-child{min-width:0}
+.line:has(>h2),.line:has(>h3){justify-content:flex-start;column-gap:20px}
+.row.end{justify-content:flex-start}
+.agrp>summary{padding-inline-end:14px!important;padding-inline-start:34px!important}
+.agrp>summary::after{content:'◂';inset-inline-end:auto;inset-inline-start:12px}
+.agrp[open]>summary::after{content:'▾'}
+.line>.row .btn.primary,.ph>.row .btn.primary,.row.end>.btn.primary{order:-1}
+@media (min-width:761px){.kpis{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}}
+.kpi .v.long{font-size:24px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -1546,7 +1559,7 @@ VIEWS.list = function () {
 /* ---------- רכיבי גרף: SVG שנכתב בקוד. צבע אחד לכל הגרפים, ערך בקצה העמודה, טקסט בצבעי טקסט ---------- */
 var CH = '#1a73c8';
 function kpi(label, value, k, hint, alert, v) {
-  return '<button class="kpi' + (alert ? ' alert' : '') + '" data-a="drill" data-k="' + k + '"' + (v ? ' data-v="' + esc(v) + '"' : '') + ' aria-label="' + esc(label + ': ' + value + '. הצגת הרשימה') + '"><span class="lb">' + esc(label) + '</span><span class="v">' + esc(value) + '</span>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</button>';
+  return '<button class="kpi' + (alert ? ' alert' : '') + '" data-a="drill" data-k="' + k + '"' + (v ? ' data-v="' + esc(v) + '"' : '') + ' aria-label="' + esc(label + ': ' + value + '. הצגת הרשימה') + '"><span class="lb">' + esc(label) + '</span><span class="v' + (String(value).length > 7 ? ' long' : '') + '">' + esc(value) + '</span>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</button>';
 }
 function hbars(title, cap, items, k) {
   var max = 1, total = 0;
