@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air-Qualitee: ניהול לקוחות</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" href="favicon.png?v=27">
 <meta name="referrer" content="no-referrer">
 <!-- חיבור מוקדם לשרת ה-API (כולל ההפניה ל-googleusercontent) ולגופנים. הגופן לא חוסם את הציור הראשון: עד שהוא נטען מוצג Arial. -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -36,11 +36,16 @@ a{color:var(--blue-ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* מסך פתיחה */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fff 0,#fff 30%,#d9ecfb 100%);pointer-events:none;transition:opacity .4s ease}
+#splash.out{opacity:0}
+#splash canvas{width:min(320px,80vw);height:min(320px,80vw)}
+
 /* כותרת וניווט */
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .top-in{max-width:1180px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:60px}
 .brand{font-weight:700;font-size:21px;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:10px}
-.brand .mark{width:34px;height:34px;border-radius:9px;background:#fff url(favicon.png) center/88% no-repeat;display:inline-block}
+.brand .mark{width:34px;height:34px;border-radius:50%;background:url(favicon.png?v=27) center/100% no-repeat;display:inline-block}
 button.brand{background:none;border:0;color:inherit;font:inherit;font-weight:700;font-size:21px;padding:4px 6px;margin:-4px -6px;border-radius:10px;cursor:pointer;min-height:44px}
 button.brand:hover{background:rgba(255,255,255,.08)}
 .brand b{color:var(--teal)}
@@ -418,7 +423,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .forgot-hint{margin:10px 0 14px}
 .auth .card{padding:var(--s5)}
 .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:var(--s4)}
-.auth-brand .mark{width:48px;height:48px;border-radius:12px;background:#fff url(favicon.png) center/88% no-repeat;box-shadow:0 0 0 1px var(--line)}
+.auth-brand .mark{width:48px;height:48px;border-radius:50%;background:url(favicon.png?v=27) center/100% no-repeat}
 .pw{position:relative;display:block}
 .pw input{padding-left:112px}
 .pw-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:var(--surface);color:var(--navy);font-weight:600;font-size:15px;cursor:pointer}
@@ -479,6 +484,53 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><canvas id="splashC" width="320" height="320"></canvas></div>
+<script>
+/* מסך פתיחה: לוגו המייל המונפש. מוצג בפתיחה הראשונה של הלשונית (רענון לא מציג שוב), לא חוסם לחיצות, ונעלם כשהמערכת מוכנה. */
+(function () {
+  var el = document.getElementById('splash'), first = true;
+  try { first = !sessionStorage.getItem('aq_splash'); sessionStorage.setItem('aq_splash', '1'); } catch (e) {}
+  if (!first || !el) { if (el) el.parentNode.removeChild(el); return; }
+  var cv = document.getElementById('splashC'), x = cv.getContext && cv.getContext('2d');
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), S = 320, C = S / 2, t0 = Date.now(), raf = 0, gone = false;
+  if (x) { cv.width = cv.height = S * dpr; x.scale(dpr, dpr); }
+  var img = new Image(); img.src = 'aq-mark.png?v=27';
+  var parts = [0, 1, 2, 3, 4, 5].map(function (i) { return { a: i * Math.PI / 3 + 0.3, ph: i / 6 }; });
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function draw(t) {
+    x.clearRect(0, 0, S, S);
+    for (var k = 0; k < 3; k++) {
+      var ph = (t + k / 3) % 1, ang = -Math.PI * 0.5 + k * 2.1 + ph * Math.PI * 1.2, r = 150 - ph * 30;
+      x.strokeStyle = 'rgba(' + Math.round(lerp(27, 22, ph)) + ',' + Math.round(lerp(116, 179, ph)) + ',' + Math.round(lerp(214, 154, ph)) + ',' + (0.5 * Math.sin(ph * Math.PI)).toFixed(3) + ')';
+      x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(C, C, r, ang, ang + 0.9); x.stroke();
+    }
+    parts.forEach(function (p) {
+      var ph = (t + p.ph) % 1, r = lerp(148, 88, ph), a = p.a + ph * 1.6, m = Math.min(1, ph * 1.4);
+      x.fillStyle = 'rgb(' + Math.round(lerp(150, 60, m)) + ',' + Math.round(lerp(156, 211, m)) + ',' + Math.round(lerp(166, 176, m)) + ')';
+      x.globalAlpha = ph < 0.85 ? 1 : (1 - ph) / 0.15;
+      x.beginPath(); x.arc(C + r * Math.cos(a), C + r * Math.sin(a), lerp(6.5, 3.5, ph), 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+    });
+    var ring;
+    if (x.createConicGradient) { ring = x.createConicGradient(t * Math.PI * 2, C, C); ring.addColorStop(0, '#1B74D6'); ring.addColorStop(0.33, '#16B39A'); ring.addColorStop(0.66, '#3CD3B0'); ring.addColorStop(1, '#1B74D6'); }
+    else { ring = x.createLinearGradient(C - 100, C, C + 100, C); ring.addColorStop(0, '#1B74D6'); ring.addColorStop(1, '#3CD3B0'); }
+    x.fillStyle = ring; x.beginPath(); x.arc(C, C, 100, 0, Math.PI * 2); x.fill();
+    x.shadowColor = 'rgba(27,116,214,.25)'; x.shadowBlur = 12; x.fillStyle = '#fff'; x.beginPath(); x.arc(C, C, 89, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
+    if (img.complete && img.naturalWidth) { var w = 125, h = w * img.naturalHeight / img.naturalWidth; x.drawImage(img, C - w / 2, C - h / 2, w, h); }
+  }
+  function loop() { if (gone) return; draw(still ? 0 : ((Date.now() - t0) % 2400) / 2400); raf = requestAnimationFrame(loop); }
+  function hide() {
+    if (gone) return; gone = true; cancelAnimationFrame(raf);
+    el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+  }
+  /* נעלם אחרי 1.6 שניות לפחות, כשהמסך הבא מוכן (לא בטעינה), ולכל היותר אחרי 6 שניות */
+  function check() {
+    var dt = Date.now() - t0, ready = typeof window.S === 'object' && window.S && window.S.view && window.S.view !== 'boot';
+    if ((ready && dt > 1600) || dt > 6000) hide(); else setTimeout(check, 150);
+  }
+  if (x) loop(); setTimeout(check, 150);
+})();
+</script>
 <header class="top">
   <div class="top-in">
     <button type="button" class="brand" data-a="brandHome" aria-label="Air-Qualitee: מעבר לדף הראשי"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></button>
