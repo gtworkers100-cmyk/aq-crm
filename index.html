@@ -341,6 +341,17 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .sk-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s3);margin:var(--s4) 0}
 .sk-kpi{height:96px;margin:0}
 .linkbtn{background:none;border:0;padding:0;color:var(--blue-ink);text-decoration:underline;cursor:pointer;font:inherit}
+.stk-list{display:flex;flex-direction:column;gap:8px;margin-bottom:var(--s3)}
+.stk-row{display:flex;align-items:stretch;gap:10px;padding:0;margin:0;overflow:hidden}
+.stk-ck{display:flex;align-items:center;padding:0 0 0 4px;padding-inline-start:14px;cursor:pointer}
+.stk-ck input{width:22px;height:22px}
+.stk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:right;background:none;border:0;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.stk-main:hover{background:var(--surface)}
+.stk-main .line{gap:8px}
+.stk-prow{padding:8px 0;border-bottom:1px solid var(--line2)}
+.stk-prow:last-child{border-bottom:0}
+.stk-low{color:var(--red)}
+.stk-mv{padding:10px 14px;margin-bottom:6px}
 .forgot{margin:-4px 0 12px;text-align:left}
 .forgot-hint{margin:10px 0 14px}
 .auth .card{padding:var(--s5)}
@@ -424,6 +435,7 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 <div id="busy" class="busy hidden"><div id="busyText">השמירה מתבצעת...</div></div>
 
 <script src="config.js"></script>
+<script src="scan.js"></script>
 <script>
 /* הגנה מהטמעה: הדף לא פועל בתוך מסגרת של אתר אחר. מוצג קישור לפתיחה בחלון מלא (לחיצה נדרשת בדפדפנים חדשים),
    ובמקביל נעשה ניסיון לעבור לחלון הראשי. הטעינה נעצרת, כך שהמערכת עצמה לא רצה בתוך המסגרת. */
@@ -538,7 +550,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 24;
+var APP_VERSION = 25;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -868,6 +880,8 @@ function openCustomer(id, tab) {
 /* כפתור "חזרה" שבראש המסך: עלייה אחת במבנה המסכים */
 function upTarget() {
   if (S.view === 'customer') return S.from || 'customers';
+  if (S.view === 'labels') return (S.labels && S.labels.from === 'customer' && S.cid) ? 'customer' : (S.labels && S.labels.from) || 'stock';
+  if (S.view === 'scan') return 'stock';
   return 'home';
 }
 function backBar() { return '<button class="back" data-a="up">' + ICON.back + '<span>חזרה</span></button>'; }
@@ -893,6 +907,7 @@ function hashOf(st) {
   if (st.v === 'customer') return '/customer/' + e(st.cid) + (st.tab && st.tab !== 'details' ? '/' + e(st.tab) : '');
   if (st.v === 'wizard') return '/new' + (st.ws > 0 ? '/' + (st.ws + 1) : '');
   if (st.v === 'list' && st.d) return '/list/' + e(st.d.k || '') + (st.d.v ? '/' + e(st.d.v) : '');
+  if (st.v === 'scan' && st.d) return '/scan/' + e(st.d.code || '');
   return ROUTES[st.v] || '/';
 }
 function routeFromHash() {
@@ -901,6 +916,7 @@ function routeFromHash() {
   if (p[0] === 'customer' && /^CUS-\d+$/.test(p[1] || '')) { st.v = 'customer'; st.cid = p[1]; st.tab = TABS.some(function (t) { return t[0] === p[2]; }) ? p[2] : 'details'; }
   else if (p[0] === 'new') { st.v = 'wizard'; st.ws = Math.max(0, (parseInt(p[1], 10) || 1) - 1); }
   else if (p[0] === 'list' && p[1]) { st.v = 'list'; st.d = { k: p[1], v: p[2] || '' }; }
+  else if (p[0] === 'scan' && p[1]) { st.v = 'scan'; st.d = { code: String(p[1]).slice(0, 20) }; }
   else if (p[0] === 'settings') st.v = 'users';
   else Object.keys(ROUTES).forEach(function (k) { if (ROUTES[k] === '/' + p[0] && p[0]) st.v = k; });
   return st;
@@ -1008,6 +1024,7 @@ function renderNav() {
   var items = S.perm.agent ? [['home', 'הלקוחות שלי'], ['contracts', 'חוזים']] : [['home', 'בית'], ['customers', 'לקוחות']];
   if (S.perm.jobs) items.push(['jobs', 'עבודות'], ['contracts', 'חוזים']);
   if (S.perm.edit.indexOf('Customers') >= 0) items.push(['wizard', 'לקוח חדש']);
+  if (!S.perm.agent) items.push(['stock', 'מלאי']);
   if (S.perm.products) items.push(['products', 'מוצרים']);
   if (S.perm.exportAll) items.push(['export', 'ייצוא']);
   var cur = S.view === 'customer' ? (S.from === 'home' || S.from === 'list' ? 'home' : 'customers') : S.view === 'list' ? 'home' : S.view;
@@ -1019,7 +1036,7 @@ function renderNav() {
   var b = S.perm.agent ? [['home', 'לקוחות', ICON.list], ['contracts', 'חוזים', ICON.plus]] : [['home', 'בית', ICON.home], ['customers', 'לקוחות', ICON.list]];
   if (S.perm.jobs) b.push(['jobs', 'עבודות', ICON.truck]);
   if (S.perm.edit.indexOf('Customers') >= 0) b.push(['wizard', 'לקוח חדש', ICON.plus]);
-  var moreOn = ['account', 'users', 'products', 'export', 'contracts'].indexOf(S.view) >= 0;
+  var moreOn = ['account', 'users', 'products', 'export', 'contracts', 'stock', 'scan', 'labels'].indexOf(S.view) >= 0;
   $('bottom').innerHTML = b.map(function (i) { return '<button data-a="nav" data-v="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '">' + i[2] + '<span>' + i[1] + '</span></button>'; }).join('') +
     '<button data-a="menu" class="' + (moreOn ? 'on' : '') + '" aria-haspopup="menu">' + ICON.menu + '<span>עוד</span></button>';
   $('bottom').classList.remove('hidden');
@@ -1031,6 +1048,7 @@ function openMenu() {
   if (S.me.role === 'מנהל' || S.me.role === 'משרד') items.push(['technicians', 'טכנאים', 'רשימת הטכנאים ומכשירים מחוברים']);
   var mob = [];
   if (S.perm.jobs && !S.perm.agent) mob.push(['contracts', 'חוזים', 'כל החוזים, יצירה ושליחה לחתימה']);
+  if (!S.perm.agent) mob.push(['stock', 'מלאי וסריקה', 'מכשירים, חלקים, מדבקות וסריקת QR']);
   if (S.perm.products) mob.push(['products', 'מוצרים', 'קטלוג המוצרים']);
   if (S.perm.exportAll) mob.push(['export', 'ייצוא נתונים', 'גיבוי וקבצי CSV']);
   var li = function (i, cls) { return '<button role="menuitem" class="mi' + (cls || '') + '" data-a="nav" data-v="' + i[0] + '"><b>' + i[1] + '</b><span>' + i[2] + '</span></button>'; };
@@ -1239,6 +1257,20 @@ VIEWS.guide = function () {
       ['אזורים', 'לכל סניף מוגדר אזור (צפון, חיפה והקריות, שרון, מרכז, שפלה, ירושלים, דרום). האזור נקבע לפי העיר, וניתן לשנותו בעריכת הסניף.'],
       ['לשונית "התקדמות"', 'מציגה את מספר המכשירים שהותקנו מתוך הסך הכולל, לפי אזור ולפי סניף, וכוללת את הכפתור "שיבוץ התקנות לפי אזור".']
     ]);
+    if (!P.agent) h += sec('מלאי, מדבקות וסריקה', [
+      ['מסך "מלאי"', 'בתפריט (בטלפון: "עוד"). מציג היכן נמצא כל מכשיר: במחסן, ברכב של טכנאי, בתיקון אצל ספק או אצל לקוח, ואת מצבו. הסינון "דורש טיפול" מציג מכשירים תקולים ומכשירים שמועד הטיפול שלהם מגיע בתוך 30 יום.'],
+      ['מדבקה לכל מכשיר', 'לכל מכשיר קוד קבוע (למשל AQ-00012) ומדבקת QR. הסריקה פותחת את כרטיס המכשיר: מיקום, מצב, טיפולים אחרונים ותנועות. סריקה במצלמה הרגילה של הטלפון פותחת את הכרטיס במערכת, לאחר כניסה.'],
+      ['סריקה במערכת', '"סריקת מדבקה" במסך "מלאי" פותחת את המצלמה. כאשר אין מצלמה או שהסריקה אינה מצליחה, ניתן להקליד את הקוד או את המספר בלבד.']
+    ].concat(role === 'מנהל' || role === 'משרד' ? [
+      ['קליטה למלאי', '"קליטה למלאי" ← מוצר, כמות ומקום. לכל מכשיר נפתחת רשומה עם קוד מדבקה, ובסיום מופיע "הדפסת המדבקות". חלק או פריט מתכלה מתווסף כמות למקום שנבחר.'],
+      ['הדפסת מדבקות', 'דף A4 של 24 מדבקות (70 על 37 מ"מ). בחלון ההדפסה יש לבחור גודל 100% וללא שוליים. מדבקות למכשירים שכבר מותקנים: כרטיס הלקוח ← מכשירים ← "מדבקות למכשירים". הטכנאי מדביק אותן בביקור הבא.'],
+      ['העברה ומצב', 'במסך "מלאי" מסמנים מכשירים ובוחרים פעולה: העברה למקום אחר, סימון תקול או תקין, הדפסת מדבקות או הוצאה מהמלאי (עם סיבה). העברה למקום מסוג "תיקון אצל ספק" מסמנת את המכשיר "בתיקון".'],
+      ['הוצאה מלקוח', 'כרטיס הלקוח ← מכשירים ← "הוצאה למלאי". המכשיר מסומן "הוסר" אצל הלקוח, ונרשם במקום שנבחר עם אותה מדבקה.'],
+      ['חלקים', 'לשונית "חלקים": כמות לכל מקום. "עדכון כמות" מאפשר הוספה, הורדה (עם סיבה), ספירה, העברה בין מקומות וכמות מינימום. כמות מתחת למינימום מסומנת באדום.'],
+      ['מקומות', 'לשונית "מקומות": מחסנים, רכבי טכנאים וספקי תיקון. לכל טכנאי מומלץ להגדיר רכב, כדי שהחלקים שהוא מחליף בטיפול ירדו מהמלאי שלו.'],
+      ['אצל הטכנאי', 'בדו"ח ההתקנה הטכנאי סורק את המדבקה של כל מכשיר שהתקין, והמכשיר עובר מהמלאי ללקוח. בדו"ח שירות הוא יכול לסמן "המכשיר הוחלף" ולסרוק את המכשיר החדש (הישן עובר לרכב שלו ומסומן "תקול"), ולרשום חלקים שהוחלפו.'],
+      ['תנועות', 'כל קליטה, העברה, התקנה, החלפה וצריכת חלקים נרשמת בלשונית "תנועות" ובכרטיס המכשיר, עם התאריך ושם המבצע.']
+    ] : []));
     h += sec('סריקה והעלאת מסמכים', [
       ['הוספת מסמך', 'בכרטיס הלקוח, בלשונית "מסמכים", בוחרים "הוספת מסמך".'],
       ['סריקה במצלמה', '"צילום עמוד" לכל עמוד, או "בחירה מהגלריה". ניתן לסובב עמודים, למחוק אותם ולשנות את סדרם. העמודים מאוחדים לקובץ PDF אחד.'],
@@ -1777,7 +1809,7 @@ TAB_VIEWS.sites = function (c) {
   return h;
 };
 TAB_VIEWS.assets = function (c) {
-  var h = '<div class="line"><h2>מכשירים</h2>' + addBtn('Assets', 'מכשיר חדש') + '</div>';
+  var h = '<div class="line"><h2>מכשירים</h2><span class="row">' + (canStockUi() && of('Assets', c.id).length ? '<button class="btn sm" data-a="lblCust">' + ICON.qr + ' מדבקות למכשירים</button>' : '') + addBtn('Assets', 'מכשיר חדש') + '</span></div>';
   var list = of('Assets', c.id), allA = list.length;
   if (!list.length) h += '<div class="card soft muted">אין מכשירים.</div>';
   /* סבב 22: לקוח עם מאות מכשירים: 60 הראשונים, וכפתור להצגת כולם */
@@ -1787,9 +1819,10 @@ TAB_VIEWS.assets = function (c) {
     var keys = ['ownership_model', 'install_date', 'next_service_date', 'contract_end', 'warranty_end', 'serial_number'];
     if (S.perm.prices) keys.splice(1, 0, a.ownership_model === 'קנייה' ? 'purchase_price' : 'monthly_price');
     h += '<div class="card"><div class="line"><h3>' + esc(a.product_name || 'מכשיר') + '</h3>' + chip(a.status) + '</div>' +
-      '<div class="meta">' + esc(a.id) + ' · ' + esc(siteLabel(byId('Sites', a.site_id))) + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + '</div>' +
+      '<div class="meta">' + (a.label_code ? '<button class="linkbtn" data-a="scanGo" data-v="' + esc(a.label_code) + '"><bdi class="ltr">' + esc(a.label_code) + '</bdi></button> · ' : '') + esc(a.id) + ' · ' + esc(siteLabel(byId('Sites', a.site_id))) + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + '</div>' +
       dqLine(a) + kvHtml('Assets', a, keys) +
       '<div class="row end" style="margin-top:10px">' + editBtn('Assets', a.id) +
+      (canStockUi() && a.status !== 'הוסר' ? '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה למלאי</button>' : '') +
       (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') + '</div></div>';
   });
   return h + '</div>' + (allA > list.length ? '<button class="btn" data-a="assetsAll">הצגת כל ' + allA + ' המכשירים</button>' : '');
@@ -3576,6 +3609,7 @@ var ACT = {
     if (v === 'chpw') v = 'account';
     if (v === 'wizard' && !S.wiz) wizInit();
     if (v === 'users') S.users = null;
+    if (v === 'stock' && S.stk) loadStock();
     go(v);
   },
   affToggle: function (el) {
@@ -4738,6 +4772,7 @@ function applyChanges(r) {
   var mine = ch.filter(function (x) { return open && x.c === open; });
   var others = mine.filter(function (x) { return x.by && x.by !== me; });
   var jobsHit = full || ch.some(function (x) { return x.e === 'Jobs'; });
+  if (S.stk && (full || ch.some(function (x) { return ['Assets', 'Stock', 'Movements', 'Locations'].indexOf(x.e) >= 0; }))) { if (S.view === 'stock' && !modalOpen()) loadStock(); else S.stk = null; }
   boot(true).then(function () {
     if (S.view === 'jobs' && jobsHit) loadBoard(true);
     if (open && (full || mine.length)) {
@@ -4772,6 +4807,426 @@ function showPresence(list) {
   SYNC.viewers = list;
   if (!same && $('presence')) $('presence').innerHTML = presenceHtml();
 }
+/* ======================= סבב 25: מלאי, מדבקות וסריקה =======================
+   מסך "מלאי": מכשירים (איפה כל מכשיר נמצא ומה מצבו), חלקים (כמות לכל מקום), תנועות ומקומות.
+   מדבקות QR נוצרות כאן (vendor/qrcode.min.js) ומודפסות על דף A4 של 24 מדבקות. סריקה: scan.js. */
+ROUTES.stock = '/stock';
+ROUTES.labels = '/labels';
+ICON.qr = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>';
+var STK_STOCK = ['במלאי', 'תקול', 'בתיקון'];
+var STK_PAGE = 100, STK_QT = 0;
+function canStockUi() { return !!S.me && (S.me.role === 'מנהל' || S.me.role === 'משרד'); }
+function stockSeeUi() { return !!S.me && !S.perm.agent; }
+function loadScript(src) {
+  return new Promise(function (ok, no) {
+    if (loadScript.done && loadScript.done[src]) { ok(); return; }
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () { loadScript.done = loadScript.done || {}; loadScript.done[src] = 1; ok(); };
+    s.onerror = function () { no({ message: 'רכיב ההדפסה לא נטען. יש לבדוק את החיבור ולנסות שנית.' }); };
+    document.head.appendChild(s);
+  });
+}
+function loadStock() {
+  if (S.stkLoading) return S.stkLoading;
+  S.stkErr = '';
+  S.stkLoading = api('stockBoard', {}).then(function (r) {
+    S.stk = r; S.stkLoading = null;
+    if (S.view === 'stock' && !modalOpen()) renderKeepScroll();
+    return r;
+  }).catch(function (e) { S.stkLoading = null; S.stkErr = errText(e); if (S.view === 'stock') renderKeepScroll(); });
+  return S.stkLoading;
+}
+function stkLoc(id) { var l = (S.stk && S.stk.locations) || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+function stkLocs(activeOnly) { return ((S.stk && S.stk.locations) || []).filter(function (l) { return !activeOnly || l.active !== 'לא'; }); }
+function stkLocOptions(sel, activeOnly, skip) {
+  return stkLocs(activeOnly).filter(function (l) { return l.id !== skip; }).map(function (l) {
+    return '<option value="' + esc(l.id) + '"' + (l.id === sel ? ' selected' : '') + '>' + esc(l.name) + ' (' + esc(l.loc_type) + ')</option>';
+  }).join('');
+}
+function stkFilter() { S.skf = S.skf || { where: 'stock', loc: '', pid: '', q: '' }; return S.skf; }
+function stkUnits() {
+  var f = stkFilter(), q = String(f.q || '').trim().toLowerCase(), soon = plusDaysFrom(S.stk.today, 30);
+  return S.stk.units.filter(function (u) {
+    var inStock = !u.cid;
+    if (f.where === 'stock' && !inStock) return false;
+    if (f.where === 'customers' && inStock) return false;
+    if (f.where === 'service' && !(u.st === 'תקול' || (u.cid && u.next && u.next <= soon))) return false;
+    if (f.loc && u.loc !== f.loc) return false;
+    if (f.pid && u.pid !== f.pid) return false;
+    if (q && [u.code, u.id, u.serial, u.cust, u.site, u.city, u.product].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function stkSel() { S.stkSel = S.stkSel || {}; return S.stkSel; }
+VIEWS.stock = function () {
+  if (!stockSeeUi()) return backBar() + '<div class="err-box">אין הרשאה למסך זה.</div>';
+  var h = backBar() + '<div class="ph"><div><h1>מלאי</h1><div class="sub">איפה נמצא כל מכשיר, מה מצבו, ואילו חלקים יש בכל מקום.</div></div><div class="row">' +
+    '<button class="btn primary" data-a="scanOpen">' + ICON.qr + ' סריקת מדבקה</button>' +
+    (canStockUi() ? '<button class="btn" data-a="stkReceive">' + ICON.plus + ' קליטה למלאי</button>' : '') + '</div></div>';
+  if (!S.stk) {
+    if (!S.stkLoading && !S.stkErr) setTimeout(loadStock, 0);
+    return h + (S.stkErr ? '<div class="err-box">' + esc(S.stkErr) + '</div><button class="btn" data-a="stkReload">ניסיון נוסף</button>' : '<div class="skel" style="height:96px"></div><div class="skel" style="height:240px"></div>');
+  }
+  var K = S.stk, tab = S.stab || 'units';
+  var stockU = K.units.filter(function (u) { return !u.cid; }), atCust = K.units.length - stockU.length;
+  var soon = plusDaysFrom(K.today, 30), svc = K.units.filter(function (u) { return u.st === 'תקול' || (u.cid && u.next && u.next <= soon); }).length;
+  var low = K.stock.filter(function (s) { return s.min_qty !== '' && s.qty < s.min_qty; });
+  var kpi = function (lb, v, hint, a, val, alert) { return '<button class="kpi' + (alert ? ' alert' : '') + '" data-a="' + a + '" data-v="' + esc(val) + '"><span class="lb">' + lb + '</span><span class="v">' + v + '</span><span class="hint">' + hint + '</span></button>'; };
+  h += '<div class="kpis">' + kpi('במלאי', stockU.filter(function (u) { return u.st === 'במלאי'; }).length, 'מכשירים תקינים במחסנים וברכבים', 'stkKpi', 'stock') +
+    kpi('אצל לקוחות', atCust, 'מכשירים רשומים אצל לקוחות', 'stkKpi', 'customers') +
+    kpi('דורש טיפול', svc, 'תקולים, וטיפול בתוך 30 יום', 'stkKpi', 'service', svc > 0) +
+    kpi('חלקים מתחת למינימום', low.length, 'לפי כמות המינימום שהוגדרה', 'stkTab', 'parts', low.length > 0) + '</div>';
+  var tabs = [['units', 'מכשירים', K.units.length], ['parts', 'חלקים', K.stock.length], ['moves', 'תנועות', ''], ['locs', 'מקומות', K.locations.length]];
+  h += '<div class="tabs" role="tablist">' + tabs.map(function (t) {
+    return '<button role="tab" data-a="stkTab" data-v="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[2] !== '' ? '<span class="cnt">' + t[2] + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+  if (tab === 'parts') return h + stkPartsHtml();
+  if (tab === 'moves') return h + stkMovesHtml();
+  if (tab === 'locs') return h + stkLocsHtml();
+  return h + stkUnitsHtml();
+};
+function stkUnitsHtml() {
+  var K = S.stk, f = stkFilter(), list = stkUnits(), sel = stkSel(), can = canStockUi();
+  var prods = K.items.filter(function (p) { return p.unit; });
+  var h = '<div class="fbar"><select class="in" style="width:auto" data-sk="where" aria-label="איפה">' +
+    [['stock', 'במלאי (מחסנים, רכבים ותיקון)'], ['customers', 'אצל לקוחות'], ['service', 'דורש טיפול'], ['all', 'כל המכשירים']].map(function (o) { return '<option value="' + o[0] + '"' + (f.where === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+    (f.where === 'stock' || f.where === 'all' ? '<select class="in" style="width:auto" data-sk="loc" aria-label="מקום"><option value="">כל המקומות</option>' + stkLocOptions(f.loc) + '</select>' : '') +
+    '<select class="in" style="width:auto" data-sk="pid" aria-label="מוצר"><option value="">כל המוצרים</option>' + prods.map(function (p) { return '<option value="' + esc(p.id) + '"' + (f.pid === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' +
+    '<input class="in" style="flex:1;min-width:180px" data-sk="q" value="' + esc(f.q) + '" placeholder="חיפוש: קוד, מספר יצרן, לקוח או עיר" aria-label="חיפוש מכשיר"></div>';
+  var nSel = Object.keys(sel).length;
+  if (can && nSel) {
+    h += '<div class="card soft" style="position:sticky;top:64px;z-index:5"><div class="line"><b>נבחרו ' + nSel + ' מכשירים</b><button class="btn sm" data-a="stkSelNone">ניקוי הבחירה</button></div><div class="row" style="margin-top:8px">' +
+      '<button class="btn sm primary" data-a="stkBulk" data-v="move">העברה למקום אחר</button><button class="btn sm" data-a="stkBulk" data-v="labels">' + ICON.qr + ' הדפסת מדבקות</button>' +
+      '<button class="btn sm" data-a="stkBulk" data-v="faulty">סימון תקול</button><button class="btn sm" data-a="stkBulk" data-v="ok">סימון תקין</button>' +
+      '<button class="btn sm danger" data-a="stkBulk" data-v="writeoff">הוצאה מהמלאי</button></div></div>';
+  }
+  if (!list.length) return h + '<div class="empty">' + (K.units.length ? 'לא נמצאו מכשירים לפי הסינון.' : 'עדיין אין מכשירים במערכת.') + (can && f.where === 'stock' ? '<div style="margin-top:10px"><button class="btn primary" data-a="stkReceive">' + ICON.plus + ' קליטה למלאי</button></div>' : '') + '</div>';
+  var all = list.length, shown = S.skAll ? list : list.slice(0, STK_PAGE);
+  var stockShown = shown.filter(function (u) { return !u.cid; });
+  h += '<div class="line" style="margin:6px 0"><span class="muted small">' + all + ' מכשירים</span>' +
+    (can && stockShown.length ? '<button class="btn sm" data-a="stkSelAll">בחירת כל המוצגים במלאי</button>' : '') + '</div><div class="stk-list">';
+  shown.forEach(function (u) {
+    var where = u.cid ? esc(u.cust) + (u.site ? ' · ' + esc(u.site) : '') + (u.city ? ', ' + esc(u.city) : '') : esc(u.where);
+    var due = u.cid && u.next ? (u.next < S.stk.today ? '<span class="chip r">טיפול באיחור: ' + esc(fmtDate(u.next)) + '</span>' : u.next <= plusDaysFrom(S.stk.today, 30) ? '<span class="chip a">טיפול: ' + esc(fmtDate(u.next)) + '</span>' : '<span class="muted small">טיפול הבא: ' + esc(fmtDate(u.next)) + '</span>') : '';
+    h += '<div class="card stk-row">' + (can && !u.cid ? '<label class="stk-ck"><input type="checkbox" data-skid="' + esc(u.id) + '"' + (sel[u.id] ? ' checked' : '') + ' aria-label="בחירת ' + esc(u.code || u.id) + '"></label>' : '') +
+      '<button class="stk-main" data-a="scanGo" data-v="' + esc(u.code || u.id) + '"><span class="line"><b><bdi class="ltr">' + esc(u.code || 'ללא מדבקה') + '</bdi> · ' + esc(u.product) + '</b>' + chip(u.st) + '</span>' +
+      '<span class="meta">' + (u.cid ? 'אצל לקוח: ' : 'מקום: ') + where + (u.serial ? ' · מספר יצרן <bdi class="ltr">' + esc(u.serial) + '</bdi>' : '') + '</span>' + (due ? '<span>' + due + '</span>' : '') + '</button></div>';
+  });
+  h += '</div>';
+  if (all > shown.length) h += '<button class="btn" data-a="stkAll">הצגת כל ' + all + ' המכשירים</button>';
+  return h;
+}
+function stkPartsHtml() {
+  var K = S.stk, can = canStockUi(), parts = K.items.filter(function (p) { return !p.unit; });
+  var h = can ? '<div class="row end" style="margin-bottom:8px"><button class="btn primary sm" data-a="stkPart">' + ICON.plus + ' עדכון כמות</button></div>' : '';
+  if (!parts.length) return h + '<div class="empty">אין בקטלוג חלקים או פריטים מתכלים. ניתן להוסיף אותם במסך "מוצרים" (סוג פריט: מתכלה או חלק חילוף).</div>';
+  var low = K.stock.filter(function (s) { return s.min_qty !== '' && s.qty < s.min_qty; });
+  if (low.length) h += '<div class="note-box"><b>מתחת לכמות המינימום:</b> ' + low.map(function (s) { var l = stkLoc(s.location_id); return esc(s.product) + ' ב' + esc(l ? l.name : '') + ' (' + s.qty + ' מתוך ' + s.min_qty + ')'; }).join(' · ') + '</div>';
+  var locs = stkLocs(false);
+  if (!K.stock.length) h += '<div class="empty">עדיין לא נקלטו חלקים. "עדכון כמות" ← הוספה, כדי לקלוט חלקים למחסן.</div>';
+  locs.forEach(function (l) {
+    var rowsL = K.stock.filter(function (s) { return s.location_id === l.id; });
+    if (!rowsL.length) return;
+    h += '<div class="card"><div class="line"><h3>' + esc(l.name) + '</h3>' + chip(l.loc_type) + '</div><div class="stk-parts">' + rowsL.map(function (s) {
+      var isLow = s.min_qty !== '' && s.qty < s.min_qty;
+      return '<div class="line stk-prow"><span><b>' + esc(s.product) + '</b>' + (s.min_qty !== '' ? ' <span class="muted small">מינימום ' + s.min_qty + '</span>' : '') + '</span>' +
+        '<span class="row" style="gap:8px"><b class="' + (isLow || s.qty < 0 ? 'stk-low' : '') + '" style="font-size:20px">' + s.qty + '</b>' +
+        (can ? '<button class="btn sm" data-a="stkPart" data-pid="' + esc(s.product_id) + '" data-loc="' + esc(l.id) + '">עדכון</button>' : '') + '</span></div>';
+    }).join('') + '</div></div>';
+  });
+  return h;
+}
+function stkMovesHtml() {
+  var m = S.stk.moves;
+  if (!m.length) return '<div class="empty">עדיין אין תנועות מלאי.</div>';
+  return '<div class="muted small" style="margin-bottom:6px">300 התנועות האחרונות</div>' + m.map(function (x) {
+    return '<div class="card stk-mv"><div class="line"><b>' + esc(x.type) + '</b><span class="muted small">' + esc(fmtDate(String(x.at).slice(0, 10))) + ' ' + esc(String(x.at).slice(11, 16)) + '</span></div>' +
+      '<div>' + (x.code ? '<button class="linkbtn" data-a="scanGo" data-v="' + esc(x.code) + '"><bdi class="ltr">' + esc(x.code) + '</bdi></button> · ' : '') + esc(x.product) + (x.qty && x.qty !== '1' ? ' × ' + esc(x.qty) : '') + '</div>' +
+      '<div class="meta">' + esc(x.from || '') + ' ← ' + esc(x.to || '') + (x.job_id ? ' · ' + esc(x.job_id) : '') + ' · ' + esc(x.by || '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>';
+  }).join('');
+}
+function stkLocsHtml() {
+  var K = S.stk, can = canStockUi();
+  var h = can ? '<div class="row end" style="margin-bottom:8px"><button class="btn primary sm" data-a="stkLoc">' + ICON.plus + ' מקום חדש</button></div>' : '';
+  if (!K.locations.length) return h + '<div class="empty">עדיין לא הוגדרו מקומות מלאי.</div>';
+  return h + '<div class="grid">' + K.locations.map(function (l) {
+    var units = K.units.filter(function (u) { return !u.cid && u.loc === l.id; }).length;
+    var parts = K.stock.filter(function (s) { return s.location_id === l.id; }).reduce(function (n, s) { return n + Math.max(0, s.qty); }, 0);
+    var tech = l.technician_id ? (K.techs.filter(function (t) { return t.id === l.technician_id; })[0] || {}).name || '' : '';
+    return '<div class="card"><div class="line"><h3>' + esc(l.name) + '</h3><span class="row" style="gap:6px">' + chip(l.loc_type) + (l.active === 'לא' ? chip('לא פעיל') : '') + '</span></div>' +
+      (tech ? '<div class="meta">טכנאי: ' + esc(tech) + '</div>' : '') + (l.address ? '<div class="meta">' + esc(l.address) + '</div>' : '') +
+      '<div class="meta">' + units + ' מכשירים · ' + parts + ' יחידות חלקים</div>' +
+      '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="stkLocUnits" data-id="' + esc(l.id) + '">המכשירים במקום</button>' +
+      (can ? '<button class="btn sm" data-a="stkLoc" data-id="' + esc(l.id) + '">עריכה</button>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------- טפסים ---------- */
+function stkReceiveForm() {
+  var K = S.stk, wh = stkLocs(true).filter(function (l) { return l.loc_type === 'מחסן'; })[0];
+  openModal('<h2>קליטה למלאי</h2><p class="muted small" style="margin-top:-6px">מכשיר: לכל יחידה נפתחת רשומה עם קוד מדבקה, ובסיום ניתן להדפיס את המדבקות. חלק או פריט מתכלה: הכמות מתווספת למקום שנבחר.</p>' +
+    '<form data-form="stkReceive" autocomplete="off"><label class="f"><span>מוצר <i>*</i></span><select class="in" name="product_id" required><option value="">בחירת מוצר</option>' +
+    '<optgroup label="מכשירים">' + K.items.filter(function (p) { return p.unit; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('') + '</optgroup>' +
+    '<optgroup label="חלקים ופריטים מתכלים">' + K.items.filter(function (p) { return !p.unit; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.type) + ')</option>'; }).join('') + '</optgroup></select></label>' +
+    '<div class="cols"><label class="f"><span>כמות <i>*</i></span><input class="in" name="qty" inputmode="numeric" dir="ltr" required value="1"></label>' +
+    '<label class="f"><span>מקום <i>*</i></span><select class="in" name="location_id" required>' + stkLocOptions(wh ? wh.id : '', true) + '</select></label></div>' +
+    '<label class="f"><span>מספרי יצרן (רשות, שורה לכל מכשיר)</span><textarea class="in" name="serials" dir="ltr" placeholder="SN-1001&#10;SN-1002"></textarea></label>' +
+    '<label class="f"><span>הערה (ספק, תעודת משלוח)</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">קליטה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function stkMoveForm(ids) {
+  openModal('<h2>העברת ' + ids.length + ' מכשירים</h2><p class="muted small" style="margin-top:-6px">העברה למקום מסוג "תיקון אצל ספק" מסמנת את המכשירים "בתיקון". החזרה ממנו מסמנת אותם "במלאי".</p>' +
+    '<form data-form="stkMove" data-ids="' + esc(ids.join(',')) + '" autocomplete="off"><label class="f"><span>מקום יעד <i>*</i></span><select class="in" name="to_location_id" required><option value="">בחירת מקום</option>' + stkLocOptions('', true) + '</select></label>' +
+    '<label class="f"><span>הערה (רשות)</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">העברה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function stkPullForm(a) {
+  var car = stkLocs(true);
+  openModal('<h2>הוצאה מהלקוח למלאי</h2><p class="muted small" style="margin-top:-6px">' + esc(a.label_code || a.id) + ' · ' + esc(a.product_name || '') + '. המכשיר יסומן "הוסר" אצל הלקוח, ויירשם במקום שנבחר עם אותה מדבקה.</p>' +
+    '<form data-form="stkPull" data-id="' + esc(a.id) + '" autocomplete="off"><label class="f"><span>מקום <i>*</i></span><select class="in" name="to_location_id" required><option value="">בחירת מקום</option>' + stkLocOptions('', true) + '</select></label>' +
+    '<label class="check"><input type="checkbox" name="faulty" value="1"><span>המכשיר תקול</span></label>' +
+    '<label class="f"><span>הערה (רשות)</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">הוצאה למלאי</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function stkPartForm(pid, loc) {
+  var K = S.stk;
+  openModal('<h2>עדכון כמות חלקים</h2><form data-form="stkPart" autocomplete="off">' +
+    '<label class="f"><span>חלק <i>*</i></span><select class="in" name="product_id" required><option value="">בחירת חלק</option>' + K.items.filter(function (p) { return !p.unit; }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>מקום <i>*</i></span><select class="in" name="location_id" required>' + stkLocOptions(loc || '', false) + '</select></label>' +
+    '<div class="f"><span class="lbl-s">פעולה</span><div class="choice">' + [['add', 'הוספה (קליטה)'], ['remove', 'הורדה'], ['count', 'ספירה (הכמות בפועל)'], ['move', 'העברה למקום אחר'], ['min', 'כמות מינימום']].map(function (o, i) {
+      return '<label><input type="radio" name="op" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</div></div>' +
+    '<label class="f"><span id="stkQtyLbl">כמות</span><input class="in" name="qty" inputmode="numeric" dir="ltr"></label>' +
+    '<label class="f hidden" id="stkTo"><span>מקום יעד</span><select class="in" name="to_location_id"><option value="">בחירת מקום</option>' + stkLocOptions('', true) + '</select></label>' +
+    '<label class="f"><span>הערה (חובה בהורדה)</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">עדכון</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function stkLocForm(l) {
+  l = l || { loc_type: 'מחסן', active: 'כן' };
+  var techs = (S.stk && S.stk.techs) || [];
+  openModal('<h2>' + (l.id ? 'עריכת מקום' : 'מקום חדש') + '</h2><p class="muted small" style="margin-top:-6px">רכב טכנאי: החלקים שהטכנאי מחליף בטיפול יורדים מהמלאי ברכב שלו. בלי רכב, הם יורדים מהמחסן הראשי.</p>' +
+    '<form data-form="stkLoc" data-id="' + esc(l.id || '') + '" autocomplete="off"><label class="f"><span>שם המקום <i>*</i></span><input class="in" name="name" required value="' + esc(l.name || '') + '"></label>' +
+    '<label class="f"><span>סוג <i>*</i></span><select class="in" name="loc_type" id="stkLocType">' + ['מחסן', 'רכב טכנאי', 'תיקון אצל ספק'].map(function (o) { return '<option' + (o === l.loc_type ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f' + (l.loc_type === 'רכב טכנאי' ? '' : ' hidden') + '" id="stkLocTech"><span>הטכנאי</span><select class="in" name="technician_id"><option value="">בחירת טכנאי</option>' + techs.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === l.technician_id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>כתובת (רשות)</span><input class="in" name="address" value="' + esc(l.address || '') + '"></label>' +
+    '<label class="f"><span>הערות</span><input class="in" name="notes" value="' + esc(l.notes || '') + '"></label>' +
+    '<label class="check"><input type="checkbox" name="active" value="כן"' + (l.active !== 'לא' ? ' checked' : '') + '><span><b>פעיל</b></span></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+function stkDone(msg) { closeModal(); hModalClosed(); toast(msg); S.stkSel = {}; S.scanRes = null; return loadStock(); }
+function stkFail(e) { busy(false); if ($('formErr')) $('formErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; else toast(errText(e), true); }
+function stkUnitsOp(op, ids, note) {
+  busy(true, 'העדכון מתבצע...');
+  return api('stockUnits', { op: op, ids: ids, note: note || '' }).then(function (r) {
+    busy(false);
+    return stkDone({ faulty: 'סומנו כתקולים: ', ok: 'סומנו כתקינים: ', writeoff: 'הוצאו מהמלאי: ' }[op] + r.done + ' מכשירים.');
+  }).catch(stkFail);
+}
+
+/* ---------- מדבקות ---------- */
+function qrSvg(text) {
+  var q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
+}
+function labelHtml(l, base) {
+  return '<div class="lbl"><div class="q">' + qrSvg(base + '#/scan/' + l.code) + '</div><div class="t"><span class="br">Air-Qualitee</span><b class="cd" dir="ltr">' + esc(l.code) + '</b>' +
+    '<span class="pr">' + esc(l.product || '') + '</span>' + (l.serial ? '<span class="sn" dir="ltr">S/N ' + esc(l.serial) + '</span>' : '') + '<span class="hl">לשירות: סריקת הקוד</span></div></div>';
+}
+var LABEL_CSS = '.lbl{box-sizing:border-box;width:70mm;height:37mm;padding:3mm 4mm;display:flex;align-items:center;gap:3mm;overflow:hidden;direction:rtl;font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}' +
+  '.lbl .q{flex:0 0 29mm;width:29mm;height:29mm}.lbl .q svg{width:100%;height:100%;display:block}.lbl .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6mm;text-align:right}' +
+  '.lbl .br{font-size:8pt;font-weight:700;letter-spacing:.3px}.lbl .cd{font-size:14pt;font-weight:800;text-align:right}.lbl .pr{font-size:8.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.lbl .sn{font-size:7pt;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbl .hl{font-size:6.5pt;color:#333}';
+function printLabels(params, from) {
+  busy(true, 'המדבקות מוכנות להדפסה...');
+  Promise.all([api('labels', params), loadScript('vendor/qrcode.min.js')]).then(function (x) {
+    busy(false);
+    var r = x[0];
+    S.labels = { list: r.labels, base: r.public_url, from: from || S.view, assigned: r.assigned };
+    closeModal();
+    go('labels');
+    if (r.assigned) {
+      toast('הוקצו ' + r.assigned + ' קודי מדבקה חדשים.');
+      if (params.customer_id) loadCustomer(params.customer_id, true).catch(function () {});
+      if (S.stk) S.stk = null;
+    }
+  }).catch(function (e) { busy(false); toast(errText(e), true); });
+}
+VIEWS.labels = function () {
+  var L = S.labels;
+  if (!L || !L.list || !window.qrcode) return backBar() + '<h1>מדבקות</h1><div class="empty">אין מדבקות להדפסה. ניתן להפיק מדבקות ממסך "מלאי" או מלשונית המכשירים בכרטיס הלקוח.</div>';
+  var pages = Math.ceil(L.list.length / 24);
+  return backBar() + '<div class="ph"><div><h1>מדבקות להדפסה (' + L.list.length + ')</h1><div class="sub">דף A4 של 24 מדבקות (3 על 8, כל מדבקה 70 על 37 מ"מ). ' + pages + (pages === 1 ? ' דף' : ' דפים') +
+    '. בחלון ההדפסה יש לבחור גודל 100% (ללא התאמה לדף) וללא שוליים.</div></div><button class="btn primary" data-a="lblPrint">הדפסה</button></div>' +
+    '<style>' + LABEL_CSS + '.lsheet{display:grid;grid-template-columns:repeat(auto-fill,70mm);gap:6px;justify-content:center}.lsheet .lbl{border:1px dashed #94a3b8;border-radius:4px}</style>' +
+    '<div class="lsheet">' + L.list.map(function (l) { return labelHtml(l, L.base); }).join('') + '</div>';
+};
+function lblPrint() {
+  var L = S.labels;
+  if (!L) return;
+  var html = '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מדבקות Air-Qualitee</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}' + LABEL_CSS +
+    '.pg{width:210mm;height:296mm;padding-top:.5mm;display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}</style></head><body>';
+  for (var i = 0; i < L.list.length; i += 24) html += '<div class="pg">' + L.list.slice(i, i + 24).map(function (l) { return labelHtml(l, L.base); }).join('') + '</div>';
+  html += '</body></html>';
+  var old = $('lblFrame'); if (old) old.parentNode.removeChild(old);
+  var fr = document.createElement('iframe');
+  fr.id = 'lblFrame'; fr.title = 'הדפסת מדבקות';
+  fr.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0';
+  document.body.appendChild(fr);
+  var d = fr.contentWindow.document;
+  d.open(); d.write(html); d.close();
+  setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('ההדפסה נכשלה. ניתן להשתמש בהדפסה של הדפדפן (Ctrl+P).', true); } }, 300);
+}
+
+/* ---------- סריקה ותוצאה ---------- */
+function scanOpen() {
+  if (typeof AQScan === 'undefined') { toast('רכיב הסריקה לא נטען. יש לרענן את הדף.', true); return; }
+  AQScan.open(function (code) { scanGo(code); });
+}
+function scanGo(code) { S.scanRes = null; S.scanErr = ''; go('scan', { drill: { code: String(code || '') } }); }
+VIEWS.scan = function () {
+  var code = S.drill && S.drill.code || '';
+  var h = backBar() + '<div class="ph"><div><h1>כרטיס מכשיר</h1><div class="sub"><bdi class="ltr">' + esc(code) + '</bdi></div></div><button class="btn primary" data-a="scanOpen">' + ICON.qr + ' סריקה נוספת</button></div>';
+  if (!stockSeeUi()) return h + '<div class="err-box">אין הרשאה למסך זה.</div>';
+  if (S.scanErr && S.scanErrCode === code) return h + '<div class="err-box">' + esc(S.scanErr) + '</div>';
+  var R = S.scanRes;
+  if (!R || R.code !== code) {
+    if (S.scanLoading !== code) {
+      S.scanLoading = code;
+      api('scan', { code: code }).then(function (r) { r.code = code; S.scanRes = r; S.scanLoading = ''; if (S.view === 'scan') renderKeepScroll(); })
+        .catch(function (e) { S.scanLoading = ''; S.scanErr = errText(e); S.scanErrCode = code; if (S.view === 'scan') renderKeepScroll(); });
+    }
+    return h + '<div class="skel" style="height:160px"></div>';
+  }
+  var a = R.asset, w = R.where, can = R.can, inStock = w.kind === 'location', removed = a.status === 'הוסר';
+  h += '<div class="card"><div class="line"><h2 style="margin:0">' + esc(R.product || 'מכשיר') + '</h2>' + chip(a.status) + '</div>' +
+    '<div class="kv" style="margin-top:10px"><div><span>קוד מדבקה</span><bdi class="ltr">' + esc(a.label_code || 'ללא') + '</bdi></div><div><span>מזהה</span>' + esc(a.id) + '</div>' +
+    '<div><span>' + (inStock ? 'מקום' : 'אצל לקוח') + '</span>' + (w.kind === 'customer' ? '<button class="linkbtn" data-a="openCust" data-id="' + esc(w.customer_id) + '">' + esc(w.text) + '</button>' : esc(w.text)) + '</div>' +
+    (a.location_in_site ? '<div><span>מיקום באתר</span>' + esc(a.location_in_site) + '</div>' : '') +
+    (a.serial_number ? '<div><span>מספר יצרן</span><bdi class="ltr">' + esc(a.serial_number) + '</bdi></div>' : '') +
+    (a.install_date ? '<div><span>הותקן</span>' + esc(fmtDate(a.install_date)) + '</div>' : '') +
+    (a.next_service_date ? '<div><span>טיפול הבא</span>' + esc(fmtDate(a.next_service_date)) + (a.next_service_date < R.today ? ' ' + chip('באיחור') : '') + '</div>' : '') +
+    (a.ownership_model ? '<div><span>סוג התקשרות</span>' + esc(a.ownership_model) + '</div>' : '') + '</div>';
+  if (can && !removed) {
+    h += '<div class="row" style="margin-top:12px">';
+    if (inStock) {
+      h += '<button class="btn sm primary" data-a="stkOne" data-op="move" data-id="' + esc(a.id) + '">העברה</button>' +
+        (a.status === 'תקול' ? '<button class="btn sm" data-a="stkOne" data-op="ok" data-id="' + esc(a.id) + '">סימון תקין</button>' : a.status === 'במלאי' ? '<button class="btn sm" data-a="stkOne" data-op="faulty" data-id="' + esc(a.id) + '">סימון תקול</button>' : '') +
+        '<button class="btn sm danger" data-a="stkOne" data-op="writeoff" data-id="' + esc(a.id) + '">הוצאה מהמלאי</button>';
+    } else h += '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה מהלקוח למלאי</button>';
+    h += '<button class="btn sm" data-a="lblOne" data-id="' + esc(a.id) + '">' + ICON.qr + ' הדפסת מדבקה</button></div>';
+  }
+  h += '</div>';
+  if (R.service.length) h += '<h2>טיפולים אחרונים</h2>' + R.service.map(function (s) { return '<div class="card stk-mv"><div class="line"><b>' + esc(s.type || 'טיפול') + '</b>' + chip(s.status) + '</div><div class="meta">' + esc(fmtDate(s.date)) + (s.desc ? ' · ' + esc(s.desc) : '') + '</div></div>'; }).join('');
+  h += '<h2>תנועות</h2>' + (R.moves.length ? R.moves.map(function (x) {
+    return '<div class="card stk-mv"><div class="line"><b>' + esc(x.type) + '</b><span class="muted small">' + esc(fmtDate(String(x.at).slice(0, 10))) + '</span></div><div class="meta">' + esc(x.from || '') + ' ← ' + esc(x.to || '') +
+      (x.job_id ? ' · ' + esc(x.job_id) : '') + ' · ' + esc(x.by || '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>'; }).join('') : '<div class="muted small">אין תנועות רשומות למכשיר הזה.</div>');
+  return h;
+};
+
+/* ---------- פעולות ---------- */
+ACT.scanOpen = function () { scanOpen(); };
+ACT.scanGo = function (el) { scanGo(el.dataset.v); };
+ACT.openCust = function (el) { S.drill = null; openCustomer(el.dataset.id, 'assets'); };
+ACT.stkReload = function () { S.stkErr = ''; render(); };
+ACT.stkTab = function (el) { S.stab = el.dataset.v; renderKeepScroll(); };
+ACT.stkKpi = function (el) { S.stab = 'units'; stkFilter().where = el.dataset.v; stkFilter().loc = ''; S.skAll = false; S.stkSel = {}; renderKeepScroll(); };
+ACT.stkAll = function () { S.skAll = true; renderKeepScroll(); };
+ACT.stkSelNone = function () { S.stkSel = {}; renderKeepScroll(); };
+ACT.stkSelAll = function () { var sel = stkSel(), list = stkUnits(); (S.skAll ? list : list.slice(0, STK_PAGE)).forEach(function (u) { if (!u.cid) sel[u.id] = 1; }); renderKeepScroll(); };
+ACT.stkReceive = function () { if (!S.stk) { loadStock().then(function () { if (S.stk) stkReceiveForm(); }); return; } stkReceiveForm(); };
+ACT.stkPart = function (el) { stkPartForm(el.dataset.pid || '', el.dataset.loc || ''); };
+ACT.stkLoc = function (el) { stkLocForm(el.dataset.id ? stkLoc(el.dataset.id) : null); };
+ACT.stkLocUnits = function (el) { S.stab = 'units'; var f = stkFilter(); f.where = 'stock'; f.loc = el.dataset.id; S.stkSel = {}; renderKeepScroll(); };
+ACT.stkBulk = function (el) {
+  var ids = Object.keys(stkSel()), op = el.dataset.v;
+  if (!ids.length) return;
+  if (op === 'move') return stkMoveForm(ids);
+  if (op === 'labels') return printLabels({ ids: ids }, 'stock');
+  if (op === 'writeoff') return stkWriteoff(ids);
+  stkUnitsOp(op, ids);
+};
+function stkWriteoff(ids) {
+  openModal('<h2>הוצאה מהמלאי</h2><p>' + ids.length + ' מכשירים יסומנו "הוסר" ויצאו מהמלאי (למשל: מכשיר שנמכר, אבד או הושמד). הרישום נשמר בהיסטוריה.</p>' +
+    '<form data-form="stkWriteoff" data-ids="' + esc(ids.join(',')) + '" autocomplete="off"><label class="f"><span>סיבה <i>*</i></span><input class="in" name="note" required></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn danger big" type="submit">הוצאה מהמלאי</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+ACT.stkOne = function (el) {
+  var op = el.dataset.op, id = el.dataset.id;
+  if (op === 'move') { if (!S.stk) { loadStock().then(function () { stkMoveForm([id]); }); return; } return stkMoveForm([id]); }
+  if (op === 'writeoff') return stkWriteoff([id]);
+  stkUnitsOp(op, [id]);
+};
+ACT.stkPullOpen = function (el) {
+  var a = S.scanRes && S.scanRes.asset && S.scanRes.asset.id === el.dataset.id ? S.scanRes.asset : byId('Assets', el.dataset.id);
+  if (!a) return;
+  if (!S.stk) { loadStock().then(function () { stkPullForm(a); }); return; }
+  stkPullForm(a);
+};
+ACT.lblOne = function (el) { printLabels({ ids: [el.dataset.id] }); };
+ACT.lblCust = function () { printLabels({ customer_id: S.cid }, 'customer'); };
+ACT.lblPrint = function () { lblPrint(); };
+document.addEventListener('submit', function (e) {
+  var form = e.target, k = form && form.dataset.form;
+  if (['stkReceive', 'stkMove', 'stkPull', 'stkPart', 'stkLoc', 'stkWriteoff'].indexOf(k) < 0) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var f = form.elements, v = function (n) { return f[n] ? String(f[n].value || '').trim() : ''; };
+  if (k === 'stkReceive') {
+    var serials = v('serials').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(String);
+    busy(true, 'הקליטה מתבצעת...');
+    api('stockReceive', { product_id: v('product_id'), qty: v('qty'), location_id: v('location_id'), serials: serials, note: v('note') }).then(function (r) {
+      busy(false);
+      if (!r.units.length) return stkDone('הכמות עודכנה במלאי.');
+      loadStock();
+      var ids = r.units.map(function (u) { return u.id; });
+      openModal('<h2>נקלטו ' + r.units.length + ' מכשירים</h2><p>קודי המדבקה: <bdi class="ltr">' + esc(r.units[0].code) + (r.units.length > 1 ? ' עד ' + esc(r.units[r.units.length - 1].code) : '') + '</bdi>. יש להדביק על כל מכשיר את המדבקה שלו.</p>' +
+        '<div class="wiz-nav"><button class="btn primary big" data-a="lblNew" data-ids="' + esc(ids.join(',')) + '">' + ICON.qr + ' הדפסת המדבקות</button><button class="btn big" data-a="close">סגירה</button></div>');
+    }).catch(stkFail);
+  } else if (k === 'stkMove') {
+    busy(true, 'ההעברה מתבצעת...');
+    api('stockUnits', { op: 'move', ids: form.dataset.ids.split(','), to_location_id: v('to_location_id'), note: v('note') }).then(function (r) { busy(false); stkDone('הועברו ' + r.done + ' מכשירים.'); }).catch(stkFail);
+  } else if (k === 'stkWriteoff') {
+    if (!v('note')) { $('formErr').innerHTML = '<div class="err-box">יש לציין סיבה.</div>'; return; }
+    stkUnitsOp('writeoff', form.dataset.ids.split(','), v('note'));
+  } else if (k === 'stkPull') {
+    var cid = S.scanRes && S.scanRes.where ? S.scanRes.where.customer_id : S.cid;
+    busy(true, 'העדכון מתבצע...');
+    api('stockUnits', { op: 'from_customer', ids: [form.dataset.id], to_location_id: v('to_location_id'), faulty: !!(f.faulty && f.faulty.checked), note: v('note') }).then(function (r) {
+      busy(false);
+      if (cid) S.loaded[cid] = -1;
+      stkDone('המכשיר הועבר למלאי.').then(function () { if (S.view === 'scan') renderKeepScroll(); });
+      boot(true);
+    }).catch(stkFail);
+  } else if (k === 'stkPart') {
+    var op = (form.querySelector('input[name="op"]:checked') || {}).value;
+    busy(true, 'העדכון מתבצע...');
+    api('stockParts', { op: op, product_id: v('product_id'), location_id: v('location_id'), to_location_id: v('to_location_id'), qty: v('qty'), note: v('note') }).then(function () { busy(false); stkDone('המלאי עודכן.'); }).catch(stkFail);
+  } else if (k === 'stkLoc') {
+    busy(true, 'השמירה מתבצעת...');
+    api('stockLocation', { id: form.dataset.id || '', name: v('name'), loc_type: v('loc_type'), technician_id: v('technician_id'), address: v('address'), notes: v('notes'), active: f.active.checked ? 'כן' : 'לא' })
+      .then(function () { busy(false); stkDone('המקום נשמר.'); }).catch(stkFail);
+  }
+}, true);
+ACT.lblNew = function (el) { printLabels({ ids: el.dataset.ids.split(',') }, 'stock'); };
+document.addEventListener('change', function (e) {
+  var el = e.target, d = el.dataset || {};
+  if (d.sk) { var f = stkFilter(); f[d.sk] = el.value; if (d.sk === 'where' && el.value === 'customers') f.loc = ''; S.skAll = false; renderKeepScroll(); return; }
+  if (d.skid !== undefined) { var sel = stkSel(); if (el.checked) sel[d.skid] = 1; else delete sel[d.skid]; renderKeepScroll(); return; }
+  if (el.id === 'stkLocType' && $('stkLocTech')) $('stkLocTech').classList.toggle('hidden', el.value !== 'רכב טכנאי');
+  if (el.name === 'op' && el.closest && el.closest('form[data-form="stkPart"]')) {
+    if ($('stkTo')) $('stkTo').classList.toggle('hidden', el.value !== 'move');
+    if ($('stkQtyLbl')) $('stkQtyLbl').textContent = { add: 'כמות להוספה', remove: 'כמות להורדה', count: 'הכמות שנספרה בפועל', move: 'כמות להעברה', min: 'כמות מינימום (ריק: ללא)' }[el.value] || 'כמות';
+  }
+});
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el.dataset && el.dataset.sk === 'q') {
+    stkFilter().q = el.value; S.skAll = false;
+    clearTimeout(STK_QT); STK_QT = setTimeout(function () { var p = el.selectionStart; renderKeepScroll(); var n = document.querySelector('[data-sk="q"]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } }, 250);
+  }
+});
+
 setInterval(function () { syncNow(false); }, SYNC.ms);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(true); });
 window.addEventListener('focus', function () { syncNow(false); });

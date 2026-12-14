@@ -68,6 +68,7 @@ textarea.in{min-height:110px}
 .hidden{display:none !important}
 </style>
 <script src="config.js"></script>
+<script src="scan.js"></script>
 </head>
 <body>
 <div class="top"><span class="mark" aria-hidden="true"></span><span>Air<b>-</b>Qualitee</span></div>
@@ -132,7 +133,7 @@ function RUN() {
   return b;
 }
 var J = null;
-function blankT() { return { assets: [], extra: [], photos: [], install_status: '', function_check: '', training: '', notes: '', installer_name: '', installer_phone: '', installer_company: '', remember_me: '', room_type: '', room_other: '', receiver_name: '', no_sig_reason: '' }; }
+function blankT() { return { assets: [], extra: [], photos: [], parts: [], install_status: '', function_check: '', training: '', notes: '', installer_name: '', installer_phone: '', installer_company: '', remember_me: '', room_type: '', room_other: '', receiver_name: '', no_sig_reason: '' }; }
 var T = blankT();
 var ME_KEY = 'aq_tech_me';
 /* אימות הטכנאי: מפתח המכשיר נשמר רק כאן (בשרת נשמרת רק טביעה שלו). בלי "זכור": רק ללשונית הזו */
@@ -171,7 +172,7 @@ function choice(name, list, val) {
 }
 function saveDraft() {
   try {
-    var d = { assets: T.assets, extra: T.extra, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes, installer_name: T.installer_name, installer_phone: T.installer_phone, installer_company: T.installer_company, remember_me: T.remember_me, room_type: T.room_type, room_other: T.room_other, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason };
+    var d = { assets: T.assets, extra: T.extra, parts: T.parts, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes, installer_name: T.installer_name, installer_phone: T.installer_phone, installer_company: T.installer_company, remember_me: T.remember_me, room_type: T.room_type, room_other: T.room_other, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason };
     localStorage.setItem(draftKey(), JSON.stringify(d));
   } catch (e) {}
 }
@@ -285,7 +286,7 @@ function start() {
     T.assets = [];
     for (var i = 0; i < J.assets.length; i++) {
       var a = J.assets[i];
-      T.assets.push({ asset_id: a.asset_id, serial_number: a.serial_number || '', location_in_site: a.location_in_site || '', result: '', note: '' });
+      T.assets.push({ asset_id: a.asset_id, serial_number: a.serial_number || '', location_in_site: a.location_in_site || '', result: '', note: '', label_code: '', replace: false, new_label: '' });
     }
     T.installer_name = J.technician_name || '';
     T.installer_phone = fmtPhone(J.technician_phone || '');
@@ -295,6 +296,7 @@ function start() {
     var rts = (J.lists && J.lists.room_type) || [];
     if (J.room_type) { if (rts.indexOf(J.room_type) >= 0) T.room_type = J.room_type; else { T.room_type = 'אחר'; T.room_other = J.room_type; } }
     loadDraft();
+    if (!T.parts) T.parts = [];
     render();
   }).withFailureHandler(function () { fail('אין חיבור לאינטרנט. יש לנסות שנית בעוד מספר דקות.'); }).techLoad(TOKEN, ACCESS);
 }
@@ -310,11 +312,37 @@ function assetCard(a, i, isExtra) {
   var key = isExtra ? 'data-x="' + i + '"' : 'data-d="' + i + '"';
   return '<div class="card"><h2>' + (isExtra ? 'מכשיר שנוסף בשטח' : esc(pa.product_name || 'מכשיר')) + '</h2>' +
     (isExtra ? '' : '<div class="muted small" style="margin:-6px 0 10px">' + esc(pa.asset_id) + (pa.model && pa.model !== pa.product_name ? ' · ' + esc(pa.model) : '') + '</div>') + info +
+    labelField(a, i, isExtra, pa) +
     '<label class="f"><span>מספר יצרן (מלוחית הזיהוי)</span><input class="in" dir="ltr" ' + key + ' name="serial_number" value="' + esc(a.serial_number) + '" autocomplete="off"></label>' +
     '<label class="f"><span>מיקום מדויק (קומה, חדר ונקודה)</span><input class="in" ' + key + ' name="location_in_site" value="' + esc(a.location_in_site) + '" placeholder="לדוגמה: מעל פינת הטיגון"></label>' +
     '<span class="lbl">תוצאה</span>' + choice((isExtra ? 'xres_' : 'dres_') + i, J.lists.device_result, a.result) +
     '<label class="f"><span>הערה (רשות)</span><input class="in" ' + key + ' name="note" value="' + esc(a.note) + '"></label>' +
     (isExtra ? '<button type="button" class="btn sm danger" data-act="delExtra" data-i="' + i + '">הסרת המכשיר</button>' : '') + '</div>';
+}
+/* סבב 25: מדבקת QR. בהתקנה: סורקים את המדבקה של היחידה מהמלאי. בטיפול: סורקים לאישור, ובהחלפה סורקים גם את המכשיר החדש. */
+function labelField(a, i, isExtra, pa) {
+  var key = isExtra ? 'data-x="' + i + '"' : 'data-d="' + i + '"', k = isExtra ? 'x' : 'd', service = J.job_type === 'שירות';
+  var has = !isExtra && pa && pa.label_code;
+  var h = '<div class="f"><span class="lbl" style="margin-top:0">קוד המדבקה' + (has ? ' (רשום: <bdi dir="ltr">' + esc(pa.label_code) + '</bdi>)' : '') + '</span>' +
+    '<div style="display:flex;gap:8px"><input class="in" dir="ltr" ' + key + ' name="label_code" value="' + esc(a.label_code || '') + '" placeholder="AQ-00012" autocomplete="off" style="flex:1;min-width:0">' +
+    '<button type="button" class="btn" data-act="scan" data-k="' + k + '" data-i="' + i + '" data-n="label_code" style="width:auto;margin:0">סריקה</button></div>' +
+    '<span class="muted small">' + (isExtra ? 'מכשיר מהמלאי: יש לסרוק את המדבקה שעליו.' : has ? 'לאישור שזה המכשיר הנכון (רשות).' : service ? 'אם יש על המכשיר מדבקה, ניתן לסרוק אותה (רשות).' : 'יש לסרוק את המדבקה שעל המכשיר שהותקן.') + '</span></div>';
+  if (service && !isExtra) {
+    h += '<label class="check" style="display:flex;gap:10px;align-items:center;margin:4px 0 12px"><input type="checkbox" ' + key + ' name="replace" value="1"' + (a.replace ? ' checked' : '') + ' style="width:24px;height:24px"><span><b>המכשיר הוחלף במכשיר חדש</b></span></label>';
+    if (a.replace) h += '<div class="f"><span class="lbl" style="margin-top:0">קוד המדבקה של המכשיר החדש</span><div style="display:flex;gap:8px"><input class="in" dir="ltr" ' + key + ' name="new_label" value="' + esc(a.new_label || '') + '" placeholder="AQ-00045" autocomplete="off" style="flex:1;min-width:0">' +
+      '<button type="button" class="btn" data-act="scan" data-k="' + k + '" data-i="' + i + '" data-n="new_label" style="width:auto;margin:0">סריקה</button></div><span class="muted small">המכשיר הישן עובר לרכב שלך ומסומן "תקול".</span></div>';
+  }
+  return h;
+}
+function partsSection() {
+  var opts = function (sel) { var o = '<option value="">בחירת חלק</option>'; for (var p = 0; p < (J.parts || []).length; p++) o += '<option value="' + esc(J.parts[p].id) + '"' + (J.parts[p].id === sel ? ' selected' : '') + '>' + esc(J.parts[p].name) + '</option>'; return o; };
+  var h = '<h2>חלקים שהוחלפו</h2><div class="card"><p class="muted small" style="margin-top:0">פילטרים, נורות וחלקים שהוחלפו בביקור. הכמות יורדת מהמלאי ברכב שלך.</p>';
+  for (var i = 0; i < T.parts.length; i++) {
+    h += '<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px"><label class="f" style="flex:1;margin:0"><span>חלק</span><select class="in" data-pt="' + i + '" name="product_id">' + opts(T.parts[i].product_id) + '</select></label>' +
+      '<label class="f" style="width:90px;margin:0"><span>כמות</span><input class="in" data-pt="' + i + '" name="qty" inputmode="numeric" dir="ltr" value="' + esc(T.parts[i].qty) + '"></label>' +
+      '<button type="button" class="btn sm danger" data-act="delPart" data-i="' + i + '" style="width:auto;margin:0" aria-label="הסרת החלק">הסרה</button></div>';
+  }
+  return h + '<button type="button" class="btn" data-act="addPart">הוספת חלק</button></div>';
 }
 function photoList() {
   if (!T.photos.length) return '<p class="muted small">לא צורפו תמונות.</p>';
@@ -356,6 +384,7 @@ function render() {
   for (var i = 0; i < T.assets.length; i++) h += assetCard(T.assets[i], i, false);
   for (var x = 0; x < T.extra.length; x++) h += assetCard(T.extra[x], x, true);
   h += '<button type="button" class="btn" data-act="addExtra">הוספת מכשיר שאינו ברשימה</button>' +
+    (isService && J.parts && J.parts.length ? partsSection() : '') +
     '<h2 style="margin-top:22px">3. בדיקות וסוג החדר</h2><div class="card">' +
     '<span class="lbl">מצב ' + (isService ? 'העבודה' : 'ההתקנה') + '</span>' + choice('install_status', J.lists.install_status, T.install_status) +
     '<span class="lbl">הפעלה ובדיקת תפקוד</span>' + choice('function_check', J.lists.function_check, T.function_check) +
@@ -489,6 +518,8 @@ function collect() {
       else T[n] = el.value;
       continue;
     }
+    if (el.type === 'checkbox' && el.getAttribute('data-d') !== null) { T.assets[+el.getAttribute('data-d')][n] = el.checked; continue; }
+    if (el.getAttribute('data-pt') !== null) { if (T.parts[+el.getAttribute('data-pt')]) T.parts[+el.getAttribute('data-pt')][n] = el.value; continue; }
     if (el.getAttribute('data-d') !== null) T.assets[+el.getAttribute('data-d')][n] = el.value;
     else if (el.getAttribute('data-x') !== null) T.extra[+el.getAttribute('data-x')][n] = el.value;
     else if (el.getAttribute('data-p') !== null) T.photos[+el.getAttribute('data-p')][n] = el.value;
@@ -503,7 +534,13 @@ function showErr(msg) { $('err').innerHTML = '<div class="err">' + esc(msg) + '<
 function validate() {
   if (T.installer_phone && normPhone(T.installer_phone) === null) return 'מספר הטלפון של המתקין אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
   if (!T.install_status) return 'לא ניתן לשלוח. יש לבחור את מצב ' + (J.job_type === 'שירות' ? 'העבודה' : 'ההתקנה') + ' (בשלב 3).';
-  for (var i = 0; i < T.extra.length; i++) if (!T.extra[i].product_id) return 'לא ניתן לשלוח. יש לבחור מוצר במכשיר שנוסף או להסיר אותו.';
+  for (var i = 0; i < T.extra.length; i++) if (!T.extra[i].product_id && !T.extra[i].label_code) return 'לא ניתן לשלוח. יש לבחור מוצר או לסרוק את המדבקה במכשיר שנוסף, או להסיר אותו.';
+  var all = T.assets.concat(T.extra), re = /^\s*AQ-\d{5,7}\s*$/i;
+  for (var c = 0; c < all.length; c++) {
+    if (all[c].label_code && !re.test(all[c].label_code)) return 'קוד המדבקה "' + all[c].label_code + '" אינו תקין. קוד תקין נראה כך: AQ-00012.';
+    if (all[c].replace && !re.test(all[c].new_label || '')) return 'יש לסרוק את המדבקה של המכשיר החדש, או לבטל את סימון ההחלפה.';
+  }
+  for (var q = 0; q < T.parts.length; q++) if (!T.parts[q].product_id || !(parseInt(T.parts[q].qty, 10) >= 1)) return 'יש לבחור חלק ולהזין כמות בכל שורה של חלקים שהוחלפו, או להסיר אותה.';
   var a = SIG.sig_installer, b = SIG.sig_receiver;
   if ((!a || !a.has || !b || !b.has) && !T.no_sig_reason.replace(/\s/g, '')) return 'לא ניתן לשלוח. יש להוסיף את שתי החתימות או לציין סיבה להיעדר חתימה.';
   return '';
@@ -539,14 +576,16 @@ function submit() {
 function finalize(done, total) {
   showProgress('שליחת הדו"ח מתבצעת...', Math.round(done / total * 100));
   var assets = [];
-  for (var i = 0; i < T.assets.length; i++) assets.push(T.assets[i]);
-  for (var x = 0; x < T.extra.length; x++) assets.push(T.extra[x]);
+  var up = function (a) { var o = {}; for (var k in a) o[k] = a[k]; o.label_code = String(a.label_code || '').trim().toUpperCase(); o.new_label = String(a.new_label || '').trim().toUpperCase(); o.replace = a.replace === true; return o; };
+  for (var i = 0; i < T.assets.length; i++) assets.push(up(T.assets[i]));
+  for (var x = 0; x < T.extra.length; x++) assets.push(up(T.extra[x]));
   var photos = [];
   for (var p = 0; p < T.photos.length; p++) photos.push({ kind: T.photos[p].kind, w: T.photos[p].w, h: T.photos[p].h, caption: T.photos[p].preset + (T.photos[p].detail ? ': ' + T.photos[p].detail : '') });
   var report = { assets: assets, photos: photos, install_status: T.install_status, function_check: T.function_check, training: T.training, notes: T.notes,
     installer_name: T.installer_name, installer_phone: T.installer_phone, installer_company: T.installer_company,
     room_type: T.room_type === 'אחר' ? T.room_other : T.room_type, receiver_name: T.receiver_name, no_sig_reason: T.no_sig_reason,
-    has_sig_installer: !!(SIG.sig_installer && SIG.sig_installer.has), has_sig_receiver: !!(SIG.sig_receiver && SIG.sig_receiver.has), access: ACCESS };
+    has_sig_installer: !!(SIG.sig_installer && SIG.sig_installer.has), has_sig_receiver: !!(SIG.sig_receiver && SIG.sig_receiver.has), access: ACCESS,
+    parts: J.job_type === 'שירות' ? T.parts : [] };
   RUN().withSuccessHandler(function (r) {
     hideProgress();
     var already = r && !r.ok && /כבר נשלח ונקלט/.test(r.message || '');
@@ -573,7 +612,16 @@ document.addEventListener('click', function (e) {
   if (a === 'forget') { accClear(); ACCESS = ''; V.step = 'email'; if (PTOKEN) TOKEN = ''; verifyScreen(); return; }
   if (a === 'pOpen') { portalOpenJob(el.getAttribute('data-id')); return; }
   if (a === 'pBack' || a === 'pRefresh') { portalStart(); return; }
-  if (a === 'addExtra') { collect(); T.extra.push({ product_id: '', serial_number: '', location_in_site: '', result: '', note: '' }); render(); }
+  if (a === 'addExtra') { collect(); T.extra.push({ product_id: '', serial_number: '', location_in_site: '', result: '', note: '', label_code: '' }); render(); }
+  if (a === 'addPart') { collect(); T.parts.push({ product_id: '', qty: '1' }); render(); }
+  if (a === 'delPart') { collect(); T.parts.splice(i, 1); render(); }
+  if (a === 'scan') {
+    collect();
+    var list = el.getAttribute('data-k') === 'x' ? T.extra : T.assets, nm = el.getAttribute('data-n'), row = list[i];
+    if (!row || typeof AQScan === 'undefined') return;
+    AQScan.open(function (code) { row[nm] = code; saveDraft(); var y = window.scrollY; render(); window.scrollTo(0, y); });
+    return;
+  }
   if (a === 'delExtra') { collect(); T.extra.splice(i, 1); render(); }
   // מחיקת תמונה: לחיצה ראשונה מבקשת אישור, לחיצה שנייה מוחקת
   if (a === 'delPhoto') {
@@ -587,6 +635,7 @@ document.addEventListener('change', function (e) {
   if (el.id === 'cam' || el.id === 'gal') { if (el.files && el.files.length) addFiles(el.files); return; }
   collect();
   if (el.id === 'roomSel' && $('roomOther')) $('roomOther').className = 'f' + (el.value === 'אחר' ? '' : ' hidden');
+  if (el.name === 'replace') { var y = window.scrollY; render(); window.scrollTo(0, y); }
 });
 document.addEventListener('input', function (e) { if (e.target.name) collect(); });
 document.addEventListener('submit', function (e) {
