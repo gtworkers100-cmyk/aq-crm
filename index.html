@@ -538,7 +538,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 23;
+var APP_VERSION = 24;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1202,7 +1202,8 @@ VIEWS.guide = function () {
   } else {
     h += sec('עבודה שוטפת', [
       ['"דורש טיפול"', 'לחיצה על שורה פותחת את הלקוח. הכפתור ✕ שבצד השורה מסמן אותה כמטופלת עבור כל הצוות. השורה תוצג שוב רק אם המצב ישתנה, למשל בקביעת תאריך יעד חדש.'],
-      ['לקוח חדש', 'בוחרים "לקוח חדש" ואת סוג הלקוח: קבוע או ניסיון. בלקוח ניסיון מוזנים פרטים, אתר, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 7 ימים, עד 14 יום). תזכורת מוצגת יום לפני סיום הניסיון וביום הסיום. המערכת מתריעה על לקוח קיים עם אותו טלפון, דוא"ל או ח.פ.'],
+      ['לקוח חדש', 'בוחרים "לקוח חדש" ואת סוג הלקוח: קבוע או ניסיון. בלקוח ניסיון מוזנים פרטים, סניפים, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 7 ימים, עד 14 יום). תזכורת מוצגת יום לפני סיום הניסיון וביום הסיום. המערכת מתריעה על לקוח קיים עם אותו טלפון, דוא"ל או ח.פ.'],
+      ['כמה סניפים בלקוח חדש', 'בשלב "סניפים וכתובות" ניתן להוסיף עד 30 סניפים, בלקוח קבוע ובלקוח ניסיון. לכל סניף יש חיפוש כתובת משלו. בשלבי אנשי הקשר והמכשירים בוחרים לכל שורה את הסניף שלה. כאשר יש מכשירים ביותר מסניף אחד, המחיר מחושב לפי מחירון "כמה מיקומים". לרשימה ארוכה יותר יש לשמור את הלקוח, ולהשתמש ב"ייבוא מאקסל" או ב"טופס כתובות ללקוח" בלשונית "סניפים".'],
       ['טיוטות', 'בטופס לקוח חדש ניתן לחזור לכל שלב שכבר מולא, ללא אובדן נתונים. "שמירה כטיוטה" שומרת את הטופס בשרת, וניתן להמשיך ממנו מכל מכשיר במסך "לקוח חדש".'],
       ['כתובת', 'מזינים כתובת או שם מקום ובוחרים "חיפוש". בחירת תוצאה ממלאת רחוב, עיר ומיקוד. כאשר לא נמצא מיקוד, מוצג קישור לאיתור מיקוד באתר דואר ישראל.'],
       ['המרת לקוח ניסיון', 'בכרטיס הלקוח בוחרים "המרה ללקוח קבוע", ואת סוג ההתקשרות (שכירות או קנייה) והמחיר לכל סוג מכשיר.'],
@@ -2384,8 +2385,8 @@ function docReady(r, msg) {
    מתחיל בבחירה: לקוח קבוע או לקוח ניסיון. לקוח ניסיון מקבל רק את מה שרלוונטי לניסיון (בלי מחירים ותנאים).
    מעבר קדימה ואחורה בלי לאבד נתונים, ולחיצה על שלב שכבר הושלם. בדיקה רק בלחיצה על "הבא".
    "שמירה כטיוטה" שומרת בשרת (אפשר להמשיך ממכשיר אחר). בנוסף נשמר עותק בדפדפן ללא מחירים, למקרה של רענון. */
-var WIZ_REG = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ושלב'], ['site', 'אתר וכתובת'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים'], ['terms', 'מחיר ותנאים'], ['summary', 'סיכום']];
-var WIZ_TRIAL = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ואחראי'], ['site', 'אתר וכתובת'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים ותקופת ניסיון'], ['summary', 'סיכום']];
+var WIZ_REG = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ושלב'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים'], ['terms', 'מחיר ותנאים'], ['summary', 'סיכום']];
+var WIZ_TRIAL = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ואחראי'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים ותקופת ניסיון'], ['summary', 'סיכום']];
 var TRIAL_STATUS = 'ניסיון', WIZ_STATUS = ['לקוח פעיל', 'לא פעיל'];
 var POST_ZIP_URL = 'https://doar.israelpost.co.il/locatezip';
 function wizSteps() { return S.wiz && S.wiz.kind === 'trial' ? WIZ_TRIAL : WIZ_REG; }
@@ -2395,15 +2396,20 @@ function trialMax() { return Number(S.settings && S.settings.trial_max) || 14; }
 function daysHe(n) { return n === 1 ? 'יום אחד' : n > 1 && n <= 10 ? n + ' ימים' : n + ' יום'; }
 function wizInit(kind) {
   S.wiz = { kind: kind || '', step: 0, max: 0, draft_id: '', customer: { status: kind === 'trial' ? TRIAL_STATUS : 'לקוח פעיל', owner: '', aff_gilad_tal: 'כן', aff_argaman: 'לא' },
-    contacts: [{}], site: { country: 'ישראל' }, assets: [], lines: {}, agreement: {}, trial: {} };
+    contacts: [{}], sites: [{ country: 'ישראל' }], assets: [], lines: {}, agreement: {}, trial: {} };
 }
 /* טיוטה מגרסה קודמת, מהדפדפן או מהשרת: משלימים את המבנה */
 function wizNorm(w) {
   w = w || {};
-  w.customer = w.customer || {}; w.site = w.site || { country: 'ישראל' }; w.assets = w.assets || []; w.lines = w.lines || {}; w.agreement = w.agreement || {}; w.trial = w.trial || {};
+  w.customer = w.customer || {}; w.assets = w.assets || []; w.lines = w.lines || {}; w.agreement = w.agreement || {}; w.trial = w.trial || {};
   if (!w.contacts) w.contacts = w.contact && (w.contact.full_name || w.contact.phone || w.contact.email) ? [w.contact] : [{}];
   if (!w.contacts.length) w.contacts = [{}];
   delete w.contact;
+  /* טיוטה מלפני סבב 24: סניף אחד בשם site */
+  if (!w.sites || !w.sites.length) w.sites = [w.site || { country: 'ישראל' }];
+  delete w.site;
+  if (!w.geoQ || typeof w.geoQ !== 'object') w.geoQ = {};
+  w.contacts.concat(w.assets).forEach(function (x) { if (x && (+x.site_i || 0) >= w.sites.length) x.site_i = '0'; });
   if (!w.kind && w.step > 0) w.kind = 'regular';
   if (w.kind === 'trial') w.customer.status = TRIAL_STATUS;
   else if (w.kind && WIZ_STATUS.indexOf(w.customer.status) < 0) w.customer.status = 'לקוח פעיל';
@@ -2415,7 +2421,7 @@ function wizNorm(w) {
 /* עותק לדפדפן ולטיוטה: בלי תוצאות חיפוש. לדפדפן גם בלי מחירים. */
 function wizCopy(noPrices) {
   var x = JSON.parse(JSON.stringify(S.wiz || {}));
-  delete x.geo; delete x.geoMsg;
+  delete x.geo; delete x.geoMsg; delete x.geoIdx;
   if (noPrices) { delete x.lines; delete x.agreement; (x.assets || []).forEach(function (a) { delete a.monthly_price; delete a.purchase_price; }); }
   return x;
 }
@@ -2448,7 +2454,35 @@ function wizContactRow(k, i) {
   };
   return '<div class="card soft"><div class="line"><h3>איש קשר ' + (i + 1) + (i === 0 ? ' <span class="muted small">(ראשי)</span>' : '') + '</h3>' +
     (S.wiz.contacts.length > 1 ? '<button type="button" class="btn danger sm" data-a="wizDelContact" data-i="' + i + '">הסרה</button>' : '') + '</div>' +
-    '<div class="cols">' + cf('full_name', 'שם מלא') + cf('role', 'תפקיד') + cf('phone', 'טלפון נייד', 'tel') + cf('email', 'דוא"ל', 'email') + '</div></div>';
+    '<div class="cols">' + cf('full_name', 'שם מלא') + cf('role', 'תפקיד') + cf('phone', 'טלפון נייד', 'tel') + cf('email', 'דוא"ל', 'email') + wizSiteSel(k, 'data-c="' + i + '"') + '</div></div>';
+}
+/* באשף: כמה סניפים. כל סניף הוא כרטיס עם חיפוש כתובת משלו. */
+var WIZ_SITES_MAX = 30;
+function wizSiteLabel(s, i) { return s.site_name || [s.street, s.city].filter(Boolean).join(', ') || 'סניף ' + (i + 1); }
+/* בחירת סניף לאיש קשר או למכשיר. מוצגת רק כשיש יותר מסניף אחד. */
+function wizSiteSel(x, attr) {
+  var w = S.wiz;
+  if (w.sites.length < 2) return '';
+  var cur = String(x.site_i || '0');
+  return '<label class="f"><span>סניף</span><select class="in" ' + attr + ' name="site_i">' + w.sites.map(function (s, j) {
+    return '<option value="' + j + '"' + (String(j) === cur ? ' selected' : '') + '>' + esc((j + 1) + '. ' + wizSiteLabel(s, j)) + '</option>';
+  }).join('') + '</select></label>';
+}
+function wizSiteField(i, k, label, type) {
+  var v = S.wiz.sites[i][k] || '', n = 'data-s="' + i + '" name="' + k + '"';
+  return '<label class="f"><span>' + esc(label) + '</span>' + (type === 'long' ? '<textarea class="in" ' + n + '>' + esc(v) + '</textarea>' : '<input class="in" ' + n + ' autocomplete="off" value="' + esc(v) + '">') + '</label>';
+}
+function wizSiteCard(s, i) {
+  var w = S.wiz, many = w.sites.length > 1, mapQ = [s.street, s.city].filter(Boolean).join(' ');
+  return '<div class="card soft wsite" data-site="' + i + '"><div class="line"><h3>סניף ' + (i + 1) + (i === 0 ? ' <span class="muted small">(ראשי)</span>' : '') + '</h3>' +
+    (many ? '<button type="button" class="btn danger sm" data-a="wizDelSite" data-i="' + i + '">הסרה</button>' : '') + '</div>' +
+    '<div class="geo"><label class="f" style="margin-bottom:8px" for="geoQ' + i + '"><span>חיפוש כתובת או מקום</span></label><div class="geo-row"><input class="in" id="geoQ' + i + '" data-gq="' + i + '" autocomplete="off" placeholder="לדוגמה: הרצל 10 רמת גן" value="' + esc(w.geoQ[i] || '') + '" aria-label="חיפוש כתובת או מקום לסניף ' + (i + 1) + '">' +
+    '<button type="button" class="btn primary" data-a="geoSearch" data-i="' + i + '">חיפוש</button></div><div id="geoRes' + i + '" aria-live="polite">' + geoResHtml(i) + '</div></div>' +
+    '<div class="cols">' + wizSiteField(i, 'site_name', 'שם האתר או הסניף') + wizSiteField(i, 'street', 'רחוב ומספר') + wizSiteField(i, 'city', 'עיר') + wizSiteField(i, 'zip', 'מיקוד') + '</div>' +
+    '<input type="hidden" data-s="' + i + '" name="lat" value="' + esc(s.lat || '') + '"><input type="hidden" data-s="' + i + '" name="lng" value="' + esc(s.lng || '') + '">' +
+    '<div class="row links"><a class="btn sm" id="mapsLink' + i + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQ || 'ישראל') + '" target="_blank" rel="noopener">פתיחה ב-Google Maps</a>' +
+    '<a class="btn sm" href="' + POST_ZIP_URL + '" target="_blank" rel="noopener">איתור מיקוד באתר דואר ישראל</a></div>' +
+    roomTypeHtml(roomValue(s.room_sel, s.room_other) || s.room_type || '', 'data-s="' + i + '"') + wizSiteField(i, 'access_notes', 'איך מגיעים ונכנסים', 'long') + '</div>';
 }
 function wizAssetRow(a, i) {
   var trial = S.wiz.kind === 'trial';
@@ -2457,7 +2491,7 @@ function wizAssetRow(a, i) {
   var qty = '<select class="in" data-wa="' + i + '" name="qty">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (n) { return '<option' + (String(n) === String(a.qty || 1) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>';
   var h = '<div class="card soft"><div class="line"><h3>מכשיר ' + (i + 1) + '</h3><button type="button" class="btn danger sm" data-a="wizDelAsset" data-i="' + i + '">הסרה</button></div>' +
     '<div class="cols"><label class="f"><span>מוצר</span>' + prodSel + '</label><label class="f"><span>מספר יחידות</span>' + qty + '</label>' +
-    '<label class="f"><span>מיקום באתר</span><input class="in" data-wa="' + i + '" name="location_in_site" autocomplete="off" value="' + esc(a.location_in_site || '') + '" placeholder="לדוגמה: חדר אשפה, קומה 1"></label></div>';
+    '<label class="f"><span>מיקום באתר</span><input class="in" data-wa="' + i + '" name="location_in_site" autocomplete="off" value="' + esc(a.location_in_site || '') + '" placeholder="לדוגמה: חדר אשפה, קומה 1"></label>' + wizSiteSel(a, 'data-wa="' + i + '"') + '</div>';
   if (!trial) {
     var model = '<div class="choice">' + ['שכירות', 'קנייה'].map(function (o) { return '<label><input type="radio" data-wa="' + i + '" name="ownership_model_' + i + '" data-k="ownership_model" value="' + esc(o) + '"' + (o === a.ownership_model ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
     var dateK = a.ownership_model === 'שכירות' ? ['contract_start', 'תחילת חוזה (הסיום יחושב ל-60 חודשים)'] : ['install_date', 'תאריך התקנה'];
@@ -2506,8 +2540,11 @@ function wizLines() {
     g[key].qty += n;
     if (a.ownership_model === 'שכירות') perProd[a.product_id] = (perProd[a.product_id] || 0) + n;
   });
-  /* באשף יש סניף אחד, ולכן המחירון הוא "מיקום אחד" */
-  return order.map(function (k) { var l = g[k]; return priceLine(l.product_id, l.model, l.qty, perProd[l.product_id] || l.qty, 'single', w.lines[k]); });
+  /* מכשירים ביותר מסניף אחד: מחירון "כמה מיקומים". אחרת "מיקום אחד". כך גם בשרת. */
+  var used = {};
+  w.assets.forEach(function (a) { if (a.product_id) used[w.sites.length > 1 ? String(a.site_i || '0') : '0'] = 1; });
+  var scope = Object.keys(used).length > 1 ? 'multi' : 'single';
+  return order.map(function (k) { var l = g[k]; return priceLine(l.product_id, l.model, l.qty, perProd[l.product_id] || l.qty, scope, w.lines[k]); });
 }
 function nis(n) { return isNaN(n) ? '' : (Math.round(n * 100) / 100).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ש"ח'; }
 function totalsHtml(lines, basis) {
@@ -2564,7 +2601,7 @@ VIEWS.wizard = function () {
   var w = S.wiz;
   if (!w.kind) {
     return backBar() + '<h1>לקוח חדש</h1><p class="muted">בוחרים את סוג הלקוח. אפשר לשנות את הבחירה בהמשך בלי לאבד את מה שהוקלד.</p><div class="kinds">' +
-      '<button class="kind" data-a="wizKindPick" data-v="regular"><b>לקוח קבוע</b><span>שכירות או קנייה: פרטים, אתר וכתובת, אנשי קשר, מכשירים, ומחיר שמחושב אוטומטית.</span></button>' +
+      '<button class="kind" data-a="wizKindPick" data-v="regular"><b>לקוח קבוע</b><span>שכירות או קנייה: פרטים, סניף אחד או יותר, אנשי קשר, מכשירים, ומחיר שמחושב אוטומטית.</span></button>' +
       '<button class="kind" data-a="wizKindPick" data-v="trial"><b>לקוח ניסיון</b><span>מכשירים לתקופת ניסיון קצרה: ' + daysHe(trialDays()) + ' כברירת מחדל, ועד ' + daysHe(trialMax()) + '. בלי מחירים ותנאים. בסיום אפשר להמיר ללקוח קבוע מכרטיס הלקוח.</span></button></div>' + draftsHtml();
   }
   var steps = wizSteps(), st = w.step, key = wizKey(), trial = w.kind === 'trial';
@@ -2587,14 +2624,9 @@ VIEWS.wizard = function () {
       (trial ? '<div class="f"><span class="lbl-s">שלב הקשר</span>' + chip(TRIAL_STATUS) + '</div>' : wf('customer', 'status', 'שלב הקשר', 'choiceOf', WIZ_STATUS)) +
       wf('customer', 'owner', 'אחראי ב-A-Q', 'choice', 'owner') + wf('customer', 'source_ref', 'מקור המידע או אסמכתה');
   } else if (key === 'site') {
-    var s = w.site, mapQ = [s.street, s.city].filter(Boolean).join(' ');
-    h += '<div class="geo"><label class="f" style="margin-bottom:8px"><span>חיפוש כתובת או מקום</span></label><div class="geo-row"><input class="in" id="geoQ" autocomplete="off" placeholder="לדוגמה: הרצל 10 רמת גן" value="' + esc(w.geoQ || '') + '" aria-label="חיפוש כתובת או מקום">' +
-      '<button type="button" class="btn primary" data-a="geoSearch">חיפוש</button></div><div id="geoRes" aria-live="polite">' + geoResHtml() + '</div></div>' +
-      '<div class="cols">' + wf('site', 'site_name', 'שם האתר או הסניף') + wf('site', 'street', 'רחוב ומספר') + wf('site', 'city', 'עיר') + wf('site', 'zip', 'מיקוד') + '</div>' +
-      '<input type="hidden" data-g="site" name="lat" value="' + esc(s.lat || '') + '"><input type="hidden" data-g="site" name="lng" value="' + esc(s.lng || '') + '">' +
-      '<div class="row links"><a class="btn sm" id="mapsLink" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQ || 'ישראל') + '" target="_blank" rel="noopener">פתיחה ב-Google Maps</a>' +
-      '<a class="btn sm" href="' + POST_ZIP_URL + '" target="_blank" rel="noopener">איתור מיקוד באתר דואר ישראל</a></div>' +
-      roomTypeHtml(roomValue(s.room_sel, s.room_other) || s.room_type || '', 'data-g="site"') + wf('site', 'access_notes', 'איך מגיעים ונכנסים', 'long');
+    h += '<p class="muted" style="margin-top:0">כתובת לכל סניף או אתר התקנה. ניתן להוסיף עד ' + WIZ_SITES_MAX + ' סניפים, ובשלבים הבאים לשייך לכל סניף את אנשי הקשר והמכשירים שלו. לרשימה ארוכה יותר יש לשמור את הלקוח, ולהשתמש ב"ייבוא מאקסל" או ב"טופס כתובות ללקוח" בלשונית "סניפים" בכרטיס הלקוח.</p>' +
+      w.sites.map(wizSiteCard).join('') +
+      (w.sites.length < WIZ_SITES_MAX ? '<button type="button" class="btn" data-a="wizAddSite">' + ICON.plus + ' הוספת סניף</button>' : '');
   } else if (key === 'contacts') {
     h += '<p class="muted" style="margin-top:0">אנשי הקשר באתר: שם, טלפון נייד ודוא"ל. הראשון ברשימה הוא איש הקשר הראשי. ניתן לדלג על שלב זה.</p>' + w.contacts.map(wizContactRow).join('') +
       '<button type="button" class="btn" data-a="wizAddContact">' + ICON.plus + ' הוספת איש קשר</button>';
@@ -2642,8 +2674,9 @@ function trialLenText(s, e) {
   if (n > trialMax()) return '<span style="color:var(--red)">משך הניסיון: ' + daysHe(n) + '. תקופת ניסיון היא עד ' + daysHe(trialMax()) + '.</span>';
   return 'משך הניסיון: <b>' + daysHe(n) + '</b>' + (n === trialDays() ? ' (ברירת המחדל)' : '') + '. תזכורת תופיע יום לפני הסיום וביום הסיום.';
 }
-function geoResHtml() {
+function geoResHtml(i) {
   var w = S.wiz, h = '';
+  if (w.geoIdx !== i) return '';
   if (w.geoMsg) h += '<div class="note-box small">' + w.geoMsg + '</div>';
   if (w.geo && w.geo.length) h += '<div class="geo-list">' + w.geo.map(function (g, i) {
     return '<button type="button" class="item" data-a="geoPick" data-i="' + i + '"><span><b>' + esc(g.place || g.street || g.city || g.label) + '</b><br><span class="muted small">' + esc(g.label) + (g.zip ? ' · מיקוד ' + esc(g.zip) : ' · אין מיקוד') + '</span></span></button>';
@@ -2651,13 +2684,15 @@ function geoResHtml() {
   return h;
 }
 function wizSummaryHtml() {
-  var w = S.wiz, c = w.customer, s = w.site, trial = w.kind === 'trial';
+  var w = S.wiz, c = w.customer, trial = w.kind === 'trial', many = w.sites.length > 1;
+  var siteOf = function (x) { return many ? ' [' + wizSiteLabel(w.sites[+x.site_i || 0] || {}, +x.site_i || 0) + ']' : ''; };
+  var sitesTxt = w.sites.map(function (s, i) { return (many ? (i + 1) + '. ' : '') + [s.site_name, s.street, s.city, s.zip].filter(Boolean).join(', ') + (roomValue(s.room_sel, s.room_other) ? ' (' + roomValue(s.room_sel, s.room_other) + ')' : ''); }).join(' | ');
   var prodName = function (id) { var p = byId('Products', id); return p ? p.name : 'לא נבחר מוצר'; };
-  var cons = w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name, fmtPhone(normPhone(k.phone) || k.phone), k.email].filter(Boolean).join(', '); });
+  var cons = w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name, fmtPhone(normPhone(k.phone) || k.phone), k.email].filter(Boolean).join(', ') + siteOf(k); });
   var rowsKv = [['סוג הלקוח', trial ? 'לקוח ניסיון' : 'לקוח קבוע'], ['שם הלקוח', c.display_name], ['שם משפטי', c.legal_name],
     ['שייכות', ['Air-Qualitee'].concat(AFF.filter(function (a) { return c[a[0]] === 'כן'; }).map(function (a) { return a[1]; })).join(', ')], ['שלב', trial ? TRIAL_STATUS : c.status], ['אחראי', c.owner],
-    ['אתר', [s.site_name, s.street, s.city, s.zip].filter(Boolean).join(', ')], ['סוג החדר', roomValue(s.room_sel, s.room_other)], ['אנשי קשר', cons.join(' | ')],
-    ['מכשירים', w.assets.map(function (a) { return (a.qty || 1) + ' x ' + prodName(a.product_id) + (trial ? '' : a.ownership_model ? ' (' + a.ownership_model + ')' : ''); }).join(', ')]];
+    [many ? 'סניפים (' + w.sites.length + ')' : 'סניף', sitesTxt.replace(/^[\s|]+$/, '')], ['אנשי קשר', cons.join(' | ')],
+    ['מכשירים', w.assets.map(function (a) { return (a.qty || 1) + ' x ' + prodName(a.product_id) + (trial ? '' : a.ownership_model ? ' (' + a.ownership_model + ')' : '') + siteOf(a); }).join(', ')]];
   if (trial) rowsKv.push(['תקופת הניסיון', fmtDate(w.trial.start || S.today) + ' עד ' + fmtDate(w.trial.end || plusDaysFrom(w.trial.start || S.today, trialDays()))]);
   else rowsKv.push(['פעולת המשך', [c.next_action, fmtDate(c.next_action_date)].filter(Boolean).join(', ')]);
   var h = '<h3 style="margin-top:0">סיכום לפני שמירה</h3><div class="kv">' + rowsKv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + (x[1] ? esc(x[1]) : '<em class="muted">חסר</em>') + '</div>'; }).join('') + '</div>';
@@ -2670,8 +2705,15 @@ function wizSummaryHtml() {
 function wizCollect() {
   var form = document.querySelector('form[data-form="wiz"]');
   if (!form || !S.wiz) return;
-  if ($('geoQ')) S.wiz.geoQ = $('geoQ').value;
   Array.prototype.forEach.call(form.elements, function (el) {
+    if (el.dataset.gq !== undefined) { S.wiz.geoQ[el.dataset.gq] = el.value; return; }
+    if (el.dataset.s !== undefined) {
+      var st = S.wiz.sites[+el.dataset.s];
+      if (!st) return;
+      if (el.type === 'checkbox') st[el.name] = el.checked ? 'כן' : 'לא';
+      else st[el.name] = el.value;
+      return;
+    }
     if (el.dataset.g) {
       var g = S.wiz[el.dataset.g] = S.wiz[el.dataset.g] || {};
       if (el.type === 'radio') { if (el.checked) g[el.name] = el.value; }
@@ -2690,7 +2732,7 @@ function wizCollect() {
       if (el === document.activeElement || el.dataset.dirty) { l.net = undefined; l.disc = undefined; l[el.name] = el.value.trim(); delete el.dataset.dirty; }
     }
   });
-  if (S.wiz.site.room_sel !== undefined) S.wiz.site.room_type = roomValue(S.wiz.site.room_sel, S.wiz.site.room_other);
+  S.wiz.sites.forEach(function (st) { if (st.room_sel !== undefined) st.room_type = roomValue(st.room_sel, st.room_other); });
   clearTimeout(saveWiz.t); saveWiz.t = setTimeout(saveWiz, 0);
 }
 /* בדיקה של השלב הנוכחי, רק בלחיצה על "הבא" או במעבר קדימה */
@@ -2702,7 +2744,13 @@ function wizValidate() {
     var hit = rows('Customers').filter(function (c) { return c.display_name.trim().toLowerCase() === n; })[0];
     if (hit) return 'קיים לקוח בשם זה (' + hit.id + ').';
   }
-  if (key === 'site' && w.site.room_sel === 'אחר' && !String(w.site.room_other || '').trim()) return 'בחרת "אחר" בסוג החדר. יש להקליד את סוג החדר, או לבחור מהרשימה.';
+  if (key === 'site') {
+    for (var si = 0; si < w.sites.length; si++) {
+      var st = w.sites[si], nm1 = w.sites.length > 1 ? ' בסניף ' + (si + 1) : '';
+      if (st.room_sel === 'אחר' && !String(st.room_other || '').trim()) return 'בחרת "אחר" בסוג החדר' + nm1 + '. יש להקליד את סוג החדר, או לבחור מהרשימה.';
+      if (si > 0 && !String(st.site_name || '').trim() && !String(st.street || '').trim() && !String(st.city || '').trim()) return 'סניף ' + (si + 1) + ' ריק. יש להזין שם, רחוב או עיר, או להסיר את הסניף.';
+    }
+  }
   if (key === 'contacts') {
     for (var i = 0; i < w.contacts.length; i++) {
       var k = w.contacts[i], nm = String(k.full_name || '').trim();
@@ -2752,14 +2800,20 @@ function wizMove(i) {
   saveWiz(); render(); window.scrollTo(0, 0); hRecord();
 }
 function wizPayload(force) {
-  var w = S.wiz, trial = w.kind === 'trial', s = {};
-  Object.keys(w.site).forEach(function (k) { if (['room_sel', 'room_other', 'room_add'].indexOf(k) < 0) s[k] = w.site[k]; });
-  s.room_type = roomValue(w.site.room_sel, w.site.room_other) || w.site.room_type || '';
+  var w = S.wiz, trial = w.kind === 'trial', many = w.sites.length > 1;
+  var sites = w.sites.map(function (st) {
+    var s = {};
+    Object.keys(st).forEach(function (k) { if (['room_sel', 'room_other', 'room_add'].indexOf(k) < 0) s[k] = st[k]; });
+    s.room_type = roomValue(st.room_sel, st.room_other) || st.room_type || '';
+    return s;
+  });
+  var at = function (x) { return many ? String(x.site_i || '0') : '0'; };
   var cust = {};
   Object.keys(w.customer).forEach(function (k) { cust[k] = w.customer[k]; });
   if (trial) cust.status = TRIAL_STATUS;
-  var p = { kind: trial ? 'trial' : 'regular', customer: cust, site: s, contacts: w.contacts, force: !!force, name_ok: !!w.nameOk, draft_id: w.draft_id || '',
-    assets: w.assets.map(function (a) { var o = {}; Object.keys(a).forEach(function (k) { if (k !== 'monthly_price' && k !== 'purchase_price') o[k] = a[k]; }); return o; }) };
+  var p = { kind: trial ? 'trial' : 'regular', customer: cust, sites: sites, force: !!force, name_ok: !!w.nameOk, draft_id: w.draft_id || '',
+    contacts: w.contacts.map(function (k) { var o = {}; Object.keys(k).forEach(function (x) { o[x] = k[x]; }); o.site_i = at(k); return o; }),
+    assets: w.assets.map(function (a) { var o = {}; Object.keys(a).forEach(function (k) { if (k !== 'monthly_price' && k !== 'purchase_price') o[k] = a[k]; }); o.site_i = at(a); return o; }) };
   if (trial) { p.trial_start = w.trial.start || S.today; p.trial_end = w.trial.end || plusDaysFrom(p.trial_start, trialDays()); }
   else if (S.perm.prices) {
     p.lines = wizLines().map(function (l) { return { product_id: l.product_id, model: l.model, net_price: isNaN(l.net) ? '' : String(l.net) }; });
@@ -3729,6 +3783,28 @@ var ACT = {
   },
   wizKind: function () { wizCollect(); S.wiz.kind = ''; S.wiz.step = 0; saveWiz(); render(); window.scrollTo(0, 0); },
   wizAddContact: function () { wizCollect(); S.wiz.contacts.push({}); renderKeepScroll(); var l = document.querySelectorAll('input[data-c][name="full_name"]'); if (l.length) l[l.length - 1].focus(); },
+  wizAddSite: function () {
+    wizCollect();
+    if (S.wiz.sites.length >= WIZ_SITES_MAX) return;
+    S.wiz.sites.push({ country: 'ישראל' }); saveWiz(); renderKeepScroll();
+    var n = S.wiz.sites.length - 1, q = $('geoQ' + n);
+    if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); }
+  },
+  wizDelSite: function (el) {
+    wizCollect();
+    var w = S.wiz, i = +el.dataset.i;
+    var go = function () {
+      w.sites.splice(i, 1);
+      if (!w.sites.length) w.sites.push({ country: 'ישראל' });
+      w.contacts.concat(w.assets).forEach(function (x) { var n = +x.site_i || 0; x.site_i = String(n === i ? 0 : n > i ? n - 1 : n); });
+      var q = {}; Object.keys(w.geoQ).forEach(function (k) { var n = +k; if (n < i) q[n] = w.geoQ[k]; else if (n > i) q[n - 1] = w.geoQ[k]; }); w.geoQ = q;
+      w.geo = null; w.geoMsg = ''; delete w.geoIdx;
+      saveWiz(); renderKeepScroll();
+    };
+    var linked = w.contacts.concat(w.assets).filter(function (x) { return (+x.site_i || 0) === i && (x.full_name || x.product_id); }).length;
+    if (!linked) return go();
+    confirmBox({ title: 'הסרת סניף', text: 'לסניף ' + (i + 1) + ' משויכים ' + linked + ' אנשי קשר או מכשירים. לאחר ההסרה הם ישויכו לסניף הראשי. להסיר את הסניף?', ok: 'הסרת הסניף', danger: true, onOk: function () { closeModal(); go(); } });
+  },
   wizDelContact: function (el) { wizCollect(); S.wiz.contacts.splice(+el.dataset.i, 1); if (!S.wiz.contacts.length) S.wiz.contacts.push({}); renderKeepScroll(); },
   wizAddAsset: function () { wizCollect(); S.wiz.assets.push({ qty: 1, ownership_model: S.wiz.kind === 'trial' ? '' : 'שכירות' }); renderKeepScroll(); },
   wizDelAsset: function (el) { wizCollect(); S.wiz.assets.splice(+el.dataset.i, 1); renderKeepScroll(); },
@@ -3760,25 +3836,27 @@ var ACT = {
     } });
   },
   draftsGo: function () { if (!(S.wiz && S.wiz.kind && S.wiz.customer.display_name)) S.wiz = null; S.draftList = null; go('wizard'); },
-  geoSearch: function () {
+  geoSearch: function (el) {
     wizCollect();
-    var q = ($('geoQ') || {}).value || '';
-    if (q.trim().length < 3) { S.wiz.geoMsg = 'יש להקליד לפחות 3 תווים: רחוב, מספר ועיר, או שם של מקום.'; $('geoRes').innerHTML = geoResHtml(); return; }
-    $('geoRes').innerHTML = '<div class="muted small" role="status">החיפוש מתבצע...</div>';
+    var i = +el.dataset.i || 0, q = S.wiz.geoQ[i] || '', box = function () { return $('geoRes' + i); };
+    if (S.wiz.geoIdx !== undefined && S.wiz.geoIdx !== i && $('geoRes' + S.wiz.geoIdx)) $('geoRes' + S.wiz.geoIdx).innerHTML = '';
+    S.wiz.geoIdx = i; S.wiz.geo = null;
+    if (q.trim().length < 3) { S.wiz.geoMsg = 'יש להקליד לפחות 3 תווים: רחוב, מספר ועיר, או שם של מקום.'; box().innerHTML = geoResHtml(i); return; }
+    box().innerHTML = '<div class="muted small" role="status">החיפוש מתבצע...</div>';
     api('geocode', { q: q }).then(function (r) {
-      S.wiz.geo = r.results; S.wiz.geoMsg = r.results.length ? '' : 'לא נמצאה כתובת מתאימה. אפשר לנסות ניסוח אחר, או להקליד את הכתובת ידנית.';
-      if ($('geoRes')) $('geoRes').innerHTML = geoResHtml();
-    }).catch(function (e) { S.wiz.geoMsg = esc(errText(e)); if ($('geoRes')) $('geoRes').innerHTML = geoResHtml(); });
+      S.wiz.geo = r.results; S.wiz.geoMsg = r.results.length ? '' : 'לא נמצאה כתובת מתאימה. ניתן לנסות ניסוח אחר, או להקליד את הכתובת ידנית.';
+      if (box()) box().innerHTML = geoResHtml(i);
+    }).catch(function (e) { S.wiz.geoMsg = esc(errText(e)); if (box()) box().innerHTML = geoResHtml(i); });
   },
   geoPick: function (el) {
     wizCollect();
-    var g = (S.wiz.geo || [])[+el.dataset.i], s = S.wiz.site;
-    if (!g) return;
+    var g = (S.wiz.geo || [])[+el.dataset.i], s = S.wiz.sites[S.wiz.geoIdx || 0];
+    if (!g || !s) return;
     s.street = g.street || s.street || ''; s.city = g.city || s.city || ''; s.zip = g.zip || ''; s.lat = g.lat; s.lng = g.lng;
     if (g.country && g.country !== 'ישראל') s.country = g.country;
     if (!s.site_name && g.place) s.site_name = g.place;
     S.wiz.geo = null;
-    S.wiz.geoMsg = g.zip ? 'הכתובת מולאה. כדאי לבדוק את מספר הבית.' : 'הכתובת מולאה, אבל Google לא החזירה מיקוד. אפשר לאתר אותו בקישור "איתור מיקוד באתר דואר ישראל" ולהקליד אותו.';
+    S.wiz.geoMsg = g.zip ? 'הכתובת מולאה. מומלץ לבדוק את מספר הבית.' : 'הכתובת מולאה, אך Google לא החזירה מיקוד. ניתן לאתר אותו בקישור "איתור מיקוד באתר דואר ישראל" ולהקליד אותו.';
     saveWiz(); renderKeepScroll();
   },
   catSave: function (el) {
@@ -3840,10 +3918,11 @@ var ACT = {
     var w = S.wiz, intake = !!el.dataset.intake;
     S.wizIntake = intake;
     if (!String(w.customer.display_name || '').trim()) { wizMove(0); $('formErr').innerHTML = '<div class="err-box">לא ניתן להמשיך. יש להשלים את השדה: שם הלקוח.</div>'; return; }
-    var addRoom = w.site.room_add === 'כן' && w.site.room_sel === 'אחר' && String(w.site.room_other || '').trim();
+    var addRoom = w.sites.filter(function (st) { return st.room_add === 'כן' && st.room_sel === 'אחר' && String(st.room_other || '').trim(); }).map(function (st) { return st.room_other.trim(); })
+      .filter(function (v, j, arr) { return arr.indexOf(v) === j; });
     busy(true, 'שמירת הלקוח מתבצעת...');
     api('createCustomer', wizPayload(!!el.dataset.force)).then(function (r) {
-      if (addRoom) api('addListValue', { list: 'room_type', value: w.site.room_other.trim() }).then(function (x) { S.lists = x.lists; }).catch(function () {});
+      addRoom.forEach(function (v) { api('addListValue', { list: 'room_type', value: v }).then(function (x) { S.lists = x.lists; }).catch(function () {}); });
       if (w.draft_id) { S.draftList = null; S.draftsN = Math.max(0, (S.draftsN || 1) - 1); }
       return boot(true).then(function () {
         S.wiz = null; saveWiz();
@@ -3931,8 +4010,9 @@ document.addEventListener('input', function (e) {
   if (el.dataset.i === 'ctPriceIn') { el.dataset.touched = el.value ? '1' : ''; ctCalc(); }
   if (el.dataset.i === 'ctCalcIn') ctCalc();
   if (el.closest && el.closest('form[data-form="sendDocs"]')) sendDocsPreview();
-  if (el.dataset.g === 'site' && (el.name === 'street' || el.name === 'city') && $('mapsLink')) {
-    var f0 = el.form; $('mapsLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([f0.elements.street.value, f0.elements.city.value].filter(Boolean).join(' ') || 'ישראל');
+  if (el.dataset.s !== undefined && (el.name === 'street' || el.name === 'city') && $('mapsLink' + el.dataset.s)) {
+    var f0 = el.form, sv = function (nm) { var x = f0.querySelector('[data-s="' + el.dataset.s + '"][name="' + nm + '"]'); return x ? x.value : ''; };
+    $('mapsLink' + el.dataset.s).href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([sv('street'), sv('city')].filter(Boolean).join(' ') || 'ישראל');
   }
   var pf = el.form;
   if (pf && pf.dataset.pwform) pwUpdate(pf);
@@ -3965,6 +4045,8 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'TR' && e.target.dataset.a) { e.preventDefault(); e.target.click(); return; }
+  /* Enter בתיבת חיפוש הכתובת מחפש, ולא מעביר לשלב הבא */
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.gq !== undefined) { e.preventDefault(); ACT.geoSearch({ dataset: { i: e.target.dataset.gq } }); return; }
   if (e.key !== 'Escape') return;
   if (menuOpen()) { closeMenu(); $('ubtn').focus(); return; }
   if ($('guard').innerHTML) return ACT.guardStay();
