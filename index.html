@@ -352,6 +352,68 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 .stk-prow:last-child{border-bottom:0}
 .stk-low{color:var(--red)}
 .stk-mv{padding:10px 14px;margin-bottom:6px}
+/* סבב 26: טבלה, קיבוץ, חיפוש ותפריט */
+.vtog{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.vtog button{border:0;background:none;padding:6px 12px;min-height:38px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.vtog button+button{border-inline-start:1px solid var(--line)}
+.vtog button.on{background:var(--navy);color:#fff}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}
+.tblwrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:var(--s3);-webkit-overflow-scrolling:touch}
+.dtable{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.dtable th{position:sticky;top:0;z-index:1;background:var(--surface);border-bottom:1px solid var(--line);text-align:right;padding:0;white-space:nowrap}
+.dtable th button{width:100%;text-align:right;background:none;border:0;padding:10px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.dtable th.n button,.dtable td.n{text-align:left}
+.dtable td{padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.dtable tbody tr:nth-child(even) td{background:rgba(148,163,184,.06)}
+.dtable tbody tr[data-a]{cursor:pointer}
+.dtable tbody tr[data-a]:hover td,.dtable tbody tr[data-a]:focus td{background:var(--teal-soft)}
+.dtable .chip{font-size:12px;padding:1px 8px}
+.agrp{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.agrp>summary{position:relative;padding-inline-end:30px!important;list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(140px,1.4fr) auto minmax(90px,1fr) minmax(120px,1.2fr) minmax(140px,1.4fr);gap:6px 14px;align-items:center;padding:12px 14px;min-height:52px}
+.agrp>summary::-webkit-details-marker{display:none}
+.agrp>summary::after{content:'▾';color:var(--faint);position:absolute;inset-inline-end:10px}
+.agrp[open]>summary{border-bottom:1px solid var(--line2)}
+.agrp .gn,.grow .gn{white-space:nowrap}
+.agrp .gn b,.grow .gn b{font-size:20px;color:var(--navy)}
+.agrp .g2,.agrp .g3,.agrp .g4,.grow .g2,.grow .g3{font-size:14px;color:var(--muted)}
+.gbody{padding:4px 14px 10px}
+.urow{padding:10px 0;border-bottom:1px solid var(--line2)}
+.urow:last-child{border-bottom:0}
+.urow .u1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.glist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.grow{display:grid;grid-template-columns:minmax(140px,1.4fr) auto minmax(120px,1.2fr) minmax(140px,1.4fr);gap:6px 14px;align-items:center;text-align:right;cursor:pointer;font:inherit;color:inherit;padding:12px 14px;margin:0}
+.grow:hover{border-color:var(--teal)}
+.tsec{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--line)}
+.tl{list-style:none;margin:0 0 var(--s4);padding:0;position:relative}
+.tl li{display:flex;gap:12px;padding:0 0 14px;position:relative}
+.tl li::before{content:'';position:absolute;top:14px;bottom:0;inset-inline-start:6px;border-inline-start:2px solid var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--teal);margin-top:4px;box-shadow:0 0 0 3px var(--teal-soft)}
+.hcharts{margin-top:var(--s4)}
+.hcharts>summary{cursor:pointer;padding:6px 0;min-height:44px}
+.navmore{position:relative;display:inline-flex}
+.nmenu{position:absolute;top:calc(100% + 6px);inset-inline-start:0;min-width:180px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(11,29,48,.2);padding:6px;z-index:45;display:flex;flex-direction:column}
+.nav .nmenu button{color:var(--ink);text-align:right;width:100%}
+.nav .nmenu button:hover,.nav .nmenu button.on{background:var(--surface);color:var(--navy)}
+.nav button.navnew{background:var(--teal);color:var(--navy);font-weight:700;margin-inline-start:6px}
+.nav button.navnew:hover,.nav button.navnew.on{background:#5eead4;color:var(--navy)}
+.gs{position:relative;flex:1 1 220px;max-width:340px;margin-inline-start:12px}
+.gq{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:inherit;font-size:15px}
+.gq::placeholder{color:#9fb2c6}
+.gq:focus{outline:2px solid var(--teal);background:#fff;color:var(--ink)}
+.gres{position:absolute;top:calc(100% + 6px);inset-inline:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(11,29,48,.22);padding:6px;z-index:50;max-height:70vh;overflow:auto}
+.gopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.gopt span{font-size:13px;color:var(--muted)}
+.gopt.sel,.gopt:hover{background:var(--teal-soft)}
+.gnone{padding:10px;color:var(--muted)}
+.gsbtn{display:none;background:none;border:0;color:#fff;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;margin-inline-start:auto}
+@media (max-width:900px){.agrp>summary,.grow{grid-template-columns:1fr auto}.agrp .g2,.agrp .g3,.agrp .g4,.grow .g2,.grow .g3{grid-column:1/-1}}
+@media (max-width:760px){
+  .gsbtn{display:inline-flex;align-items:center;justify-content:center}
+  .gs{display:none;position:absolute;top:100%;inset-inline:0;max-width:none;margin:0;padding:8px 12px;background:var(--navy);flex:none}
+  .gs.open{display:block}
+  .top-in{position:relative}
+}
 .forgot{margin:-4px 0 12px;text-align:left}
 .forgot-hint{margin:10px 0 14px}
 .auth .card{padding:var(--s5)}
@@ -550,7 +612,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 25;
+var APP_VERSION = 26;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1257,12 +1319,22 @@ VIEWS.guide = function () {
       ['אזורים', 'לכל סניף מוגדר אזור (צפון, חיפה והקריות, שרון, מרכז, שפלה, ירושלים, דרום). האזור נקבע לפי העיר, וניתן לשנותו בעריכת הסניף.'],
       ['לשונית "התקדמות"', 'מציגה את מספר המכשירים שהותקנו מתוך הסך הכולל, לפי אזור ולפי סניף, וכוללת את הכפתור "שיבוץ התקנות לפי אזור".']
     ]);
+    if (!P.agent) h += sec('עבודה יעילה', [
+      ['חיפוש אחד', 'תיבת החיפוש בראש המסך (בטלפון: סמל הזכוכית המגדלת) מוצאת לקוח לפי שם, טלפון, עיר או קוד, ומכשיר לפי קוד מדבקה (למשל AQ-00012). המקש "/" פותח את החיפוש, החיצים בוחרים ו-Enter פותח.'],
+      ['טבלה או כרטיסים', 'ברשימת הלקוחות, במכשירים של לקוח, במלאי ובחוזים ניתן לעבור בין כרטיסים לטבלה. בטבלה לחיצה על כותרת עמודה ממיינת, ו"ייצוא לאקסל" מוריד את מה שמוצג כקובץ שנפתח באקסל. הבחירה נשמרת בדפדפן.'],
+      ['מכשירים מקובצים', 'בלשונית "מכשירים" מוצגת שורה אחת לכל מוצר וסוג התקשרות, עם מספר היחידות, הסניפים, המצב והטיפול הבא. לחיצה על השורה פותחת את היחידות עצמן.'],
+      ['כרטיס הלקוח', 'אנשי הקשר מופיעים בלשונית "פרטים ואנשי קשר", והמשימות בלשונית "שירות ומשימות".'],
+      ['דף הבית', 'בראש הדף: מה צריך לטפל היום (עבודות היום, טיפולים, משימות, חוזים שממתינים לחתימה, משלוחים שטרם נמסרו וחלקים חסרים). מתחת: המדדים, והגרפים במקטע שנפתח בלחיצה.'],
+      ['תפריט', 'בתפריט העליון: בית, לקוחות, עבודות ומלאי. חוזים, מוצרים וייצוא נמצאים תחת "עוד".']
+    ]);
     if (!P.agent) h += sec('מלאי, מדבקות וסריקה', [
       ['מסך "מלאי"', 'בתפריט (בטלפון: "עוד"). מציג היכן נמצא כל מכשיר: במחסן, ברכב של טכנאי, בתיקון אצל ספק או אצל לקוח, ואת מצבו. הסינון "דורש טיפול" מציג מכשירים תקולים ומכשירים שמועד הטיפול שלהם מגיע בתוך 30 יום.'],
       ['מדבקה לכל מכשיר', 'לכל מכשיר קוד קבוע (למשל AQ-00012) ומדבקת QR. הסריקה פותחת את כרטיס המכשיר: מיקום, מצב, טיפולים אחרונים ותנועות. סריקה במצלמה הרגילה של הטלפון פותחת את הכרטיס במערכת, לאחר כניסה.'],
       ['סריקה במערכת', '"סריקת מדבקה" במסך "מלאי" פותחת את המצלמה. כאשר אין מצלמה או שהסריקה אינה מצליחה, ניתן להקליד את הקוד או את המספר בלבד.']
     ].concat(role === 'מנהל' || role === 'משרד' ? [
-      ['קליטה למלאי', '"קליטה למלאי" ← מוצר, כמות ומקום. לכל מכשיר נפתחת רשומה עם קוד מדבקה, ובסיום מופיע "הדפסת המדבקות". חלק או פריט מתכלה מתווסף כמות למקום שנבחר.'],
+      ['קבלה מספק', '"קבלה מספק" ← ספק, מספר תעודת משלוח או חשבונית, תאריך, ושורה לכל מוצר שהגיע (ניתן להוסיף שורות). לכל מכשיר נפתחת רשומה עם קוד מדבקה, ובסיום מופיע "הדפסת המדבקות". חלקים מתווספים לכמות במקום שנבחר. הקבלה נשמרת בלשונית "קבלות ומשלוחים".'],
+      ['משלוח ללקוח', '"משלוח ללקוח" ← לקוח, סניף, אופן המשלוח (שליח, טכנאי, איסוף עצמי או דואר), חברת השילוח ומספר מעקב, וסריקה או הקלדה של המכשירים. המכשירים עוברים ללקוח במצב "ממתין להתקנה". כשהמשלוח מגיע מסמנים "נמסר", ואם הלקוח התקין בעצמו, "נמסר והותקן".'],
+      ['המסלול של כל מכשיר', 'בכרטיס המכשיר (סריקה או לחיצה על הקוד) מוצג המסלול המלא: מתי ומאיזה ספק התקבל, לאן הועבר, מתי נשלח ובאיזה מספר מעקב, מתי הותקן, טופל או הוחלף, ומי ביצע כל פעולה.'],
       ['הדפסת מדבקות', 'דף A4 של 24 מדבקות (70 על 37 מ"מ). בחלון ההדפסה יש לבחור גודל 100% וללא שוליים. מדבקות למכשירים שכבר מותקנים: כרטיס הלקוח ← מכשירים ← "מדבקות למכשירים". הטכנאי מדביק אותן בביקור הבא.'],
       ['העברה ומצב', 'במסך "מלאי" מסמנים מכשירים ובוחרים פעולה: העברה למקום אחר, סימון תקול או תקין, הדפסת מדבקות או הוצאה מהמלאי (עם סיבה). העברה למקום מסוג "תיקון אצל ספק" מסמנת את המכשיר "בתיקון".'],
       ['הוצאה מלקוח', 'כרטיס הלקוח ← מכשירים ← "הוצאה למלאי". המכשיר מסומן "הוסר" אצל הלקוח, ונרשם במקום שנבחר עם אותה מדבקה.'],
@@ -5170,6 +5242,7 @@ ACT.lblPrint = function () { lblPrint(); };
 document.addEventListener('submit', function (e) {
   var form = e.target, k = form && form.dataset.form;
   if (['stkReceive', 'stkMove', 'stkPull', 'stkPart', 'stkLoc', 'stkWriteoff'].indexOf(k) < 0) return;
+  if (k === 'stkReceive' && $('rcvLines')) return; /* סבב 26: טופס הקבלה החדש מטופל בהמשך */
   e.preventDefault(); e.stopImmediatePropagation();
   var f = form.elements, v = function (n) { return f[n] ? String(f[n].value || '').trim() : ''; };
   if (k === 'stkReceive') {
@@ -5226,6 +5299,618 @@ document.addEventListener('input', function (e) {
     clearTimeout(STK_QT); STK_QT = setTimeout(function () { var p = el.selectionStart; renderKeepScroll(); var n = document.querySelector('[data-sk="q"]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } }, 250);
   }
 });
+
+/* ======================= סבב 26: נוחות ויעילות =======================
+   [רואי] "משהו מרגיש לי לא יעיל ב-UI... אפשרות לקרוא את זה כמו אקסל בשורות... למה אני לא רואה סופר ספיר אחד, ובצד רשום כמה יחידות".
+   1. טבלה כמו אקסל לצד הכרטיסים (לקוחות, מכשירים, מלאי, חוזים), עם מיון לפי עמודה וייצוא לאקסל.
+   2. מכשירים מקובצים: שורה אחת לכל מוצר, עם מספר היחידות והסניפים. לחיצה פותחת את היחידות.
+   3. כרטיס לקוח עם פחות לשוניות: אנשי קשר בתוך "פרטים", משימות בתוך "שירות ומשימות".
+   4. תפריט עליון קצר עם "עוד", וחיפוש אחד לכל המערכת.
+   5. דף הבית: מה צריך לטפל היום, ואז המדדים. הגרפים במקטע נפתח.
+   6. מלאי: קבלה מספק עם כמה שורות, משלוח ללקוח עם מספר מעקב, וציר זמן לכל מכשיר. */
+
+/* ---------- 1. טבלה ---------- */
+var VM_KEY = 'aq_vm';
+function vmAll() { if (!S.vm) { try { S.vm = JSON.parse(localStorage.getItem(VM_KEY) || '{}') || {}; } catch (e) { S.vm = {}; } } return S.vm; }
+function vmGet(key, def) { return vmAll()[key] || def; }
+function vmSet(key, v) { vmAll()[key] = v; try { localStorage.setItem(VM_KEY, JSON.stringify(S.vm)); } catch (e) {} }
+function viewToggle(key, modes, def) {
+  var cur = vmGet(key, def);
+  return '<div class="vtog" role="group" aria-label="אופן התצוגה">' + modes.map(function (m) {
+    return '<button type="button" data-a="vmode" data-k="' + key + '" data-v="' + m[0] + '" class="' + (cur === m[0] ? 'on' : '') + '" aria-pressed="' + (cur === m[0]) + '">' + m[1] + '</button>';
+  }).join('') + '</div>';
+}
+var TBL = {};
+/* cols: [{ k, h, v(row) => ערך למיון ולייצוא, html(row) => תצוגה (רשות), num }] */
+function dataTable(key, cols, list, opts) {
+  opts = opts || {};
+  S.tsort = S.tsort || {};
+  var st = S.tsort[key];
+  var sorted = list.slice();
+  if (st) {
+    var col = cols.filter(function (c) { return c.k === st.k; })[0];
+    if (col) sorted.sort(function (a, b) {
+      var x = col.v(a), y = col.v(b);
+      if (col.num) { x = Number(x) || 0; y = Number(y) || 0; return (x - y) * st.d; }
+      x = String(x === undefined || x === null ? '' : x); y = String(y === undefined || y === null ? '' : y);
+      if (!x && y) return 1; if (x && !y) return -1;
+      return x.localeCompare(y, 'he', { numeric: true }) * st.d;
+    });
+  }
+  TBL[key] = { cols: cols, list: sorted, name: opts.name || key };
+  var lim = S.tAll && S.tAll[key] ? sorted.length : 200, shown = sorted.slice(0, lim);
+  var h = '<div class="tbar"><span class="muted small">' + sorted.length + ' ' + (opts.unit || 'שורות') + '</span><button type="button" class="btn sm" data-a="texport" data-k="' + key + '">ייצוא לאקסל</button></div>' +
+    '<div class="tblwrap"><table class="dtable"><thead><tr>' + cols.map(function (c) {
+      var on = st && st.k === c.k;
+      return '<th scope="col"' + (c.num ? ' class="n"' : '') + '><button type="button" data-a="tsort" data-key="' + key + '" data-k="' + c.k + '" aria-sort="' + (on ? (st.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + esc(c.h) + (on ? (st.d > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
+    }).join('') + '</tr></thead><tbody>' + shown.map(function (r) {
+      var act = opts.row ? opts.row(r) : null;
+      return '<tr' + (act ? ' data-a="' + act.a + '" data-id="' + esc(act.id) + '"' + (act.tab ? ' data-tab="' + act.tab + '"' : '') + (act.v ? ' data-v="' + esc(act.v) + '"' : '') + ' tabindex="0"' : '') + '>' + cols.map(function (c) {
+        var v = c.html ? c.html(r) : esc(c.v(r) === undefined || c.v(r) === null ? '' : c.v(r));
+        return '<td' + (c.num ? ' class="n"' : '') + '>' + v + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  if (sorted.length > shown.length) h += '<button type="button" class="btn" data-a="tAll" data-k="' + key + '">הצגת כל ' + sorted.length + ' השורות</button>';
+  return h;
+}
+function csvDownload(name, cols, list) {
+  var cell = function (v) { v = String(v === undefined || v === null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var txt = '﻿' + [cols.map(function (c) { return cell(c.h); }).join(',')].concat(list.map(function (r) { return cols.map(function (c) { return cell(c.x ? c.x(r) : c.v(r)); }).join(','); })).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = name + ' ' + S.today + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
+}
+ACT.vmode = function (el) { vmSet(el.dataset.k, el.dataset.v); if (S.view === 'customers' || S.view === 'list' || S.view === 'home') { render(); } else renderKeepScroll(); };
+ACT.tsort = function (el) {
+  S.tsort = S.tsort || {};
+  var k = el.dataset.key, cur = S.tsort[k];
+  S.tsort[k] = { k: el.dataset.k, d: cur && cur.k === el.dataset.k ? -cur.d : 1 };
+  if (S.view === 'customers') drawResults(); else renderKeepScroll();
+  var b = document.querySelector('button[data-a="tsort"][data-key="' + k + '"][data-k="' + el.dataset.k + '"]'); if (b) b.focus();
+};
+ACT.tAll = function (el) { S.tAll = S.tAll || {}; S.tAll[el.dataset.k] = true; if (S.view === 'customers') drawResults(); else renderKeepScroll(); };
+ACT.texport = function (el) { var t = TBL[el.dataset.k]; if (t) csvDownload(t.name, t.cols, t.list); };
+
+/* ---------- 2. לקוחות בטבלה ---------- */
+var CUST_COLS = [
+  { k: 'name', h: 'לקוח', v: function (c) { return c.display_name; }, html: function (c) { return '<b>' + esc(c.display_name) + '</b>'; } },
+  { k: 'id', h: 'קוד', v: function (c) { return c.id; } },
+  { k: 'status', h: 'שלב', v: function (c) { return c.status || ''; }, html: function (c) { return chip(c.status || 'לא צוין'); } },
+  { k: 'aff', h: 'שייכות', v: function (c) { return ['A-Q'].concat(AFF.filter(function (a) { return c[a[0]] === 'כן'; }).map(function (a) { return a[3]; })).join(', '); }, html: function (c) { return affTags(c); } },
+  { k: 'city', h: 'עיר', v: function (c) { return c.city || ''; } },
+  { k: 'sites', h: 'סניפים', num: true, v: function (c) { return +c.n_sites || 0; } },
+  { k: 'assets', h: 'מכשירים', num: true, v: function (c) { return +c.n_assets || 0; } },
+  { k: 'owner', h: 'אחראי', v: function (c) { return c.owner || ''; } },
+  { k: 'dq', h: 'סיווג', v: function (c) { return c.data_quality === 'דורש בדיקה' ? 'דורש בדיקה' : ''; }, html: function (c) { return c.data_quality === 'דורש בדיקה' ? chip('דורש בדיקה') : ''; } }
+];
+function custTable(list, key) { return dataTable(key || 'cust', CUST_COLS, list, { name: 'לקוחות', unit: 'לקוחות', row: function (c) { return { a: 'cust', id: c.id }; } }); }
+var drawResults0 = drawResults;
+drawResults = function () {
+  if (S.view === 'customers' && vmGet('cust', 'cards') === 'table' && $('results')) {
+    var list = filterCustomers();
+    $('count').textContent = list.length === rows('Customers').length ? list.length + ' לקוחות' : 'מוצגים ' + list.length + ' מתוך ' + rows('Customers').length + ' לקוחות';
+    $('results').innerHTML = list.length ? custTable(list) : '<div class="empty">לא נמצאו לקוחות התואמים לחיפוש ולסינון.</div>';
+    return;
+  }
+  drawResults0();
+};
+var VIEW_CUSTOMERS0 = VIEWS.customers;
+VIEWS.customers = function () {
+  return VIEW_CUSTOMERS0().replace('<div id="results"></div>', '<div class="row end" style="margin-bottom:8px">' + viewToggle('cust', [['cards', 'כרטיסים'], ['table', 'טבלה']], 'cards') + '</div><div id="results"></div>');
+};
+var VIEW_LIST0 = VIEWS.list;
+VIEWS.list = function () {
+  var h = VIEW_LIST0();
+  var res = S.drillRes && S.drillRes.key === drillKey() ? S.drillRes : null;
+  if (!res || res.err || !res.r || !res.r.cust || !res.r.cust.length) return h;
+  var set = {}; res.r.cust.forEach(function (id) { set[id] = 1; });
+  var tog = '<div class="row end" style="margin-bottom:8px">' + viewToggle('cust', [['cards', 'כרטיסים'], ['table', 'טבלה']], 'cards') + '</div>';
+  var i = h.indexOf('<div class="grid">');
+  if (i < 0) return h;
+  if (vmGet('cust', 'cards') !== 'table') return h.slice(0, i) + tog + h.slice(i);
+  var list = rows('Customers').filter(function (c) { return set[c.id]; });
+  return h.slice(0, i) + tog + custTable(list, 'custList');
+};
+
+/* ---------- 3. כרטיס לקוח: פחות לשוניות ---------- */
+var TAB_ALIAS = { contacts: 'details', tasks: 'service' };
+TABS = [['details', 'פרטים ואנשי קשר'], ['sites', 'סניפים'], ['assets', 'מכשירים'], ['rollout', 'התקדמות'], ['service', 'שירות ומשימות'], ['money', 'מחירים ותשלומים'], ['docs', 'מסמכים'], ['history', 'היסטוריה'], ['contacts', 'אנשי קשר'], ['tasks', 'משימות']];
+var TV_DETAILS0 = TAB_VIEWS.details, TV_CONTACTS0 = TAB_VIEWS.contacts, TV_SERVICE0 = TAB_VIEWS.service, TV_TASKS0 = TAB_VIEWS.tasks;
+TAB_VIEWS.details = function (c) { return TV_DETAILS0(c) + '<div class="tsec" id="secContacts">' + TV_CONTACTS0(c) + '</div>'; };
+TAB_VIEWS.contacts = TAB_VIEWS.details;
+TAB_VIEWS.service = function (c) { return TV_SERVICE0(c) + '<div class="tsec" id="secTasks">' + TV_TASKS0(c) + '</div>'; };
+TAB_VIEWS.tasks = TAB_VIEWS.service;
+var VIEW_CUSTOMER0 = VIEWS.customer;
+VIEWS.customer = function () {
+  var h = VIEW_CUSTOMER0();
+  var c = byId('Customers', S.cid);
+  if (!c || !S.loaded[S.cid]) return h;
+  /* הלשוניות המאוחדות: מסירים את "אנשי קשר" ו"משימות" מהשורה, ומסמנים את הלשונית שמכילה אותן */
+  h = h.replace(/<button role="tab" data-a="tab" data-t="(contacts|tasks)"[^>]*>[\s\S]*?<\/button>/g, '');
+  var cur = TAB_ALIAS[S.tab];
+  if (cur) h = h.replace('data-t="' + cur + '" class="', 'data-t="' + cur + '" class="on ');
+  var nc = of('Contacts', c.id).length, nt = of('Tasks', c.id).filter(function (s) { return ['הושלם', 'בוטל'].indexOf(s.status) < 0; }).length;
+  if (nc) h = h.replace(/(data-t="details" class="[^"]*">פרטים ואנשי קשר)/, '$1<span class="cnt">' + nc + '</span>');
+  if (nt) h = h.replace(/(data-t="service" class="[^"]*">שירות ומשימות)(<span class="cnt">)(\d+)/, function (m, a, b, n) { return a + b + (Number(n) + nt); })
+    .replace(/(data-t="service" class="[^"]*">שירות ומשימות)(<\/button>)/, '$1<span class="cnt">' + nt + '</span>$2');
+  return h;
+};
+var ACT_TAB0 = ACT.tab;
+ACT.tab = function (el) {
+  ACT_TAB0(el);
+  var sec = { contacts: 'secContacts', tasks: 'secTasks' }[el.dataset.t];
+  if (sec && $(sec)) $(sec).scrollIntoView({ block: 'start' });
+};
+
+/* ---------- 4. מכשירים מקובצים ---------- */
+function assetGroups(list) {
+  var g = {}, order = [];
+  list.forEach(function (a) {
+    var k = (a.product_id || a.product_name || '?') + '|' + (a.ownership_model || '');
+    if (!g[k]) { g[k] = { key: k, name: a.product_name || (byId('Products', a.product_id) || {}).name || 'מכשיר', model: a.ownership_model || '', units: [] }; order.push(k); }
+    g[k].units.push(a);
+  });
+  return order.map(function (k) { return g[k]; }).sort(function (a, b) { return b.units.length - a.units.length || a.name.localeCompare(b.name, 'he'); });
+}
+function countText(list, fn) {
+  var m = {}, o = [];
+  list.forEach(function (x) { var v = fn(x) || 'לא צוין'; if (!m[v]) { m[v] = 0; o.push(v); } m[v]++; });
+  return o.map(function (v) { return { v: v, n: m[v] }; });
+}
+function unitRow(a) {
+  var s = byId('Sites', a.site_id);
+  return '<div class="urow"><div class="u1"><b>' + (a.label_code ? '<button class="linkbtn" data-a="scanGo" data-v="' + esc(a.label_code) + '"><bdi class="ltr">' + esc(a.label_code) + '</bdi></button>' : '<span class="muted">ללא מדבקה</span>') + '</b>' +
+    ' <span class="muted small">' + esc(a.id) + '</span> ' + chip(a.status) + '</div>' +
+    '<div class="meta">' + esc(siteLabel(s) || '') + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + (a.serial_number ? ' · מספר יצרן <bdi class="ltr">' + esc(a.serial_number) + '</bdi>' : '') +
+    (a.next_service_date ? ' · טיפול הבא ' + esc(fmtDate(a.next_service_date)) : '') + '</div>' + dqLine(a) +
+    '<div class="row end" style="gap:6px">' + editBtn('Assets', a.id) + (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') +
+    (canStockUi() && a.status !== 'הוסר' ? '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה למלאי</button>' : '') + '</div></div>';
+}
+function groupCard(g, open) {
+  var sites = countText(g.units, function (a) { return siteLabel(byId('Sites', a.site_id)); });
+  var sts = countText(g.units, function (a) { return a.status; });
+  var next = g.units.map(function (a) { return a.next_service_date; }).filter(Boolean).sort()[0] || '';
+  var end = g.units.map(function (a) { return a.contract_end; }).filter(function (d) { return d && d >= S.today; }).sort()[0] || '';
+  var price = S.perm.prices ? g.units.map(function (a) { return Number(a.ownership_model === 'קנייה' ? a.purchase_price : a.monthly_price) || 0; }) : [];
+  var sum = price.reduce(function (s, x) { return s + x; }, 0);
+  return '<details class="agrp"' + (open ? ' open' : '') + '><summary><span class="g1"><b class="gname">' + esc(g.name) + '</b>' + (g.model ? ' ' + chip(g.model) : '') + '</span>' +
+    '<span class="gn"><b>' + g.units.length + '</b> ' + (g.units.length === 1 ? 'יחידה' : 'יחידות') + '</span>' +
+    '<span class="g2">' + (sites.length === 1 ? esc(sites[0].v) : sites.length + ' סניפים') + '</span>' +
+    '<span class="g3">' + sts.map(function (x) { return x.n + ' ' + x.v; }).join(' · ') + '</span>' +
+    '<span class="g4">' + (next ? 'טיפול הבא: ' + esc(fmtDate(next)) + (next < S.today ? ' ' + chip('באיחור') : '') : '') + (end ? (next ? ' · ' : '') + 'סיום חוזה: ' + esc(fmtDate(end)) : '') +
+    (sum ? (next || end ? ' · ' : '') + money(sum) + (g.model === 'קנייה' ? '' : ' לחודש') : '') + '</span></summary>' +
+    '<div class="gbody">' + g.units.map(unitRow).join('') + '</div></details>';
+}
+var ASSET_COLS = function () {
+  var cols = [
+    { k: 'code', h: 'מדבקה', v: function (a) { return a.label_code || ''; }, html: function (a) { return a.label_code ? '<bdi class="ltr">' + esc(a.label_code) + '</bdi>' : ''; } },
+    { k: 'product', h: 'מוצר', v: function (a) { return a.product_name || ''; }, html: function (a) { return '<b>' + esc(a.product_name || '') + '</b>'; } },
+    { k: 'site', h: 'סניף', v: function (a) { return siteLabel(byId('Sites', a.site_id)) || ''; } },
+    { k: 'loc', h: 'מיקום', v: function (a) { return a.location_in_site || ''; } },
+    { k: 'status', h: 'מצב', v: function (a) { return a.status || ''; }, html: function (a) { return chip(a.status); } },
+    { k: 'model', h: 'התקשרות', v: function (a) { return a.ownership_model || ''; } }
+  ];
+  if (S.perm.prices) cols.push({ k: 'price', h: 'מחיר', num: true, v: function (a) { return Number(a.ownership_model === 'קנייה' ? a.purchase_price : a.monthly_price) || ''; } });
+  return cols.concat([
+    { k: 'inst', h: 'הותקן', v: function (a) { return a.install_date || ''; }, html: function (a) { return esc(fmtDate(a.install_date || '')); }, x: function (a) { return a.install_date || ''; } },
+    { k: 'next', h: 'טיפול הבא', v: function (a) { return a.next_service_date || ''; }, html: function (a) { return a.next_service_date ? (a.next_service_date < S.today ? '<span class="chip r">' + esc(fmtDate(a.next_service_date)) + '</span>' : esc(fmtDate(a.next_service_date))) : ''; } },
+    { k: 'end', h: 'סיום חוזה', v: function (a) { return a.contract_end || ''; }, html: function (a) { return esc(fmtDate(a.contract_end || '')); } },
+    { k: 'sn', h: 'מספר יצרן', v: function (a) { return a.serial_number || ''; } },
+    { k: 'id', h: 'מזהה', v: function (a) { return a.id; } }
+  ]);
+};
+var TV_ASSETS0 = TAB_VIEWS.assets;
+TAB_VIEWS.assets = function (c) {
+  var mode = vmGet('assets', 'group');
+  var all = of('Assets', c.id), live = all.filter(function (a) { return a.status !== 'הוסר'; }), gone = all.filter(function (a) { return a.status === 'הוסר'; });
+  var head = '<div class="line"><h2>מכשירים</h2><span class="row" style="gap:6px">' + (canStockUi() && all.length ? '<button class="btn sm" data-a="lblCust">' + ICON.qr + ' מדבקות למכשירים</button>' : '') + addBtn('Assets', 'מכשיר חדש') + '</span></div>' +
+    (all.length ? '<div class="row end" style="margin-bottom:8px">' + viewToggle('assets', [['group', 'מקובץ לפי מוצר'], ['table', 'טבלה'], ['cards', 'כרטיסים']], 'group') + '</div>' : '');
+  if (mode === 'cards') return TV_ASSETS0(c).replace(/^<div class="line"><h2>מכשירים<\/h2>[\s\S]*?<\/div>/, head);
+  if (!all.length) return head + '<div class="card soft muted">אין מכשירים.</div>';
+  if (mode === 'table') return head + dataTable('assets', ASSET_COLS(), all, { name: 'מכשירים ' + c.display_name, unit: 'מכשירים', row: canEdit('Assets') ? function (a) { return { a: 'edit', id: a.id }; } : null })
+    .replace(/<tr data-a="edit" data-id="/g, '<tr data-a="edit" data-ent="Assets" data-id="');
+  var groups = assetGroups(live);
+  return head + (live.length ? '<div class="muted small" style="margin-bottom:6px">' + live.length + ' יחידות ב-' + groups.length + ' סוגים. לחיצה על שורה פותחת את היחידות.</div>' + groups.map(function (g) { return groupCard(g, groups.length === 1 && g.units.length <= 3); }).join('') : '<div class="card soft muted">אין מכשירים פעילים.</div>') +
+    (gone.length ? '<details class="more"><summary>מכשירים שהוסרו (' + gone.length + ')</summary>' + gone.map(unitRow).join('') + '</details>' : '');
+};
+/* בלשונית הסניפים: שורה לכל מוצר במקום שורה לכל יחידה */
+function assetsMiniGrouped(list) {
+  return assetGroups(list.filter(function (a) { return a.status !== 'הוסר'; })).map(function (g) {
+    var sts = countText(g.units, function (a) { return a.status; });
+    return '<div class="item" style="cursor:default"><span><b>' + esc(g.name) + '</b> × ' + g.units.length + (g.model ? ' <span class="muted small">' + esc(g.model) + '</span>' : '') +
+      '<br><span class="muted small">' + sts.map(function (x) { return x.n + ' ' + x.v; }).join(' · ') + '</span></span></div>';
+  }).join('');
+}
+var TV_SITES0 = TAB_VIEWS.sites;
+TAB_VIEWS.sites = function (c) {
+  var h = TV_SITES0(c);
+  /* מחליפים את רשימת היחידות בכל סניף ברשימה מקובצת */
+  return h.replace(/<h3 style="margin-top:14px">מכשירים בסניף \((\d+)\)<\/h3>([\s\S]*?)(<div class="row end" style="margin-top:10px">)/g, function (m, n, body, tail) {
+    var ids = []; body.replace(/<span class="muted small">(EQP-\d+)<\/span>/g, function (x, id) { ids.push(id); return x; });
+    if (!ids.length) return m;
+    var list = ids.map(function (id) { return byId('Assets', id); }).filter(Boolean);
+    return '<h3 style="margin-top:14px">מכשירים בסניף (' + n + ')</h3>' + assetsMiniGrouped(list) + tail;
+  });
+};
+
+/* ---------- 5. מלאי: מקובץ, טבלה, קבלות ומשלוחים ---------- */
+var STK_UNITS0 = stkUnitsHtml;
+stkUnitsHtml = function () {
+  var mode = vmGet('stk', 'group');
+  var tog = '<div class="row end" style="margin-top:6px">' + viewToggle('stk', [['group', 'מקובץ'], ['list', 'רשימה ובחירה'], ['table', 'טבלה']], 'group') + '</div>';
+  var base = STK_UNITS0();
+  var cut = base.indexOf('</div>', base.indexOf('<div class="fbar">')) + 6;
+  var filters = base.slice(0, cut), rest = base.slice(cut);
+  if (mode === 'list') return filters + tog + rest;
+  var list = stkUnits();
+  if (!list.length) return filters + tog + '<div class="empty">' + (S.stk.units.length ? 'לא נמצאו מכשירים לפי הסינון.' : 'עדיין אין מכשירים במערכת.') + '</div>';
+  if (mode === 'table') {
+    return filters + tog + dataTable('stk', [
+      { k: 'code', h: 'מדבקה', v: function (u) { return u.code; }, html: function (u) { return u.code ? '<bdi class="ltr"><b>' + esc(u.code) + '</b></bdi>' : '<span class="muted">ללא</span>'; } },
+      { k: 'product', h: 'מוצר', v: function (u) { return u.product; } },
+      { k: 'st', h: 'מצב', v: function (u) { return u.st; }, html: function (u) { return chip(u.st); } },
+      { k: 'where', h: 'איפה', v: function (u) { return u.cid ? u.cust : u.where; } },
+      { k: 'site', h: 'סניף', v: function (u) { return u.site || ''; } },
+      { k: 'city', h: 'עיר', v: function (u) { return u.city || ''; } },
+      { k: 'sn', h: 'מספר יצרן', v: function (u) { return u.serial || ''; } },
+      { k: 'next', h: 'טיפול הבא', v: function (u) { return u.next || ''; }, html: function (u) { return esc(fmtDate(u.next || '')); } }
+    ], list, { name: 'מכשירים', unit: 'מכשירים', row: function (u) { return { a: 'scanGo', id: u.id, v: u.code || u.id }; } });
+  }
+  /* מקובץ: מוצר ומקום. לחיצה מסננת ועוברת לרשימה */
+  var g = {}, order = [];
+  list.forEach(function (u) {
+    var where = u.cid ? 'אצל לקוחות' : u.where, k = u.pid + '|' + (u.cid ? '@' : u.loc);
+    if (!g[k]) { g[k] = { pid: u.pid, loc: u.cid ? '' : u.loc, cust: !!u.cid, product: u.product, where: where, units: [] }; order.push(k); }
+    g[k].units.push(u);
+  });
+  var groups = order.map(function (k) { return g[k]; }).sort(function (a, b) { return a.product.localeCompare(b.product, 'he') || b.units.length - a.units.length; });
+  return filters + tog + '<div class="glist">' + groups.map(function (x) {
+    var sts = countText(x.units, function (u) { return u.st; });
+    var custN = x.cust ? countText(x.units, function (u) { return u.cid; }).length : 0;
+    return '<button class="card grow" data-a="stkGroup" data-pid="' + esc(x.pid) + '" data-loc="' + esc(x.loc) + '" data-c="' + (x.cust ? 1 : 0) + '"><span class="g1"><b>' + esc(x.product) + '</b></span>' +
+      '<span class="gn"><b>' + x.units.length + '</b> יח\'</span><span class="g2">' + esc(x.where) + (x.cust ? ' (' + custN + ' לקוחות)' : '') + '</span>' +
+      '<span class="g3">' + sts.map(function (s) { return s.n + ' ' + s.v; }).join(' · ') + '</span></button>';
+  }).join('') + '</div>';
+};
+ACT.stkGroup = function (el) {
+  var f = stkFilter();
+  f.pid = el.dataset.pid; f.loc = el.dataset.loc || ''; if (el.dataset.c === '1') f.where = 'customers';
+  vmSet('stk', 'list'); S.skAll = false; renderKeepScroll();
+};
+/* לשונית "קבלות ומשלוחים" */
+var VIEW_STOCK0 = VIEWS.stock;
+VIEWS.stock = function () {
+  var h = VIEW_STOCK0();
+  if (!S.stk) return h;
+  var K = S.stk, nOpen = (K.shipments || []).filter(function (x) { return x.status === 'נשלח'; }).length;
+  h = h.replace('<button role="tab" data-a="stkTab" data-v="locs"', '<button role="tab" data-a="stkTab" data-v="docs" class="' + (S.stab === 'docs' ? 'on' : '') + '" aria-selected="' + (S.stab === 'docs') + '">קבלות ומשלוחים' + (nOpen ? '<span class="cnt">' + nOpen + '</span>' : '') + '</button><button role="tab" data-a="stkTab" data-v="locs"');
+  if (canStockUi()) h = h.replace('<button class="btn" data-a="stkReceive">' + ICON.plus + ' קליטה למלאי</button>', '<button class="btn" data-a="stkReceive">' + ICON.plus + ' קבלה מספק</button><button class="btn" data-a="shipNew">משלוח ללקוח</button>');
+  if (S.stab === 'docs') {
+    var tabsEnd = h.indexOf('</div>', h.indexOf('<div class="tabs"')) + 6;
+    h = h.slice(0, tabsEnd) + stkDocsHtml();
+  }
+  return h;
+};
+function stkDocsHtml() {
+  var K = S.stk, can = canStockUi();
+  var h = '<h2>משלוחים ללקוחות</h2>';
+  var sh = K.shipments || [];
+  h += sh.length ? sh.map(function (x) {
+    return '<div class="card stk-mv"><div class="line"><b>' + esc(x.id) + ' · ' + esc(x.cust) + (x.site ? ' · ' + esc(x.site) : '') + '</b>' + chip(x.status) + '</div>' +
+      '<div class="meta">' + esc(fmtDate(x.date)) + ' · ' + esc(x.method) + (x.carrier ? ' (' + esc(x.carrier) + ')' : '') + (x.tracking ? ' · מעקב <bdi class="ltr">' + esc(x.tracking) + '</bdi>' : '') +
+      ' · ' + x.labels.length + ' מכשירים: <bdi class="ltr">' + esc(x.labels.join(', ')) + '</bdi>' + (x.delivered ? ' · נמסר ' + esc(fmtDate(x.delivered)) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div>' +
+      (can && x.status === 'נשלח' ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="shipDone" data-id="' + esc(x.id) + '" data-v="נמסר">נמסר</button><button class="btn sm primary" data-a="shipDone" data-id="' + esc(x.id) + '" data-v="נמסר והותקן">נמסר והותקן</button></div>' : '') + '</div>';
+  }).join('') : '<div class="empty">עדיין לא נשלחו מכשירים ללקוחות. "משלוח ללקוח" מעביר מכשירים מהמלאי ללקוח, עם אופן המשלוח ומספר מעקב.</div>';
+  h += '<h2>קבלות מספקים</h2>';
+  var rc = K.receipts || [];
+  h += rc.length ? rc.map(function (x) {
+    var l = stkLoc(x.location_id);
+    return '<div class="card stk-mv"><div class="line"><b>' + esc(x.id) + (x.supplier ? ' · ' + esc(x.supplier) : '') + '</b><span class="muted small">' + esc(fmtDate(x.date)) + '</span></div>' +
+      '<div class="meta">' + (x.doc_no ? 'תעודה ' + esc(x.doc_no) + ' · ' : '') + 'נקלט ל' + esc(l ? l.name : '') + ' · ' + x.lines.map(function (y) { return esc(y.name) + ' × ' + y.qty; }).join(', ') +
+      (x.units.length ? ' · מדבקות <bdi class="ltr">' + esc(x.units[0]) + (x.units.length > 1 ? ' עד ' + esc(x.units[x.units.length - 1]) : '') + '</bdi>' : '') + ' · ' + esc(x.by || '') + (x.note ? ' · ' + esc(x.note) : '') + '</div>' +
+      (can && x.units.length ? '<div class="row end" style="margin-top:8px"><button class="btn sm" data-a="lblCodes" data-v="' + esc(x.units.join(',')) + '">' + ICON.qr + ' הדפסת המדבקות</button></div>' : '') + '</div>';
+  }).join('') : '<div class="empty">עדיין לא נקלטו קבלות.</div>';
+  return h;
+}
+ACT.lblCodes = function (el) {
+  var codes = el.dataset.v.split(','), ids = S.stk.units.filter(function (u) { return codes.indexOf(u.code) >= 0; }).map(function (u) { return u.id; });
+  if (!ids.length) { toast('המכשירים מהקבלה כבר אינם במלאי. ניתן להדפיס מדבקה מכרטיס המכשיר.', true); return; }
+  printLabels({ ids: ids }, 'stock');
+};
+/* קבלה מספק: כמה שורות */
+function rcvLine(i) {
+  var K = S.stk;
+  return '<div class="rline" data-ri="' + i + '"><div class="cols"><label class="f"><span>מוצר</span><select class="in" name="product_id"><option value="">בחירת מוצר</option>' +
+    '<optgroup label="מכשירים">' + K.items.filter(function (p) { return p.unit; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('') + '</optgroup>' +
+    '<optgroup label="חלקים ופריטים מתכלים">' + K.items.filter(function (p) { return !p.unit; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('') + '</optgroup></select></label>' +
+    '<label class="f"><span>כמות</span><input class="in" name="qty" inputmode="numeric" dir="ltr" value="1"></label></div>' +
+    '<details class="more"><summary>מספרי יצרן (רשות)</summary><textarea class="in" name="serials" dir="ltr" placeholder="שורה לכל מכשיר"></textarea></details>' +
+    (i ? '<button type="button" class="btn sm danger" data-a="rcvDel">הסרת השורה</button>' : '') + '</div>';
+}
+stkReceiveForm = function () {
+  var wh = stkLocs(true).filter(function (l) { return l.loc_type === 'מחסן'; })[0];
+  openModal('<h2>קבלה מספק</h2><p class="muted small" style="margin-top:-6px">לכל מכשיר נפתחת רשומה עם קוד מדבקה, ובסיום מדפיסים את המדבקות. חלקים מתווספים לכמות במקום שנבחר. הקבלה נשמרת בלשונית "קבלות ומשלוחים".</p>' +
+    '<form data-form="stkReceive" autocomplete="off"><div class="cols"><label class="f"><span>ספק</span><input class="in" name="supplier"></label>' +
+    '<label class="f"><span>מספר תעודת משלוח או חשבונית</span><input class="in" name="doc_no" dir="ltr"></label>' +
+    '<label class="f"><span>תאריך קבלה</span><input class="in" type="date" name="received_date" value="' + esc(S.stk.today) + '" max="' + esc(S.stk.today) + '"></label>' +
+    '<label class="f"><span>נקלט ל <i>*</i></span><select class="in" name="location_id" required>' + stkLocOptions(wh ? wh.id : '', true) + '</select></label></div>' +
+    '<h3>מה הגיע</h3><div id="rcvLines">' + rcvLine(0) + '</div><button type="button" class="btn sm" data-a="rcvAdd">' + ICON.plus + ' שורה נוספת</button>' +
+    '<label class="f" style="margin-top:12px"><span>הערה</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">קליטה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+};
+ACT.rcvAdd = function () { var box = $('rcvLines'); if (!box) return; var n = box.querySelectorAll('.rline').length; if (n >= 20) return; box.insertAdjacentHTML('beforeend', rcvLine(n)); };
+ACT.rcvDel = function (el) { var r = el.closest('.rline'); if (r) r.parentNode.removeChild(r); };
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form || form.dataset.form !== 'stkReceive' || !$('rcvLines')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var f = form.elements, lines = [];
+  Array.prototype.forEach.call(form.querySelectorAll('.rline'), function (r) {
+    var pid = r.querySelector('[name="product_id"]').value, q = r.querySelector('[name="qty"]').value.trim();
+    var sn = r.querySelector('[name="serials"]').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(String);
+    if (pid || q !== '1' || sn.length) lines.push({ product_id: pid, qty: q, serials: sn });
+  });
+  if (!lines.length) { $('formErr').innerHTML = '<div class="err-box">יש לבחור מוצר וכמות.</div>'; return; }
+  busy(true, 'הקליטה מתבצעת...');
+  api('stockReceive', { location_id: f.location_id.value, supplier: f.supplier.value, doc_no: f.doc_no.value, received_date: f.received_date.value, note: f.note.value, lines: lines }).then(function (r) {
+    busy(false);
+    if (!r.units.length) return stkDone('הקבלה ' + r.receipt.id + ' נקלטה.');
+    loadStock();
+    var ids = r.units.map(function (u) { return u.id; });
+    openModal('<h2>הקבלה ' + esc(r.receipt.id) + ' נקלטה</h2><p>נקלטו ' + r.units.length + ' מכשירים. קודי המדבקה: <bdi class="ltr">' + esc(r.units[0].code) + (r.units.length > 1 ? ' עד ' + esc(r.units[r.units.length - 1].code) : '') + '</bdi>. יש להדביק על כל מכשיר את המדבקה שלו.</p>' +
+      '<div class="wiz-nav"><button class="btn primary big" data-a="lblNew" data-ids="' + esc(ids.join(',')) + '">' + ICON.qr + ' הדפסת המדבקות</button><button class="btn big" data-a="close">סגירה</button></div>');
+  }).catch(stkFail);
+}, true);
+/* משלוח ללקוח */
+function shipForm(ids) {
+  var K = S.stk, cs = rows('Customers').filter(function (c) { return c.status !== 'לא פעיל'; }).sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); });
+  var pre = (ids || []).map(function (id) { return K.units.filter(function (u) { return u.id === id; })[0]; }).filter(Boolean);
+  S.shipCodes = pre.map(function (u) { return u.code; }).filter(String);
+  openModal('<h2>משלוח ללקוח</h2><p class="muted small" style="margin-top:-6px">המכשירים יוצאים מהמלאי ונרשמים אצל הלקוח במצב "ממתין להתקנה". כשהם מגיעים מסמנים "נמסר", ואם הלקוח התקין בעצמו, "נמסר והותקן".</p>' +
+    '<form data-form="ship" autocomplete="off"><div class="cols"><label class="f"><span>לקוח <i>*</i></span><select class="in" name="customer_id" id="shipCust" required><option value="">בחירת לקוח</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.display_name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f"><span>סניף <i>*</i></span><select class="in" name="site_id" id="shipSite" required><option value="">יש לבחור לקוח</option></select></label></div>' +
+    '<div class="f"><span class="lbl-s">אופן המשלוח</span><div class="choice">' + (K.ship_methods || ['שליח', 'טכנאי', 'איסוף עצמי', 'דואר']).map(function (m, i) { return '<label><input type="radio" name="method" value="' + esc(m) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(m) + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="cols"><label class="f"><span>חברת שילוח</span><input class="in" name="carrier"></label><label class="f"><span>מספר מעקב</span><input class="in" name="tracking_no" dir="ltr"></label>' +
+    '<label class="f"><span>תאריך משלוח</span><input class="in" type="date" name="ship_date" value="' + esc(K.today) + '"></label></div>' +
+    '<div class="f"><span class="lbl-s">מכשירים</span><div id="shipList"></div><div class="row" style="margin-top:6px"><button type="button" class="btn sm primary" data-a="shipScan">' + ICON.qr + ' סריקת מכשיר</button>' +
+    '<input class="in" id="shipCode" dir="ltr" placeholder="AQ-00012" style="max-width:160px" aria-label="הוספת קוד מדבקה"><button type="button" class="btn sm" data-a="shipAddCode">הוספה</button></div></div>' +
+    '<label class="f"><span>הערה</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">רישום המשלוח</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+  shipListDraw();
+}
+function shipListDraw() {
+  var box = $('shipList'); if (!box) return;
+  var K = S.stk;
+  box.innerHTML = S.shipCodes.length ? S.shipCodes.map(function (c, i) {
+    var u = K.units.filter(function (x) { return x.code === c; })[0];
+    return '<div class="line urow" style="padding:6px 0"><span><bdi class="ltr"><b>' + esc(c) + '</b></bdi> · ' + esc(u ? u.product + ' · ' + (u.cid ? 'אצל לקוח' : u.where) + ' · ' + u.st : 'לא נמצא במלאי') + '</span><button type="button" class="btn sm danger" data-a="shipDel" data-i="' + i + '">הסרה</button></div>';
+  }).join('') : '<div class="muted small">עדיין לא נבחרו מכשירים. ניתן לסרוק, להקליד קוד, או לבחור מכשירים ברשימה ("רשימה ובחירה") ואז "משלוח ללקוח".</div>';
+}
+function shipAdd(code) {
+  code = AQScan.parse(code) || (/^\d{1,7}$/.test(String(code).trim()) ? 'AQ-' + ('0000' + String(code).trim()).slice(-Math.max(5, String(code).trim().length)) : '');
+  if (!code) { toast('הקוד אינו תקין. קוד תקין נראה כך: AQ-00012.', true); return; }
+  if (S.shipCodes.indexOf(code) < 0) S.shipCodes.push(code);
+  shipListDraw();
+}
+ACT.shipNew = function () { if (!S.stk) { loadStock().then(function () { if (S.stk) shipForm([]); }); return; } shipForm([]); };
+ACT.shipScan = function () { AQScan.open(function (code) { shipAdd(code); }, { title: 'סריקת מכשיר למשלוח' }); };
+ACT.shipAddCode = function () { var i = $('shipCode'); if (i && i.value.trim()) { shipAdd(i.value); i.value = ''; i.focus(); } };
+ACT.shipDel = function (el) { S.shipCodes.splice(+el.dataset.i, 1); shipListDraw(); };
+ACT.shipDone = function (el) {
+  var id = el.dataset.id, st = el.dataset.v;
+  confirmBox({ title: st, text: st === 'נמסר והותקן' ? 'המכשירים במשלוח ' + id + ' יסומנו "מותקן" מהיום, ויקבלו מועד טיפול הבא. לאשר?' : 'המשלוח ' + id + ' יסומן כנמסר. המכשירים נשארים "ממתין להתקנה" עד שהטכנאי מתקין אותם. לאשר?', ok: st, onOk: function () {
+    closeModal(); busy(true, 'העדכון מתבצע...');
+    api('shipUpdate', { id: id, status: st }).then(function () { busy(false); toast('המשלוח עודכן.'); S.loaded = {}; boot(true); loadStock(); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  } });
+};
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.id !== 'shipCust') return;
+  var site = $('shipSite'); if (!site) return;
+  site.innerHTML = '<option value="">הסניפים נטענים...</option>';
+  if (!el.value) { site.innerHTML = '<option value="">יש לבחור לקוח</option>'; return; }
+  var cid = el.value, fill = function () {
+    var ss = of('Sites', cid);
+    site.innerHTML = ss.length ? (ss.length > 1 ? '<option value="">בחירת סניף</option>' : '') + ss.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(siteLabel(s)) + '</option>'; }).join('') : '<option value="">ללקוח אין סניפים</option>';
+  };
+  if (S.loaded[cid] && S.loaded[cid] !== -1) fill(); else loadCustomer(cid, true).then(fill).catch(function () { site.innerHTML = '<option value="">הטעינה נכשלה</option>'; });
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'shipCode') { e.preventDefault(); ACT.shipAddCode(); } });
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form || form.dataset.form !== 'ship') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var f = form.elements, cid = f.customer_id.value;
+  if (!S.shipCodes.length) { $('formErr').innerHTML = '<div class="err-box">יש לסרוק או להוסיף לפחות מכשיר אחד.</div>'; return; }
+  busy(true, 'רישום המשלוח מתבצע...');
+  api('ship', { customer_id: cid, site_id: f.site_id.value, method: (form.querySelector('input[name="method"]:checked') || {}).value, carrier: f.carrier.value, tracking_no: f.tracking_no.value, ship_date: f.ship_date.value, note: f.note.value, codes: S.shipCodes })
+    .then(function (r) { busy(false); S.loaded[cid] = -1; S.stab = 'docs'; stkDone('המשלוח ' + r.shipment.id + ' נרשם: ' + r.shipment.n + ' מכשירים.'); boot(true); }).catch(stkFail);
+}, true);
+var ACT_STKBULK0 = ACT.stkBulk;
+ACT.stkBulk = function (el) {
+  if (el.dataset.v === 'ship') return shipForm(Object.keys(stkSel()));
+  ACT_STKBULK0(el);
+};
+var STK_UNITS_LIST0 = STK_UNITS0;
+STK_UNITS0 = function () {
+  return STK_UNITS_LIST0().replace('<button class="btn sm primary" data-a="stkBulk" data-v="move">העברה למקום אחר</button>', '<button class="btn sm primary" data-a="stkBulk" data-v="move">העברה למקום אחר</button><button class="btn sm primary" data-a="stkBulk" data-v="ship">משלוח ללקוח</button>');
+};
+/* כרטיס מכשיר: ציר זמן במקום רשימה */
+var VIEW_SCAN0 = VIEWS.scan;
+VIEWS.scan = function () {
+  var h = VIEW_SCAN0();
+  var R = S.scanRes;
+  if (!R || !R.moves || !R.moves.length) return h;
+  var i = h.indexOf('<h2>תנועות</h2>');
+  if (i < 0) return h;
+  return h.slice(0, i) + '<h2>מסלול המכשיר</h2><ol class="tl">' + R.moves.map(function (x) {
+    return '<li><span class="dot" aria-hidden="true"></span><div><b>' + esc(x.type) + '</b> <span class="muted small">' + esc(fmtDate(String(x.at).slice(0, 10))) + ' ' + esc(String(x.at).slice(11, 16)) + '</span>' +
+      '<div class="meta">' + esc(x.from || '') + ' ← ' + esc(x.to || '') + (x.job_id ? ' · עבודה ' + esc(x.job_id) : '') + '</div>' + (x.note ? '<div class="meta">' + esc(x.note) + '</div>' : '') + '<div class="muted small">' + esc(x.by || '') + '</div></div></li>';
+  }).join('') + '</ol>';
+};
+
+/* ---------- 6. תפריט עליון קצר וחיפוש אחד ---------- */
+var RENDER_NAV0 = renderNav;
+renderNav = function () {
+  RENDER_NAV0();
+  if (!S.me || !$('nav').innerHTML) { if ($('gs')) $('gs').classList.add('hidden'); return; }
+  var more = ['contracts', 'products', 'export'], nav = $('nav');
+  var moved = [];
+  more.forEach(function (v) { var b = nav.querySelector('button[data-v="' + v + '"]'); if (b) { moved.push(b.outerHTML); b.parentNode.removeChild(b); } });
+  var wiz = nav.querySelector('button[data-v="wizard"]');
+  if (wiz) { wiz.classList.add('navnew'); nav.appendChild(wiz); }
+  if (moved.length && !S.perm.agent) {
+    var on = more.indexOf(S.view) >= 0;
+    var wrap = document.createElement('span');
+    wrap.className = 'navmore';
+    wrap.innerHTML = '<button type="button" data-a="navMore" class="' + (on ? 'on' : '') + '" aria-haspopup="menu" aria-expanded="' + !!S.navMore + '">עוד ▾</button><div class="nmenu' + (S.navMore ? '' : ' hidden') + '" role="menu">' + moved.join('') + '</div>';
+    if (wiz) nav.insertBefore(wrap, wiz); else nav.appendChild(wrap);
+  } else if (moved.length) moved.forEach(function (m) { nav.insertAdjacentHTML('beforeend', m); });
+  gsMount();
+};
+ACT.navMore = function () { S.navMore = !S.navMore; renderNav(); };
+document.addEventListener('click', function (e) {
+  if (S.navMore && !e.target.closest('.navmore')) { S.navMore = false; renderNav(); }
+  if (S.gsOpen && !e.target.closest('#gs') && !e.target.closest('[data-a="gsToggle"]')) gsClose();
+}, true);
+var ACT_NAV0 = ACT.nav;
+ACT.nav = function (el) { S.navMore = false; gsClose(); ACT_NAV0(el); };
+function gsMount() {
+  var top = document.querySelector('.top-in');
+  if (!top) return;
+  var gs = $('gs');
+  if (!gs) {
+    gs = document.createElement('div');
+    gs.id = 'gs'; gs.className = 'gs';
+    gs.innerHTML = '<input id="gq" class="gq" type="search" autocomplete="off" placeholder="חיפוש: לקוח, טלפון, עיר או קוד מדבקה" aria-label="חיפוש בכל המערכת" aria-controls="gres" aria-expanded="false"><div id="gres" class="gres hidden" role="listbox" aria-label="תוצאות החיפוש"></div>';
+    top.insertBefore(gs, $('nav'));
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'gsbtn'; btn.setAttribute('data-a', 'gsToggle'); btn.setAttribute('aria-label', 'חיפוש');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+    top.appendChild(btn);
+  }
+  gs.classList.toggle('hidden', !!S.perm.agent);
+  var b = document.querySelector('.gsbtn'); if (b) b.classList.toggle('hidden', !!S.perm.agent);
+}
+function gsClose() { S.gsOpen = false; var g = $('gs'); if (g) g.classList.remove('open'); var r = $('gres'); if (r) { r.classList.add('hidden'); r.innerHTML = ''; } if ($('gq')) $('gq').setAttribute('aria-expanded', 'false'); }
+ACT.gsToggle = function () { var g = $('gs'); if (!g) return; S.gsOpen = !g.classList.contains('open'); g.classList.toggle('open', S.gsOpen); if (S.gsOpen) $('gq').focus(); else gsClose(); };
+function gsResults(q) {
+  q = String(q || '').trim();
+  var out = [];
+  if (!q) return out;
+  var code = AQScan.parse(q);
+  if (code || /^\d{1,7}$/.test(q) && q.length >= 3) out.push({ a: 'scanGo', v: code || ('AQ-' + ('0000' + q).slice(-Math.max(5, q.length))), t: 'כרטיס מכשיר ' + (code || 'AQ-' + ('0000' + q).slice(-Math.max(5, q.length))), s: 'סריקה לפי קוד מדבקה' });
+  if (/^EQP-\d+$/i.test(q)) out.push({ a: 'scanGo', v: q.toUpperCase(), t: 'כרטיס מכשיר ' + q.toUpperCase(), s: 'לפי מזהה מכשיר' });
+  var save = S.q; S.q = q; var vw = S.view; S.view = 'home';
+  var list = []; try { list = filterCustomers(); } finally { S.q = save; S.view = vw; }
+  list.slice(0, 7).forEach(function (c) { out.push({ a: 'cust', v: c.id, t: c.display_name, s: [c.id, c.city, c.status].filter(Boolean).join(' · ') }); });
+  if (list.length > 7) out.push({ a: 'gsAll', v: q, t: 'כל ' + list.length + ' הלקוחות שנמצאו', s: 'מעבר לרשימת הלקוחות' });
+  return out;
+}
+function gsDraw() {
+  var q = $('gq').value, r = $('gres'), res = gsResults(q);
+  S.gsSel = 0; S.gsRes = res;
+  if (!q.trim()) { r.classList.add('hidden'); r.innerHTML = ''; $('gq').setAttribute('aria-expanded', 'false'); return; }
+  r.innerHTML = res.length ? res.map(function (x, i) {
+    return '<button type="button" role="option" class="gopt' + (i === 0 ? ' sel' : '') + '" data-a="gsGo" data-i="' + i + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s || '') + '</span></button>';
+  }).join('') : '<div class="gnone">לא נמצאו תוצאות.</div>';
+  r.classList.remove('hidden'); $('gq').setAttribute('aria-expanded', 'true');
+}
+ACT.gsGo = function (el) {
+  var x = (S.gsRes || [])[+el.dataset.i];
+  if (!x) return;
+  $('gq').value = ''; gsClose(); closeModal();
+  if (x.a === 'cust') openCustomer(x.v);
+  else if (x.a === 'scanGo') scanGo(x.v);
+  else if (x.a === 'gsAll') { S.q = x.v; go('customers'); }
+};
+document.addEventListener('input', function (e) { if (e.target && e.target.id === 'gq') gsDraw(); });
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if (t && t.id === 'gq') {
+    var opts = document.querySelectorAll('#gres .gopt');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!opts.length) return;
+      S.gsSel = (S.gsSel + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      Array.prototype.forEach.call(opts, function (o, i) { o.classList.toggle('sel', i === S.gsSel); });
+      return;
+    }
+    if (e.key === 'Enter') { e.preventDefault(); if (opts[S.gsSel || 0]) ACT.gsGo(opts[S.gsSel || 0]); return; }
+    if (e.key === 'Escape') { e.preventDefault(); t.value = ''; gsClose(); t.blur(); return; }
+    return;
+  }
+  /* "/" פותח את החיפוש מכל מקום (לא בתוך שדה) */
+  if (e.key === '/' && !(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) && $('gq') && !modalOpen()) {
+    e.preventDefault(); var g = $('gs'); if (g) { g.classList.add('open'); S.gsOpen = true; } $('gq').focus();
+  }
+});
+
+/* ---------- 7. דף הבית: מה צריך לטפל היום ---------- */
+function workBlock(title, grp, go2, opts) {
+  opts = opts || {};
+  var list = grp.items || [], n = grp.n || 0;
+  var h = '<div class="card todo"><h3>' + esc(title) + ' <span class="badge' + (n ? '' : ' zero') + '">' + n + '</span></h3>';
+  list.forEach(function (i) {
+    h += '<div class="irow">' + (i.cid ? '<button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + (i.tab || 'docs') + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text) + '</span></span>' +
+      (i.date ? '<span class="when muted">' + esc(fmtDate(i.date)) + '</span>' : '') + '</button>' : '<div class="item" style="cursor:default"><span>' + esc(i.text) + '</span></div>') + '</div>';
+  });
+  if (!list.length) h += '<div class="muted small">' + esc(opts.empty || 'אין פריטים.') + '</div>';
+  h += '<button class="btn sm" style="margin-top:10px" data-a="homeGo" data-v="' + go2[0] + '" data-t="' + (go2[1] || '') + '">' + esc(opts.more || 'למסך המלא') + '</button>';
+  return h + '</div>';
+}
+ACT.homeGo = function (el) { if (el.dataset.v === 'stock') { S.stab = el.dataset.t || 'units'; S.stk = S.stk || null; } go(el.dataset.v); };
+var VIEW_HOME0 = VIEWS.home;
+VIEWS.home = function () {
+  if (S.perm.agent || !S.dash) return VIEW_HOME0();
+  var h = VIEW_HOME0(), D = S.dash, W = D.work || {}, T = D.todo || {};
+  /* 1. "מה צריך לטפל היום" לפני המדדים */
+  var kStart = h.indexOf('<div class="kpis">');
+  var tStart = h.indexOf('<h2>דורש טיפול</h2>'), tEnd = h.indexOf('<h2>תמונת מצב</h2>');
+  if (kStart < 0 || tStart < 0 || tEnd < 0) return h;
+  var segStart = h.lastIndexOf('<div style="margin-top:16px">', kStart);
+  var kpiStart = segStart > 0 && segStart > h.indexOf('id="results"') ? segStart : kStart;
+  var todo = h.slice(tStart, tEnd), kpis = h.slice(kpiStart, tStart), charts = h.slice(tEnd);
+  var extra = [];
+  if (T.jobsToday && (T.jobsToday.n || S.perm.jobs)) extra.push(workBlock('עבודות טכנאים היום', T.jobsToday, ['jobs'], { more: 'ללוח העבודות', empty: 'אין עבודות מתוכננות להיום.' }));
+  if (W.contractsOut && W.contractsOut.n) extra.push(workBlock('חוזים שממתינים לאישור או לחתימה', W.contractsOut, ['contracts'], { more: 'לכל החוזים' }));
+  if (W.shipOpen && W.shipOpen.n) extra.push(workBlock('משלוחים שטרם נמסרו', W.shipOpen, ['stock', 'docs'], { more: 'לקבלות ולמשלוחים' }));
+  if (W.lowStock && W.lowStock.n) extra.push(workBlock('חלקים מתחת לכמות המינימום', W.lowStock, ['stock', 'parts'], { more: 'למלאי החלקים' }));
+  todo = todo.replace('<h2>דורש טיפול</h2>', '<h2>מה צריך לטפל היום</h2>');
+  if (extra.length) {
+    if (todo.indexOf('<div class="grid">') >= 0) todo = todo.replace('<div class="grid">', '<div class="grid">' + extra.join(''));
+    else todo = todo.replace(/<div class="ok-box">[^<]*<\/div>/, '<div class="grid">' + extra.join('') + '</div>');
+  }
+  var open = vmGet('homeCharts', window.innerWidth >= 900 ? 'open' : 'closed') === 'open';
+  charts = '<h2>מדדים</h2>' + kpis + '<details class="hcharts" id="homeCharts"' + (open ? ' open' : '') + '><summary><h2 style="display:inline">תמונת מצב (גרפים)</h2></summary>' + charts.replace('<h2>תמונת מצב</h2>', '') + '</details>';
+  return h.slice(0, kpiStart) + todo + charts;
+};
+document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'homeCharts') vmSet('homeCharts', e.target.open ? 'open' : 'closed'); }, true);
+
+/* ---------- 8. חוזים בטבלה ---------- */
+var VIEW_CONTRACTS0 = VIEWS.contracts;
+VIEWS.contracts = function () {
+  var h = VIEW_CONTRACTS0(), A = S.ctAll;
+  if (!A || !A.contracts.length) return h;
+  var i = h.lastIndexOf('<div class="card">');
+  if (i < 0) return h;
+  var tog = '<div class="row end" style="margin-bottom:8px">' + viewToggle('ct', [['cards', 'רשימה'], ['table', 'טבלה']], 'cards') + '</div>';
+  if (vmGet('ct', 'cards') !== 'table') return h.slice(0, i) + tog + h.slice(i);
+  var f = S.ctf || '', list = A.contracts.filter(function (k) { return !f || k.status === f; });
+  var units = function (k) { return (k.lines || []).reduce(function (a, l) { return a + Number(l.qty || 0); }, 0); };
+  return h.slice(0, i) + tog + dataTable('ct', [
+    { k: 'cust', h: 'לקוח', v: function (k) { return k.customer_name || k.lessee_name || ''; }, html: function (k) { return '<b>' + esc(k.customer_name || k.lessee_name || '') + '</b>'; } },
+    { k: 'id', h: 'חוזה', v: function (k) { return k.id; } },
+    { k: 'type', h: 'סוג', v: function (k) { return k.ct_type || k.kind || ''; } },
+    { k: 'st', h: 'מצב', v: function (k) { return k.status; }, html: function (k) { return chip(k.status); } },
+    { k: 'units', h: 'יחידות', num: true, v: units },
+    { k: 'month', h: 'חודשי (₪)', num: true, v: function (k) { return Number(k.monthly_total) || ''; } },
+    { k: 'buy', h: 'קנייה (₪)', num: true, v: function (k) { return Number(k.purchase_total) || ''; } },
+    { k: 'date', h: 'תאריך', v: function (k) { return k.signed_at || k.sent_at || k.updated_at || k.created_at || ''; }, html: function (k) { return esc(fmtDate(k.signed_at || k.sent_at || k.updated_at || k.created_at)); } }
+  ], list, { name: 'חוזים', unit: 'חוזים', row: function (k) { return { a: 'cust', id: k.customer_id, tab: 'docs' }; } });
+};
 
 setInterval(function () { syncNow(false); }, SYNC.ms);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(true); });
