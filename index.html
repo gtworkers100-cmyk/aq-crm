@@ -1213,7 +1213,7 @@ VIEWS.login = function () {
   return '<div class="auth"><div class="auth-brand"><span class="mark" aria-hidden="true"></span><div><h1 style="margin:0">כניסה למערכת</h1><div class="muted small">ניהול הלקוחות של Air-Qualitee</div></div></div>' +
     (S.authMsg ? '<div class="note-box">' + esc(S.authMsg) + '</div>' : '') +
     '<form class="card" data-form="login" autocomplete="on">' +
-    '<label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" required></label>' +
+    '<label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>' +
     pwInput('pw', 'סיסמה', 'current-password') +
     '<p class="forgot"><button type="button" class="linkbtn small" data-a="forgot">שכחתי סיסמה</button></p>' +
     '<label class="check" style="margin-top:-4px"><input type="checkbox" name="remember" value="1"><span><b>זכור אותי במכשיר זה (30 יום)</b><br><span class="muted small">לא מומלץ במחשב משותף.</span></span></label>' +
@@ -1233,7 +1233,7 @@ VIEWS.forgot = function () {
     '<p>הקישור תקף ל-30 דקות ולשימוש אחד. המייל מגיע בדרך כלל תוך דקה או שתיים. אם הוא לא מופיע, כדאי לבדוק גם בתיקיית הספאם.</p>' +
     '<button class="btn primary big" data-a="toLogin">חזרה למסך הכניסה</button></div></div>';
   return h + '<p class="muted">יש להזין את שם המשתמש או את כתובת הדוא"ל. אם קיים חשבון פעיל עם כתובת דוא"ל, יישלח אליה קישור לבחירת סיסמה חדשה.</p>' +
-    '<form class="card" data-form="forgot"><label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" required value="' + esc(f.ident || '') + '"></label>' +
+    '<form class="card" data-form="forgot"><label class="f"><span>שם משתמש או כתובת דוא"ל</span><input class="in" name="ident" autocomplete="username" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" required value="' + esc(f.ident || '') + '"></label>' +
     '<div id="authErr"></div><button class="btn primary big" type="submit">שליחת קישור לאיפוס</button>' +
     '<button class="btn big" type="button" data-a="toLogin" style="margin-top:8px">חזרה למסך הכניסה</button></form>' +
     '<p class="muted small">אין כתובת דוא"ל בחשבון? מנהל המערכת יכול לאפס את הסיסמה בתפריט המשתמש ← הגדרות.</p></div>';
