@@ -495,6 +495,15 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
 @media (min-width:761px){.kpis{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}}
 .kpi .v.long{font-size:24px;line-height:1.25}
 .tbar{justify-content:flex-start!important;gap:16px}
+
+/* סבב 27: חיפוש כתובת כרשימה נפתחת */
+.geo-dd{position:relative;flex:1;min-width:0}
+.geo-pop:empty{display:none}
+.geo-pop{position:absolute;top:calc(100% + 4px);inset-inline:0;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(11,29,48,.18);max-height:320px;overflow:auto;padding:6px}
+.geo-pop .geo-list{margin:0}
+.geo-pop .note-box{margin:4px}
+.geo-pop .item{width:100%;text-align:right}
+.stbl td{white-space:normal;max-width:none}
 </style>
 </head>
 <body>
@@ -678,7 +687,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 26;
+var APP_VERSION = 27;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1357,6 +1366,7 @@ VIEWS.guide = function () {
       ['פעולת המשך', 'לקוח בשלב "הצעה נשלחה" חייב פעולת המשך עם תאריך. אם לא הוזן תאריך, נקבע מעקב בעוד 4 ימים.'],
       ['אחראי', 'לכל לקוח מוגדר אחראי. לקוח שנוצר ללא אחראי משויך למשתמש שיצר אותו. כל אחראי מקבל מייל יומי עם הנושאים שבאחריותו.'],
       ['הכנה לטיפול', 'נפתחת אוטומטית לפני מועד הטיפול, ובה מעדכנים חלקים, תיאום ושיבוץ טכנאי.'],
+      ['טיפול עצמי (משלוח חלקים)', 'יש לקוחות שמבצעים את הטיפול בעצמם: שולחים להם את החלקים, למשל פילטרים. יש להגדיר במכשיר "שיטת טיפול: טיפול עצמי" (או בכרטיס הלקוח ← מכשירים ← "שיטת טיפול" לכל המכשירים). לפני מועד הטיפול נפתחת "הכנה לטיפול עצמי", ובה "משלוח חלקים ללקוח". החלקים יורדים מהמחסן הראשי, ולכל מכשיר נפתחת רשומת שירות "ממתין לאישור הלקוח". לאחר שהלקוח מאשר שביצע את הטיפול, יש ללחוץ "הלקוח ביצע את הטיפול", ומועד הטיפול הבא מתעדכן. אם לא התקבל אישור תוך 7 ימים, מופיעה תזכורת.'],
       ['שליחת מסמכים ללקוח', 'בכרטיס הלקוח, בלשונית "מסמכים", בוחרים "שליחת מסמכים ללקוח", את המסמכים ואת הנמען, ומאשרים לאחר תצוגה מקדימה. מסמכים אינם נשלחים בשבת ובחג.'],
       ['OneDrive של החברה', 'עותק של כל מסמך נשמר ב-OneDrive של חיים ומשה. החיבור מוגדר על ידי מנהל המערכת בהגדרות, ובכרטיס הלקוח מוצג מועד ההעתקה האחרון.']
     ]);
@@ -1648,7 +1658,7 @@ function agentHome() {
 VIEWS.home = function () {
   if (S.perm.agent) return agentHome();
   var D = S.dash, K = D.kpi, M = S.perm.prices ? D.money : null, sg = D.seg && S.seg && D.seg[S.seg] ? S.seg : '';
-  var SEGN = { gilad: 'גלעד טל שיווק', argaman: 'ארגמן (אופיר)' };
+  var SEGN = { gilad: 'גלעד טל שיווק', argaman: 'ארגמן (אופיר)', aq: 'Air-Qualitee בלבד' };
   var h = '<div class="ph"><div><h1>לוח בקרה</h1><div class="sub">' + esc(S.me.full_name) + ' · ' + fmtDate(S.today) + '</div></div>' +
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
     '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
@@ -1656,12 +1666,12 @@ VIEWS.home = function () {
   h += sysBanner() + backupBanner();
   if (S.draftsN > 0 && canEdit('Customers')) h += '<div class="note-box row" style="justify-content:space-between"><span>' + (S.draftsN === 1 ? 'יש טיוטה שמורה של לקוח חדש.' : 'יש ' + S.draftsN + ' טיוטות שמורות של לקוח חדש.') + '</span><button class="btn sm dark" data-a="draftsGo">לטיוטות</button></div>';
   /* בורר אחד לפילוח מספרי המכשירים וההכנסה לפי שייכות */
-  if (D.seg) h += '<div style="margin-top:16px">' + filterBar('home', sg ? ['מכשירים והכנסה: ' + SEGN[sg]] : [], '<span class="lbl-s">הצגת מכשירים והכנסה עבור</span><div class="segsel" role="group" aria-label="פילוח לפי שייכות" style="margin-top:4px">' +
-    [['', 'כל הלקוחות'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (sg === x[0] ? 'on' : '') + '" aria-pressed="' + (sg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') + '</div>';
-  var ins = sg ? D.seg[sg] : { installed: K.installed, live: K.live };
-  h += '<div class="kpis">' +
-    kpi('לקוחות פעילים', K.active, 'active', 'מתוך ' + K.customers + ' לקוחות') +
-    kpi('סניפים פעילים', K.sites, 'sites') +
+  if (D.seg) h += '<div style="margin-top:16px">' + filterBar('home', sg ? ['מדדים: ' + SEGN[sg]] : [], '<span class="lbl-s">הצגת המדדים עבור</span><div class="segsel" role="group" aria-label="פילוח לפי שייכות" style="margin-top:4px">' +
+    [['', 'כל הלקוחות'], ['aq', 'A-Q בלבד'], ['gilad', 'גלעד טל'], ['argaman', 'ארגמן']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (sg === x[0] ? 'on' : '') + '" aria-pressed="' + (sg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') + '</div>';
+  var ins = sg ? D.seg[sg] : { installed: K.installed, live: K.live }, segC = sg && ins.active != null;
+  h += (sg === 'aq' ? '<div class="muted small" style="margin-top:8px">Air-Qualitee בלבד: לקוחות שאינם משויכים לגלעד טל שיווק ואינם משויכים לארגמן.</div>' : '') + '<div class="kpis">' +
+    kpi('לקוחות פעילים' + (segC ? ': ' + SEGN[sg] : ''), segC ? ins.active : K.active, 'active', 'מתוך ' + (segC ? ins.customers : K.customers) + ' לקוחות', false, segC ? sg : '') +
+    kpi('סניפים פעילים' + (segC ? ': ' + SEGN[sg] : ''), segC ? ins.sites : K.sites, 'sites', '', false, segC ? sg : '') +
     kpi('מכשירים מותקנים' + (sg ? ': ' + SEGN[sg] : ''), ins.installed, 'installed', ins.live + ' מכשירים פעילים' + (sg ? ' אצל לקוחות ' + SEGN[sg] : ' בסך הכול'), false, sg) +
     kpi('טיפולים ב-30 יום', K.service30, 'service30', K.lateService ? K.lateService + ' מהם באיחור' : 'ללא טיפולים באיחור', K.lateService > 0) +
     kpi('הכנות לטיפול פתוחות', K.openPreps, 'preps', K.prepsAction ? K.prepsAction + ' דורשות פעולה' : '') +
@@ -1956,12 +1966,12 @@ TAB_VIEWS.assets = function (c) {
   list.forEach(function (a) {
     var keys = ['ownership_model', 'install_date', 'next_service_date', 'contract_end', 'warranty_end', 'serial_number'];
     if (S.perm.prices) keys.splice(1, 0, a.ownership_model === 'קנייה' ? 'purchase_price' : 'monthly_price');
-    h += '<div class="card"><div class="line"><h3>' + esc(a.product_name || 'מכשיר') + '</h3>' + chip(a.status) + '</div>' +
+    h += '<div class="card"><div class="line"><h3>' + esc(a.product_name || 'מכשיר') + '</h3>' + chip(a.status) + selfChip(a) + '</div>' +
       '<div class="meta">' + (a.label_code ? '<button class="linkbtn" data-a="scanGo" data-v="' + esc(a.label_code) + '"><bdi class="ltr">' + esc(a.label_code) + '</bdi></button> · ' : '') + esc(a.id) + ' · ' + esc(siteLabel(byId('Sites', a.site_id))) + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + '</div>' +
       dqLine(a) + kvHtml('Assets', a, keys) +
       '<div class="row end" style="margin-top:10px">' + editBtn('Assets', a.id) +
       (canStockUi() && a.status !== 'הוסר' ? '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה למלאי</button>' : '') +
-      (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') + '</div></div>';
+      (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') + selfShipBtn(a) + '</div></div>';
   });
   return h + '</div>' + (allA > list.length ? '<button class="btn" data-a="assetsAll">הצגת כל ' + allA + ' המכשירים</button>' : '');
 };
@@ -1980,11 +1990,13 @@ function workList(ent, c, keys) {
       (ent === 'Service' && r.description ? '<div class="pre">' + esc(r.description) + '</div>' : '') +
       kvHtml(ent, r, keys, true) + dqLine(r) +
       '<div class="row end" style="margin-top:10px">' + editBtn(ent, r.id) +
-      (canEdit(ent) && done.indexOf(r.status) < 0 ? '<button class="btn primary sm" data-a="done" data-ent="' + ent + '" data-id="' + esc(r.id) + '">סימון כבוצע</button>' : '') + '</div></div>';
+      (ent === 'Service' && r.status === SELF_WAIT && canEdit('Service') ? '<button class="btn primary sm" data-a="selfDoneOpen" data-id="' + esc(r.id) + '">הלקוח ביצע את הטיפול</button>' :
+        canEdit(ent) && done.indexOf(r.status) < 0 ? '<button class="btn primary sm" data-a="done" data-ent="' + ent + '" data-id="' + esc(r.id) + '">סימון כבוצע</button>' : '') + '</div></div>';
   }).join('');
 }
 function prepState(p) {
   if (['בהכנה', 'מוכן לביצוע'].indexOf(p.status) < 0) return null;
+  if (p.service_mode === SM_SELF) return { late: !!p.due_date && p.due_date < S.today, partsDue: false, techDue: !!p.due_date && S.today >= plusDaysFrom(p.due_date, -((S.settings && S.settings.tech_days) || 21)), next: 'משלוח החלקים ללקוח', self: true };
   var ready = ['התקבל מהספק', 'הוצא מהמחסן', 'לא נדרשים חלקים'];
   var partsDue = ready.indexOf(p.parts_status) < 0;
   var techDue = !!p.due_date && S.today >= plusDaysFrom(p.due_date, -((S.settings && S.settings.tech_days) || 21)) && !(p.scheduled_date && p.job_id);
@@ -1994,17 +2006,19 @@ function prepState(p) {
 function plusDaysFrom(s, n) { return new Date((dayNum(s) + n) * 864e5).toISOString().slice(0, 10); }
 function prepCard(p) {
   var st = prepState(p), ids = String(p.asset_ids || '').split(',').filter(String);
-  var h = '<div class="card"><div class="line"><h3>הכנה לטיפול · ' + esc(p.id) + '</h3><span class="row" style="gap:6px">' + (st && st.late ? '<span class="chip r">באיחור</span>' : '') + chip(p.status) + '</span></div>' +
+  var self = p.service_mode === SM_SELF;
+  var h = '<div class="card"><div class="line"><h3>' + (self ? 'הכנה לטיפול עצמי' : 'הכנה לטיפול') + ' · ' + esc(p.id) + '</h3><span class="row" style="gap:6px">' + (st && st.late ? '<span class="chip r">באיחור</span>' : '') + chip(p.status) + '</span></div>' +
     '<div class="meta">סניף: <b>' + esc(siteLabel(byId('Sites', p.site_id)) || 'לא צוין') + '</b> · מועד הטיפול: <b>' + esc(fmtDate(p.due_date) || 'לא צוין') + '</b>' + (p.due_date ? ' (' + esc(whenText(p.due_date)) + ')' : '') + '</div>' +
     '<div class="meta">מכשירים: ' + esc(ids.map(function (id) { return assetLabel(byId('Assets', id)) || id; }).join('; ')) + '</div>';
   if (st) {
-    var also = st.techDue && !st.partsDue ? '' : st.techDue ? ' בנוסף: תיאום מועד ושיבוץ טכנאי.' : '';
+    var also = st.self ? ' הלקוח מבצע את הטיפול בעצמו.' : st.techDue && !st.partsDue ? '' : st.techDue ? ' בנוסף: תיאום מועד ושיבוץ טכנאי.' : '';
     h += '<div class="' + (st.late ? 'err-box' : 'note-box') + ' small"><b>' + (st.late ? 'באיחור. ' : '') + 'הצעד הבא: ' + esc(st.next) + '.</b>' + esc(also) + '</div>';
   }
-  h += kvHtml('ServicePrep', p, ['parts_json', 'parts_source', 'parts_status', 'supplier', 'order_date', 'coordination', 'scheduled_date'], true) +
+  h += kvHtml('ServicePrep', p, self ? ['parts_json', 'parts_status'] : ['parts_json', 'parts_source', 'parts_status', 'supplier', 'order_date', 'coordination', 'scheduled_date'], true) +
     (p.job_id ? '<div class="meta">עבודה לטכנאי: <b>' + esc(p.job_id) + '</b> ' + chip((byId('Jobs', p.job_id) || {}).status) + '</div>' : '') +
     '<div class="row end" style="margin-top:10px">' + editBtn('ServicePrep', p.id) +
-    (st && !p.job_id && S.perm.jobs ? '<button class="btn primary sm" data-a="prepJob" data-id="' + esc(p.id) + '">יצירת עבודה לטכנאי</button>' : '') + '</div></div>';
+    (st && self && canEdit('Service') ? '<button class="btn primary sm" data-a="selfShipOpen" data-prep="' + esc(p.id) + '">משלוח חלקים ללקוח</button>' : '') +
+    (st && !self && !p.job_id && S.perm.jobs ? '<button class="btn primary sm" data-a="prepJob" data-id="' + esc(p.id) + '">יצירת עבודה לטכנאי</button>' : '') + '</div></div>';
   return h;
 }
 TAB_VIEWS.service = function (c) {
@@ -2128,7 +2142,7 @@ var FORMS = {
   Sites: { main: ['site_name', 'street', 'city', 'region', 'zip', 'room_type', 'contact_id', 'access_notes'], more: ['country', 'status', 'notes'] },
   Contacts: { main: ['full_name', 'role', 'phone', 'email', 'is_primary'], more: ['phone2', 'title', 'site_id', 'data_quality', 'check_note', 'source_ref'] },
   Products: { main: ['name', 'model', 'item_type', 'product_group', 'list_monthly_price', 'list_purchase_price', 'service_interval_months', 'service_parts'], more: ['tracked_unit', 'description', 'data_quality', 'check_note', 'source_ref'] },
-  Assets: { main: ['site_id', 'product_id', 'location_in_site', 'status', 'ownership_model', 'monthly_price', 'purchase_price', 'install_date', 'service_interval_months', 'next_service_date'],
+  Assets: { main: ['site_id', 'product_id', 'location_in_site', 'status', 'ownership_model', 'monthly_price', 'purchase_price', 'install_date', 'service_interval_months', 'service_mode', 'next_service_date'],
     more: ['serial_number', 'trial_start', 'trial_end', 'contract_start', 'contract_end', 'warranty_end', 'currency', 'price_includes_vat', 'model', 'data_quality', 'check_note', 'source_ref'] },
   Service: { main: ['asset_id', 'service_type', 'description', 'due_date', 'status', 'owner'], more: ['opened_date', 'closed_date', 'part_product_id', 'part_qty', 'data_quality', 'notes'] },
   Tasks: { main: ['title', 'due_date', 'status', 'owner'], more: ['data_quality', 'notes'] },
@@ -2630,13 +2644,20 @@ function wizContactRow(k, i) {
 /* באשף: כמה סניפים. כל סניף הוא כרטיס עם חיפוש כתובת משלו. */
 var WIZ_SITES_MAX = 30;
 function wizSiteLabel(s, i) { return s.site_name || [s.street, s.city].filter(Boolean).join(', ') || 'סניף ' + (i + 1); }
+/* בבחירת סניף: השם המלא והכתובת, בלי מספור. שם שחוזר על עצמו מקבל גם "סניף N" */
+function wizSiteFull(s, i, all) {
+  var addr = [s.street, s.city].filter(Boolean).join(', ');
+  var t = s.site_name ? s.site_name + (addr ? ' · ' + addr : '') : addr || 'סניף ' + (i + 1);
+  var dup = all.filter(function (o, j) { return j !== i && (o.site_name ? o.site_name + ([o.street, o.city].filter(Boolean).join(', ') ? ' · ' + [o.street, o.city].filter(Boolean).join(', ') : '') : [o.street, o.city].filter(Boolean).join(', ') || 'סניף ' + (j + 1)) === t; }).length;
+  return dup ? t + ' (סניף ' + (i + 1) + ')' : t;
+}
 /* בחירת סניף לאיש קשר או למכשיר. מוצגת רק כשיש יותר מסניף אחד. */
 function wizSiteSel(x, attr) {
   var w = S.wiz;
   if (w.sites.length < 2) return '';
   var cur = String(x.site_i || '0');
   return '<label class="f"><span>סניף</span><select class="in" ' + attr + ' name="site_i">' + w.sites.map(function (s, j) {
-    return '<option value="' + j + '"' + (String(j) === cur ? ' selected' : '') + '>' + esc((j + 1) + '. ' + wizSiteLabel(s, j)) + '</option>';
+    return '<option value="' + j + '"' + (String(j) === cur ? ' selected' : '') + '>' + esc(wizSiteFull(s, j, w.sites)) + '</option>';
   }).join('') + '</select></label>';
 }
 function wizSiteField(i, k, label, type) {
@@ -2647,8 +2668,8 @@ function wizSiteCard(s, i) {
   var w = S.wiz, many = w.sites.length > 1, mapQ = [s.street, s.city].filter(Boolean).join(' ');
   return '<div class="card soft wsite" data-site="' + i + '"><div class="line"><h3>סניף ' + (i + 1) + (i === 0 ? ' <span class="muted small">(ראשי)</span>' : '') + '</h3>' +
     (many ? '<button type="button" class="btn danger sm" data-a="wizDelSite" data-i="' + i + '">הסרה</button>' : '') + '</div>' +
-    '<div class="geo"><label class="f" style="margin-bottom:8px" for="geoQ' + i + '"><span>חיפוש כתובת או מקום</span></label><div class="geo-row"><input class="in" id="geoQ' + i + '" data-gq="' + i + '" autocomplete="off" placeholder="לדוגמה: הרצל 10 רמת גן" value="' + esc(w.geoQ[i] || '') + '" aria-label="חיפוש כתובת או מקום לסניף ' + (i + 1) + '">' +
-    '<button type="button" class="btn primary" data-a="geoSearch" data-i="' + i + '">חיפוש</button></div><div id="geoRes' + i + '" aria-live="polite">' + geoResHtml(i) + '</div></div>' +
+    '<div class="geo"><label class="f" style="margin-bottom:8px" for="geoQ' + i + '"><span>חיפוש כתובת או מקום</span></label><div class="geo-row"><div class="geo-dd"><input class="in" id="geoQ' + i + '" data-gq="' + i + '" autocomplete="off" placeholder="לדוגמה: הרצל 10 רמת גן" value="' + esc(w.geoQ[i] || '') + '" aria-label="חיפוש כתובת או מקום לסניף ' + (i + 1) + '" aria-controls="geoRes' + i + '"><div id="geoRes' + i + '" class="geo-pop" aria-live="polite">' + geoResHtml(i) + '</div></div>' +
+    '<button type="button" class="btn primary" data-a="geoSearch" data-i="' + i + '">חיפוש</button></div>' + (w.geoNote && w.geoNote.i === i ? '<div class="note-box small" style="margin-top:8px">' + esc(w.geoNote.t) + '</div>' : '') + '</div>' +
     '<div class="cols">' + wizSiteField(i, 'site_name', 'שם האתר או הסניף') + wizSiteField(i, 'street', 'רחוב ומספר') + wizSiteField(i, 'city', 'עיר') + wizSiteField(i, 'zip', 'מיקוד') + '</div>' +
     '<input type="hidden" data-s="' + i + '" name="lat" value="' + esc(s.lat || '') + '"><input type="hidden" data-s="' + i + '" name="lng" value="' + esc(s.lng || '') + '">' +
     '<div class="row links"><a class="btn sm" id="mapsLink' + i + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQ || 'ישראל') + '" target="_blank" rel="noopener">פתיחה ב-Google Maps</a>' +
@@ -2784,6 +2805,7 @@ VIEWS.wizard = function () {
     '<form data-form="wiz" class="card" autocomplete="off" novalidate>';
   if (key === 'customer') {
     h += wf('customer', 'display_name', 'שם הלקוח לתצוגה *') + '<div class="cols">' + wf('customer', 'legal_name', 'שם משפטי') + wf('customer', 'company_number', 'ח.פ. או מספר עוסק') + '</div>' +
+      '<div class="cols">' + wf('customer', 'main_phone', 'טלפון רשום', 'tel') + wf('customer', 'main_email', 'דוא"ל רשום', 'email') + '</div>' +
       wf('customer', 'customer_type', 'סוג לקוח', 'choice', 'customer_type') +
       '<details class="more"><summary>כתובת רשומה (אם שונה מכתובת האתר)</summary><div class="cols">' + wf('customer', 'reg_street', 'רחוב ומספר') + wf('customer', 'reg_city', 'עיר') + wf('customer', 'reg_zip', 'מיקוד') + '</div></details>';
   } else if (key === 'assign') {
@@ -2854,25 +2876,60 @@ function geoResHtml(i) {
   }).join('') + '</div>';
   return h;
 }
-function wizSummaryHtml() {
+/* סיכום לפני שמירה (סבב 27): פרטים כלליים, ואז טבלאות של סניפים, אנשי קשר ומכשירים, עם ייצוא לאקסל */
+var WS_SITES = ['#', 'שם הסניף', 'רחוב', 'עיר', 'מיקוד', 'סוג חדר', 'הוראות הגעה'], WS_CONS = ['שם מלא', 'תפקיד', 'טלפון', 'דוא"ל', 'סניף'],
+  WS_DEV = ['מוצר', 'כמות', 'סוג התקשרות', 'סניף'], WS_PRICE = ['מוצר', 'סוג', 'מדרגה', 'כמות', 'מחיר ליחידה', 'הנחה', 'מחיר מותאם', 'סה"כ'];
+function sumTable(head, rows) {
+  if (!rows.length) return '<div class="muted small">לא הוזנו.</div>';
+  return '<div class="tblwrap"><table class="dtable stbl"><thead><tr>' + head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + (v === '' || v === undefined || v === null ? '<span class="muted">-</span>' : esc(String(v))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+}
+function wizSumData() {
   var w = S.wiz, c = w.customer, trial = w.kind === 'trial', many = w.sites.length > 1;
-  var siteOf = function (x) { return many ? ' [' + wizSiteLabel(w.sites[+x.site_i || 0] || {}, +x.site_i || 0) + ']' : ''; };
-  var sitesTxt = w.sites.map(function (s, i) { return (many ? (i + 1) + '. ' : '') + [s.site_name, s.street, s.city, s.zip].filter(Boolean).join(', ') + (roomValue(s.room_sel, s.room_other) ? ' (' + roomValue(s.room_sel, s.room_other) + ')' : ''); }).join(' | ');
+  var siteName = function (x) { var i = +x.site_i || 0; return wizSiteFull(w.sites[i] || {}, i, w.sites); };
   var prodName = function (id) { var p = byId('Products', id); return p ? p.name : 'לא נבחר מוצר'; };
-  var cons = w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name, fmtPhone(normPhone(k.phone) || k.phone), k.email].filter(Boolean).join(', ') + siteOf(k); });
-  var rowsKv = [['סוג הלקוח', trial ? 'לקוח ניסיון' : 'לקוח קבוע'], ['שם הלקוח', c.display_name], ['שם משפטי', c.legal_name],
-    ['שייכות', ['Air-Qualitee'].concat(AFF.filter(function (a) { return c[a[0]] === 'כן'; }).map(function (a) { return a[1]; })).join(', ')], ['שלב', trial ? TRIAL_STATUS : c.status], ['אחראי', c.owner],
-    [many ? 'סניפים (' + w.sites.length + ')' : 'סניף', sitesTxt.replace(/^[\s|]+$/, '')], ['אנשי קשר', cons.join(' | ')],
-    ['מכשירים', w.assets.map(function (a) { return (a.qty || 1) + ' x ' + prodName(a.product_id) + (trial ? '' : a.ownership_model ? ' (' + a.ownership_model + ')' : '') + siteOf(a); }).join(', ')]];
-  if (trial) rowsKv.push(['תקופת הניסיון', fmtDate(w.trial.start || S.today) + ' עד ' + fmtDate(w.trial.end || plusDaysFrom(w.trial.start || S.today, trialDays()))]);
-  else rowsKv.push(['פעולת המשך', [c.next_action, fmtDate(c.next_action_date)].filter(Boolean).join(', ')]);
-  var h = '<h3 style="margin-top:0">סיכום לפני שמירה</h3><div class="kv">' + rowsKv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + (x[1] ? esc(x[1]) : '<em class="muted">חסר</em>') + '</div>'; }).join('') + '</div>';
+  var kv = [['סוג הלקוח', trial ? 'לקוח ניסיון' : 'לקוח קבוע'], ['שם הלקוח', c.display_name], ['טלפון רשום', c.main_phone ? fmtPhone(normPhone(c.main_phone) || c.main_phone) : ''], ['דוא"ל רשום', c.main_email], ['שם משפטי', c.legal_name],
+    ['ח.פ. או מספר עוסק', c.company_number], ['שייכות', ['Air-Qualitee'].concat(AFF.filter(function (a) { return c[a[0]] === 'כן'; }).map(function (a) { return a[1]; })).join(', ')], ['שלב', trial ? TRIAL_STATUS : c.status], ['אחראי', c.owner]];
+  if (trial) kv.push(['תקופת הניסיון', fmtDate(w.trial.start || S.today) + ' עד ' + fmtDate(w.trial.end || plusDaysFrom(w.trial.start || S.today, trialDays()))]);
+  else kv.push(['פעולת המשך', [c.next_action, fmtDate(c.next_action_date)].filter(Boolean).join(', ')]);
+  return {
+    kv: kv, many: many, trial: trial,
+    sites: w.sites.map(function (s, i) { return [i + 1, s.site_name || '', s.street || '', s.city || '', s.zip || '', roomValue(s.room_sel, s.room_other) || '', s.access_notes || '']; }),
+    cons: w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name || '', k.role || '', k.phone ? fmtPhone(normPhone(k.phone) || k.phone) : '', k.email || '', siteName(k)]; }),
+    devs: w.assets.map(function (a) { return [prodName(a.product_id), a.qty || 1, trial ? 'ניסיון' : a.ownership_model || '', siteName(a)]; })
+  };
+}
+function wizSummaryHtml() {
+  var w = S.wiz, trial = w.kind === 'trial', D = wizSumData();
+  var h = '<div class="line"><h3 style="margin-top:0">סיכום לפני שמירה</h3><button type="button" class="btn sm" data-a="wizExport">ייצוא הסיכום לאקסל</button></div>' +
+    '<div class="kv">' + D.kv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span>' + (x[1] ? esc(x[1]) : '<em class="muted">חסר</em>') + '</div>'; }).join('') + '</div>' +
+    '<h3>' + (D.many ? 'סניפים (' + D.sites.length + ')' : 'סניף') + '</h3>' + sumTable(WS_SITES, D.sites) +
+    '<h3>אנשי קשר (' + D.cons.length + ')</h3>' + sumTable(WS_CONS, D.cons) +
+    '<h3>מכשירים (' + D.devs.reduce(function (a, r) { return a + (+r[1] || 0); }, 0) + ')</h3>' + sumTable(WS_DEV, D.devs);
   if (!trial && S.perm.prices) {
     var lines = wizLines();
-    if (lines.length) h += '<h3>מחיר</h3><ul class="small">' + lines.map(function (l) { return '<li>' + esc(l.name) + ' (' + esc(l.model) + (l.tier && l.tier.idx ? ', מדרגה ' + l.tier.label : '') + '): ' + l.qty + ' x ' + (isNaN(l.net) ? 'חסר מחיר' : nis(l.net)) + (l.disc ? ' (הנחה ' + esc(l.disc) + '%)' : '') + (l.custom ? ' <span class="cust">מחיר מותאם</span>' : '') + ' = <b>' + (isNaN(l.total) ? 'חסר' : nis(l.total)) + '</b></li>'; }).join('') + '</ul>' + totalsHtml(lines, w.agreement.price_basis);
+    if (lines.length) h += '<h3>מחיר</h3>' + sumTable(WS_PRICE, lines.map(function (l) { return [l.name, l.model, l.tier && l.tier.idx ? l.tier.label : 'רגיל', l.qty, isNaN(l.net) ? 'חסר מחיר' : nis(l.net), l.disc ? l.disc + '%' : '', l.custom ? 'כן' : '', isNaN(l.total) ? 'חסר' : nis(l.total)]; })) + totalsHtml(lines, w.agreement.price_basis);
   }
   return h;
 }
+function wizExportCsv() {
+  wizCollect();
+  var D = wizSumData(), w = S.wiz, out = [];
+  var cell = function (v) { v = String(v === undefined || v === null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var sec = function (title, head, rows) { out.push(cell(title)); out.push(head.map(cell).join(',')); rows.forEach(function (r) { out.push(r.map(cell).join(',')); }); out.push(''); };
+  sec('פרטי הלקוח', ['שדה', 'ערך'], D.kv);
+  sec('סניפים', WS_SITES, D.sites);
+  sec('אנשי קשר', WS_CONS, D.cons);
+  sec('מכשירים', WS_DEV, D.devs);
+  if (!D.trial && S.perm.prices) {
+    var lines = wizLines();
+    if (lines.length) sec('מחיר', WS_PRICE, lines.map(function (l) { return [l.name, l.model, l.tier && l.tier.idx ? l.tier.label : 'רגיל', l.qty, isNaN(l.net) ? '' : l.net, l.disc ? l.disc + '%' : '', l.custom ? 'כן' : '', isNaN(l.total) ? '' : l.total]; }));
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'סיכום לקוח ' + String(w.customer.display_name || 'חדש').replace(/[\\/:*?"<>|]/g, ' ') + ' ' + S.today + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+};
 function wizCollect() {
   var form = document.querySelector('form[data-form="wiz"]');
   if (!form || !S.wiz) return;
@@ -2914,6 +2971,8 @@ function wizValidate() {
     var n = w.customer.display_name.trim().toLowerCase();
     var hit = rows('Customers').filter(function (c) { return c.display_name.trim().toLowerCase() === n; })[0];
     if (hit) return 'קיים לקוח בשם זה (' + hit.id + ').';
+    if (w.customer.main_phone && normPhone(w.customer.main_phone) === null) return 'הטלפון הרשום אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
+    if (w.customer.main_email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w.customer.main_email)) return 'הדוא"ל הרשום אינו תקין.';
   }
   if (key === 'site') {
     for (var si = 0; si < w.sites.length; si++) {
@@ -4014,7 +4073,8 @@ var ACT = {
     if (S.wiz.geoIdx !== undefined && S.wiz.geoIdx !== i && $('geoRes' + S.wiz.geoIdx)) $('geoRes' + S.wiz.geoIdx).innerHTML = '';
     S.wiz.geoIdx = i; S.wiz.geo = null;
     if (q.trim().length < 3) { S.wiz.geoMsg = 'יש להקליד לפחות 3 תווים: רחוב, מספר ועיר, או שם של מקום.'; box().innerHTML = geoResHtml(i); return; }
-    box().innerHTML = '<div class="muted small" role="status">החיפוש מתבצע...</div>';
+    S.wiz.geoLastQ = q.trim();
+    box().innerHTML = '<div class="muted small" role="status" style="padding:8px">החיפוש מתבצע...</div>';
     api('geocode', { q: q }).then(function (r) {
       S.wiz.geo = r.results; S.wiz.geoMsg = r.results.length ? '' : 'לא נמצאה כתובת מתאימה. ניתן לנסות ניסוח אחר, או להקליד את הכתובת ידנית.';
       if (box()) box().innerHTML = geoResHtml(i);
@@ -4027,8 +4087,8 @@ var ACT = {
     s.street = g.street || s.street || ''; s.city = g.city || s.city || ''; s.zip = g.zip || ''; s.lat = g.lat; s.lng = g.lng;
     if (g.country && g.country !== 'ישראל') s.country = g.country;
     if (!s.site_name && g.place) s.site_name = g.place;
-    S.wiz.geo = null;
-    S.wiz.geoMsg = g.zip ? 'הכתובת מולאה. מומלץ לבדוק את מספר הבית.' : 'הכתובת מולאה, אך Google לא החזירה מיקוד. ניתן לאתר אותו בקישור "איתור מיקוד באתר דואר ישראל" ולהקליד אותו.';
+    S.wiz.geo = null; S.wiz.geoMsg = '';
+    S.wiz.geoNote = { i: S.wiz.geoIdx || 0, t: g.zip ? 'הכתובת מולאה. מומלץ לבדוק את מספר הבית.' : 'הכתובת מולאה, אך Google לא החזירה מיקוד. ניתן לאתר אותו בקישור "איתור מיקוד באתר דואר ישראל" ולהקליד אותו.' };
     saveWiz(); renderKeepScroll();
   },
   catSave: function (el) {
@@ -4581,6 +4641,8 @@ function impPreviewHtml(p, off) {
     (p.products.length ? '<div class="meta">' + p.products.map(function (x) { return esc(x.name) + ' × ' + x.qty; }).join(' · ') + '</div>' : '') +
     '<div class="meta">לפי אזור: ' + p.regions.map(function (x) { return esc(x.region) + ' ' + x.sites + ' סניפים, ' + x.units + ' מכשירים'; }).join(' · ') + '</div>' +
     (p.no_region ? '<div class="small warn-t" style="margin-top:4px">' + p.no_region + ' סניפים ללא אזור, משום שהעיר אינה מזוהה. ניתן להוסיף עמודת "אזור" לקובץ, או לעדכן את האזור בסניף לאחר הייבוא.</div>' : '') +
+    (p.no_contact ? '<div class="small warn-t" style="margin-top:4px">' + p.no_contact + ' סניפים חדשים ללא טלפון של איש קשר. ניתן להשלים לאחר הייבוא.</div>' : '') +
+    (p.no_street ? '<div class="small warn-t" style="margin-top:4px">' + p.no_street + ' סניפים חדשים ללא רחוב. כדאי להשלים כתובת מלאה לפני שיבוץ טכנאי.</div>' : '') +
     '<div style="margin-top:8px">' + p.sample.map(function (x) { return '<div class="small">' + esc(x.site_name) + ', ' + esc(x.city) + (x.region ? ' · ' + esc(x.region) : '') + ' · ' + x.units + ' מכשירים' + (x.existing ? ' · <b>סניף קיים</b>' : '') + '</div>'; }).join('') +
     (p.sites_new + p.sites_existing > p.sample.length ? '<div class="muted small">ועוד ' + (p.sites_new + p.sites_existing - p.sample.length) + ' סניפים</div>' : '') + '</div></div>';
   if (p.errors.length) h += '<div class="err-box" style="margin-top:10px"><b>יש ' + p.errors.length + ' שגיאות. יש לתקן אותן בקובץ, להדביק שוב ולבחור "בדיקה".</b>' + p.errors.slice(0, 30).map(function (e) { return '<div class="small">' + esc(rowN(e.row) + e.msg) + '</div>'; }).join('') + (p.errors.length > 30 ? '<div class="small">ועוד ' + (p.errors.length - 30) + '</div>' : '') + '</div>';
@@ -5528,11 +5590,11 @@ function countText(list, fn) {
 function unitRow(a) {
   var s = byId('Sites', a.site_id);
   return '<div class="urow"><div class="u1"><b>' + (a.label_code ? '<button class="linkbtn" data-a="scanGo" data-v="' + esc(a.label_code) + '"><bdi class="ltr">' + esc(a.label_code) + '</bdi></button>' : '<span class="muted">ללא מדבקה</span>') + '</b>' +
-    ' <span class="muted small">' + esc(a.id) + '</span> ' + chip(a.status) + '</div>' +
+    ' <span class="muted small">' + esc(a.id) + '</span> ' + chip(a.status) + selfChip(a) + '</div>' +
     '<div class="meta">' + esc(siteLabel(s) || '') + (a.location_in_site ? ' · ' + esc(a.location_in_site) : '') + (a.serial_number ? ' · מספר יצרן <bdi class="ltr">' + esc(a.serial_number) + '</bdi>' : '') +
     (a.next_service_date ? ' · טיפול הבא ' + esc(fmtDate(a.next_service_date)) : '') + '</div>' + dqLine(a) +
     '<div class="row end" style="gap:6px">' + editBtn('Assets', a.id) + (canEdit('Service') ? '<button class="btn sm" data-a="add" data-ent="Service" data-asset="' + esc(a.id) + '">טיפול חדש</button>' : '') +
-    (canStockUi() && a.status !== 'הוסר' ? '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה למלאי</button>' : '') + '</div></div>';
+    (canStockUi() && a.status !== 'הוסר' ? '<button class="btn sm" data-a="stkPullOpen" data-id="' + esc(a.id) + '">הוצאה למלאי</button>' : '') + selfShipBtn(a) + '</div></div>';
 }
 function groupCard(g, open) {
   var sites = countText(g.units, function (a) { return siteLabel(byId('Sites', a.site_id)); });
@@ -5571,7 +5633,7 @@ var TV_ASSETS0 = TAB_VIEWS.assets;
 TAB_VIEWS.assets = function (c) {
   var mode = vmGet('assets', 'group');
   var all = of('Assets', c.id), live = all.filter(function (a) { return a.status !== 'הוסר'; }), gone = all.filter(function (a) { return a.status === 'הוסר'; });
-  var head = '<div class="line"><h2>מכשירים</h2><span class="row" style="gap:6px">' + (canStockUi() && all.length ? '<button class="btn sm" data-a="lblCust">' + ICON.qr + ' מדבקות למכשירים</button>' : '') + addBtn('Assets', 'מכשיר חדש') + '</span></div>' +
+  var head = '<div class="line"><h2>מכשירים</h2><span class="row" style="gap:6px">' + (canStockUi() && all.length ? '<button class="btn sm" data-a="lblCust">' + ICON.qr + ' מדבקות למכשירים</button>' : '') + (canEdit('Assets') && all.length ? '<button class="btn sm" data-a="smodeOpen">שיטת טיפול</button>' : '') + addBtn('Assets', 'מכשיר חדש') + '</span></div>' +
     (all.length ? '<div class="row end" style="margin-bottom:8px">' + viewToggle('assets', [['group', 'מקובץ לפי מוצר'], ['table', 'טבלה'], ['cards', 'כרטיסים']], 'group') + '</div>' : '');
   if (mode === 'cards') return TV_ASSETS0(c).replace(/^<div class="line"><h2>מכשירים<\/h2>[\s\S]*?<\/div>/, head);
   if (!all.length) return head + '<div class="card soft muted">אין מכשירים.</div>';
@@ -5978,6 +6040,116 @@ VIEWS.contracts = function () {
   ], list, { name: 'חוזים', unit: 'חוזים', row: function (k) { return { a: 'cust', id: k.customer_id, tab: 'docs' }; } });
 };
 
+
+/* ======================= סבב 27: טיפול עצמי (משלוח חלקים ללקוח) =======================
+   לכל מכשיר "שיטת טיפול". במכשיר בטיפול עצמי שולחים ללקוח את החלקים (למשל פילטרים), והוא מבצע את הטיפול בעצמו.
+   המשלוח מוריד את החלקים מהמחסן הראשי, ופותח רשומת שירות "ממתין לאישור הלקוח". כשהלקוח מאשר, הרשומה נסגרת ומועד הטיפול הבא מתעדכן. */
+var SM_SELF = 'טיפול עצמי (משלוח חלקים)', SELF_WAIT = 'ממתין לאישור הלקוח';
+function selfChip(a) { return a && a.service_mode === SM_SELF ? ' <span class="chip b">טיפול עצמי</span>' : ''; }
+function selfShipBtn(a) { return a && a.service_mode === SM_SELF && a.customer_id && a.status !== 'הוסר' && canEdit('Service') && canEdit('Assets') ? '<button class="btn sm" data-a="selfShipOpen" data-asset="' + esc(a.id) + '">משלוח חלקים</button>' : ''; }
+function selfPartsFor(list) {
+  return JSON.stringify(JSON.parse('[' + list.map(function (a) { var p = byId('Products', a.product_id); return p && p.service_parts ? p.service_parts : '[]'; }).join(',') + ']').reduce(function (acc, arr) {
+    (Array.isArray(arr) ? arr : []).forEach(function (x) { var e = acc.filter(function (y) { return y.product_id === x.product_id; })[0]; if (e) e.qty += Number(x.qty) || 1; else acc.push({ product_id: x.product_id, qty: Number(x.qty) || 1 }); });
+    return acc;
+  }, []));
+}
+function selfShipForm(prep, asset) {
+  var cid = prep ? prep.customer_id : asset.customer_id;
+  var cand = of('Assets', cid).filter(function (a) { return a.status !== 'הוסר' && (a.service_mode === SM_SELF || (prep && String(prep.asset_ids || '').split(',').indexOf(a.id) >= 0)); });
+  var pick = prep ? String(prep.asset_ids || '').split(',').filter(String) : [asset.id];
+  var parts = prep && prep.parts_json ? prep.parts_json : selfPartsFor(cand.filter(function (a) { return pick.indexOf(a.id) >= 0; }));
+  if (parts === '[]') parts = '';
+  S.selfShip = { cid: cid, prep: prep ? prep.id : '' };
+  openModal('<h2>משלוח חלקים לטיפול עצמי</h2><p class="muted small" style="margin-top:-6px">החלקים יורדים מהמחסן הראשי. לכל מכשיר נפתחת רשומת שירות "ממתין לאישור הלקוח". אם הלקוח לא אישר תוך 7 ימים, מופיעה תזכורת. מועד הטיפול הבא מתעדכן רק אחרי האישור.</p>' +
+    '<form data-form="selfShip" autocomplete="off"><div class="f"><span class="lbl-s">מכשירים <i>*</i></span>' +
+    cand.map(function (a) { return '<label class="check"><input type="checkbox" name="sa" value="' + esc(a.id) + '"' + (pick.indexOf(a.id) >= 0 ? ' checked' : '') + '><span>' + esc(assetLabel(a)) + (a.label_code ? ' · <bdi class="ltr">' + esc(a.label_code) + '</bdi>' : '') + ' · ' + esc(siteLabel(byId('Sites', a.site_id)) || '') + '</span></label>'; }).join('') + '</div>' +
+    '<div class="f"><span class="lbl-s">החלקים שנשלחים <i>*</i></span>' + partsEditor('parts', parts) + '<span class="muted small c-hint">ברירת המחדל לפי "חלקים לטיפול" של כל מוצר. ניתן לשנות.</span></div>' +
+    '<div class="f"><span class="lbl-s">אופן המשלוח</span><div class="choice">' + ['שליח', 'דואר', 'טכנאי', 'איסוף עצמי'].map(function (m, i) { return '<label><input type="radio" name="method" value="' + esc(m) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(m) + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="cols"><label class="f"><span>חברת שילוח</span><input class="in" name="carrier"></label><label class="f"><span>מספר מעקב</span><input class="in" name="tracking_no" dir="ltr"></label>' +
+    '<label class="f"><span>תאריך משלוח</span><input class="in" type="date" name="ship_date" value="' + esc(S.today) + '"></label></div>' +
+    '<label class="f"><span>הערה</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">רישום המשלוח</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+}
+ACT.selfShipOpen = function (el) {
+  var prep = el.dataset.prep ? byId('ServicePrep', el.dataset.prep) : null, a = el.dataset.asset ? byId('Assets', el.dataset.asset) : null;
+  if (!prep && !a) return;
+  selfShipForm(prep, a);
+};
+ACT.selfDoneOpen = function (el) {
+  var r = byId('Service', el.dataset.id); if (!r) return;
+  var n = r.ship_ref ? rows('Service').filter(function (x) { return x.ship_ref === r.ship_ref && x.status === SELF_WAIT; }).length : 1;
+  S.selfDone = r.id;
+  openModal('<h2>הלקוח ביצע את הטיפול</h2><p class="muted small" style="margin-top:-6px">' + (n > 1 ? 'כל ' + n + ' המכשירים במשלוח הזה יסומנו כמטופלים.' : 'המכשיר יסומן כמטופל.') + ' מועד הטיפול הבא יחושב מתאריך הביצוע, לפי מחזור הטיפול של כל מכשיר.</p>' +
+    '<form data-form="selfDone" autocomplete="off"><label class="f"><span>תאריך ביצוע <i>*</i></span><input class="in" type="date" name="done_date" value="' + esc(S.today) + '" max="' + esc(S.today) + '" required></label>' +
+    '<label class="f"><span>הערה (למשל: מי אישר)</span><input class="in" name="note"></label>' +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">אישור</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+};
+ACT.smodeOpen = function () {
+  var c = byId('Customers', S.cid); if (!c) return;
+  var ss = of('Sites', c.id);
+  openModal('<h2>שיטת טיפול</h2><p class="muted small" style="margin-top:-6px">"טיפול עצמי": שולחים ללקוח את החלקים והוא מבצע את הטיפול בעצמו. "טכנאי": טכנאי מגיע לבצע את הטיפול. ניתן לשנות גם לכל מכשיר בנפרד, בעריכת המכשיר.</p>' +
+    '<form data-form="smode" autocomplete="off"><div class="f"><span class="lbl-s">שיטת הטיפול</span><div class="choice"><label><input type="radio" name="mode" value="' + esc(SM_SELF) + '" checked><span>טיפול עצמי (משלוח חלקים)</span></label><label><input type="radio" name="mode" value="טכנאי"><span>טכנאי</span></label></div></div>' +
+    (ss.length > 1 ? '<label class="f"><span>מכשירים</span><select class="in" name="site_id"><option value="">כל המכשירים של הלקוח</option>' + ss.map(function (x) { return '<option value="' + esc(x.id) + '">רק בסניף ' + esc(siteLabel(x)) + '</option>'; }).join('') + '</select></label>' : '') +
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">עדכון</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+};
+function selfAfter(cid, msg) {
+  busy(false); closeModal(); toast(msg); S.loaded[cid] = -1;
+  loadCustomer(cid, true).then(function () { renderKeepScroll(); }).catch(function () {});
+  boot(true);
+}
+document.addEventListener('submit', function (e) {
+  var form = e.target, k = form && form.dataset.form;
+  if (k !== 'selfShip' && k !== 'selfDone' && k !== 'smode') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var f = form.elements, err = function (t) { $('formErr').innerHTML = '<div class="err-box">' + esc(t) + '</div>'; }, fail = function (x) { busy(false); err(errText(x)); };
+  if (k === 'selfShip') {
+    var box = form.querySelector('.parts'); if (box) partsSync(box);
+    var ids = Array.prototype.map.call(form.querySelectorAll('input[name="sa"]:checked'), function (x) { return x.value; });
+    var parts = partsList(f.parts.value);
+    if (!ids.length) return err('יש לבחור לפחות מכשיר אחד.');
+    if (!parts.length) return err('יש לציין אילו חלקים נשלחים ללקוח.');
+    var cid = S.selfShip.cid;
+    busy(true, 'רישום המשלוח מתבצע...');
+    api('selfShip', { prep_id: S.selfShip.prep, asset_ids: ids, parts: parts, method: (form.querySelector('input[name="method"]:checked') || {}).value, carrier: f.carrier.value, tracking_no: f.tracking_no.value, ship_date: f.ship_date.value, note: f.note.value })
+      .then(function (r) { selfAfter(cid, 'המשלוח נרשם. ממתין לאישור הלקוח שהטיפול בוצע.' + (r.warnings && r.warnings.length ? ' שימו לב: ' + r.warnings.join('; ') : '')); }).catch(fail);
+  } else if (k === 'selfDone') {
+    var sv = byId('Service', S.selfDone), c2 = sv && sv.customer_id;
+    busy(true, 'העדכון מתבצע...');
+    api('selfDone', { service_id: S.selfDone, done_date: f.done_date.value, note: f.note.value })
+      .then(function (r) { selfAfter(c2, 'הטיפול סומן כבוצע. מועד הטיפול הבא עודכן ל-' + (r.updated || []).length + ' מכשירים.'); }).catch(fail);
+  } else {
+    var c3 = S.cid;
+    busy(true, 'העדכון מתבצע...');
+    api('serviceModeAll', { customer_id: c3, site_id: f.site_id ? f.site_id.value : '', mode: (form.querySelector('input[name="mode"]:checked') || {}).value })
+      .then(function (r) { selfAfter(c3, r.updated ? 'שיטת הטיפול עודכנה ל-' + r.updated + ' מכשירים.' : 'לא היה צורך בשינוי.'); }).catch(fail);
+  }
+}, true);
+
+ACT.wizExport = wizExportCsv;
+/* סבב 27: חיפוש כתובת תוך כדי הקלדה (אחרי הפסקה קצרה), ורשימה נפתחת שנסגרת בלחיצה מחוץ לה או ב-Escape */
+(function () {
+  var tm = 0;
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.dataset || el.dataset.gq === undefined || !S.wiz) return;
+    clearTimeout(tm);
+    var q = el.value.trim(), i = el.dataset.gq;
+    if (q.length < 4 || q === S.wiz.geoLastQ) return;
+    tm = setTimeout(function () { if (document.activeElement === el) ACT.geoSearch({ dataset: { i: i } }); }, 800);
+  });
+  var closeGeo = function () { if (!S.wiz || S.wiz.geoIdx === undefined) return; var b = $('geoRes' + S.wiz.geoIdx); S.wiz.geo = null; S.wiz.geoMsg = ''; if (b) b.innerHTML = ''; };
+  document.addEventListener('click', function (e) { if (S.view === 'wizard' && !(e.target.closest && e.target.closest('.geo-dd, [data-a="geoSearch"]'))) closeGeo(); });
+  document.addEventListener('keydown', function (e) {
+    if (S.view !== 'wizard' || !e.target || !e.target.closest) return;
+    var dd = e.target.closest('.geo-dd'); if (!dd) return;
+    if (e.key === 'Escape') { closeGeo(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var items = Array.prototype.slice.call(dd.querySelectorAll('.geo-pop .item')); if (!items.length) return;
+      e.preventDefault();
+      var at = items.indexOf(document.activeElement), nx = e.key === 'ArrowDown' ? Math.min(items.length - 1, at + 1) : at - 1;
+      if (nx < 0) dd.querySelector('input').focus(); else items[nx].focus();
+    }
+  });
+})();
 setInterval(function () { syncNow(false); }, SYNC.ms);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(true); });
 window.addEventListener('focus', function () { syncNow(false); });

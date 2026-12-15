@@ -224,17 +224,25 @@ function pasteRows(text) {
     for (var c = 0; c < T[h].length; c++) { var n = norm(T[h][c]); for (var k in ALIASES) if (m[k] === undefined && ALIASES[k].indexOf(n) >= 0) { m[k] = c; hits++; } }
     if (hits >= 2 && (m.city !== undefined || m.street !== undefined)) { map = m; start = h + 1; }
   }
-  if (!map) { map = {}; for (var j = 0; j < COLS.length; j++) map[COLS[j][0]] = j; start = 0; }
+  /* סבב 27: בלי שורת כותרות לא מנחשים לפי סדר העמודות, כדי שלא ייכנסו נתונים לעמודה הלא נכונה */
+  if (!map) return { add: [], noHead: true };
+  var known = [], extra = [];
+  for (var kk in map) known.push(kk);
+  for (var c2 = 0; c2 < T[start - 1].length; c2++) {
+    var used = false; for (var k2 in map) if (map[k2] === c2) used = true;
+    if (!used && norm(T[start - 1][c2])) extra.push(String(T[start - 1][c2]).replace(/^\s+|\s+$/g, ''));
+  }
   var add = [];
   for (var r = start; r < T.length; r++) {
     var o = blank();
     for (var key in map) o[key] = String(T[r][map[key]] === undefined ? '' : T[r][map[key]]).replace(/^\s+|\s+$/g, '');
     if (filled(o)) add.push(o);
   }
-  return add;
+  return { add: add, known: known, extra: extra };
 }
 function applyPaste(text) {
-  var add = pasteRows(text);
+  var P = pasteRows(text), add = P.add;
+  if (P.noHead) { $('pasteMsg').innerHTML = '<div class="err">לא זוהתה שורת כותרות, ולכן הטבלה לא נקלטה. יש להעתיק את הטבלה כולל שורת הכותרות, עם עמודה "עיר" ועמודה "רחוב" או "שם הסניף". ניתן להוריד את קובץ הדוגמה ולמלא אותו.</div>'; return; }
   if (!add.length) { $('pasteMsg').innerHTML = '<div class="err">לא נמצאו שורות. יש להעתיק את הטבלה מאקסל, כולל שורת הכותרות.</div>'; return; }
   var keep = [];
   for (var i = 0; i < ROWS.length; i++) if (filled(ROWS[i])) keep.push(ROWS[i]);
@@ -242,7 +250,12 @@ function applyPaste(text) {
   ROWS = keep.concat(add);
   $('pasteText').value = '';
   drawRows(); saveDraft();
-  $('pasteMsg').innerHTML = '<div class="ok" style="font-size:17px">נוספו ' + add.length + ' שורות לטבלה. ניתן לבדוק ולתקן אותן להלן.</div>';
+  var nm = function (k) { for (var q = 0; q < COLS.length; q++) if (COLS[q][0] === k) return COLS[q][1].replace(/ \/ .*/, ''); return k; }, miss = [];
+  for (var q2 = 0; q2 < COLS.length; q2++) if (P.known.indexOf(COLS[q2][0]) < 0) miss.push(nm(COLS[q2][0]));
+  $('pasteMsg').innerHTML = '<div class="ok" style="font-size:17px">נוספו ' + add.length + ' שורות לטבלה. ניתן לבדוק ולתקן אותן להלן.</div>' +
+    '<div class="small" style="margin-top:6px">עמודות שזוהו: ' + esc(P.known.map(nm).join(', ')) + '.' + (miss.length ? ' עמודות שלא נמצאו בקובץ: ' + esc(miss.join(', ')) + '.' : '') + '</div>' +
+    (P.extra.length ? '<div class="err" style="margin-top:6px">העמודות הבאות לא נקלטו, כי אינן מוכרות: ' + esc(P.extra.join(', ')) + '. אם יש בהן מידע חשוב, יש להעתיק אותו לעמודה המתאימה בטבלה.</div>' : '');
+  check();
 }
 function template() {
   var head = [], i;
@@ -274,6 +287,9 @@ function check() {
     if (el) { el.className = 'r'; var old = el.querySelector('.msg'); if (old) old.parentNode.removeChild(old); }
     if (!filled(r)) continue;
     if (!String(r.city || '').replace(/\s/g, '')) m = 'יש להזין עיר.';
+    else if (/\d/.test(r.city)) m = 'העיר אינה תקינה. ייתכן שהעמודות הוחלפו.';
+    else if (r.zip && !/^\d{5}(\d{2})?$/.test(String(r.zip).replace(/[\s-]/g, ''))) m = 'המיקוד אינו תקין (5 או 7 ספרות).';
+    else if (/\d{6,}/.test(String(r.contact_name || '').replace(/[\s-]/g, ''))) m = 'בעמודת איש הקשר מופיע מספר. ייתכן שהעמודות הוחלפו.';
     else if (!String(r.site_name || '').replace(/\s/g, '') && !String(r.street || '').replace(/\s/g, '')) m = 'יש להזין שם אתר או רחוב.';
     else if (r.contact_phone && normPhone(r.contact_phone) === null) m = 'מספר הטלפון אינו תקין.';
     if (m) { bad++; mark(i, m); }
