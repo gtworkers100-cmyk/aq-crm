@@ -1019,6 +1019,24 @@ body.authv .auth>p,body.authv .auth>.muted{text-align:center}
   .mtiles .dk span{color:#2a3d52}
   .mfab.ext{background:var(--grad);box-shadow:0 8px 20px rgba(11,127,196,.35)}
 }
+/* סבב 38: [רואי, צילום מהטלפון] מסלול הלקוח בטלפון נשבר (וי ענקיים, פס לבן, "התקנה1", "שירותהבא").
+   הכללים הבסיסיים של .jrail היו רק בתוך מדיה למחשב. כאן הם לכל הגדלים, והגדלים לטלפון אחריהם */
+.jrail{align-items:flex-start}
+.jrail .s{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;color:#5f7186;text-align:center;line-height:1.3;min-width:0}
+.jrail .s i{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.jrail .s i svg{width:14px;height:14px;display:block}
+.jrail .s.on i{background:var(--grad);box-shadow:none}
+.jrail .s.cur i{background:#fff;border:3px solid #16a3b0;box-shadow:none}
+.jrail .s b{color:var(--ink);display:block}
+.jrail u{display:block;flex:1;height:3px;border-radius:2px;text-decoration:none;min-width:12px;background:#d7e2ec}
+.jrail u.on{background:linear-gradient(270deg,#0b7fc4,#2ccf96)}
+@media (max-width:760px){
+  .jrail .s,.chead .jrail .s{width:auto;max-width:76px;font-size:10.5px}
+  .jrail .s b{font-size:11.5px}
+  .jrail .s i{width:22px;height:22px}
+  .jrail .s i svg{width:12px;height:12px}
+  .jrail u{margin-top:10px}
+}
 </style>
 </head>
 <body>
