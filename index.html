@@ -1000,6 +1000,25 @@ body.authv .auth>p,body.authv .auth>.muted{text-align:center}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
 }
+
+/* ======================= סבב 36: בלי ריבועים כהים =======================
+   [רואי] "הכל עודכן חוץ מהריבוע הכהה הזה, והוא מופיע בכמה מקומות". מה שנבחר או מודגש (המונה הראשון בבית,
+   היום שנבחר, סינון פעיל, כרטיסים/טבלה) מסומן ברקע של אוויר ובמסגרת טורקיז, לא במילוי כהה. כפתורי הפעולה נשארים כהים. */
+.mtiles .dk,.mtiles button.dk{background:var(--wash);border-color:#9fd3e6}
+.mtiles .dk b{color:#0b7fc4}
+.mtiles .dk span{color:#2a3d52}
+.mstrip.days .on,body.dsk .mstrip.days .on{background:var(--wash);border-color:#16a3b0;color:#2a3d52;box-shadow:inset 0 0 0 1px #16a3b0}
+.mstrip.days .on b,body.dsk .mstrip.days .on b{color:#0b7fc4}
+.fchip.on,.mstrip .fchip.on,body.dsk .mstrip .fchip.on{background:var(--wash);border-color:#16a3b0;color:var(--ink);box-shadow:inset 0 0 0 1px #16a3b0}
+.fchip.on .n{background:#fff;color:#0b7fc4}
+.vtog button.on,body.dsk .vtog button.on{background:var(--wash);color:var(--ink);box-shadow:inset 0 0 0 1px #9fd3e6}
+.btn.dark[data-a="jday"]{background:var(--wash);border-color:#16a3b0;color:var(--ink)}
+@media (max-width:760px){
+  .mtiles .dk{background:var(--wash);border-color:#9fd3e6}
+  .mtiles .dk b{color:#0b7fc4}
+  .mtiles .dk span{color:#2a3d52}
+  .mfab.ext{background:var(--grad);box-shadow:0 8px 20px rgba(11,127,196,.35)}
+}
 </style>
 </head>
 <body>
