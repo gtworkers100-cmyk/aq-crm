@@ -864,6 +864,142 @@ html.lock,html.lock body{overflow:hidden}
 .dhero .gi svg{width:21px;height:21px}
 .dhero .gi.zero{background:#eef3f7;color:#93a3b5}
 .dhero .g.warn .gi{background:var(--warm-soft);color:var(--warm)}
+
+/* ======================= סבב 35: השפה העיצובית בכל המערכת, ותנועה =======================
+   [רואי] "אוברהול מלא על כל המערכת לעיצוב החדש", ו"אנימציות של פתיחת כרטיס וסגירה, שזה יראה טבעי".
+   עקרונות התנועה: תגובה מיידית ללחיצה (פחות מ-100ms), כניסה 160 עד 240ms בהאטה (ease-out), יציאה מהירה יותר (120 עד 160ms),
+   תנועה קצרה (6 עד 12px) מהכיוון שממנו הדבר מגיע, בלי הקפצות. מי שביקש "הפחתת תנועה" במכשיר מקבל מעברים בלי תזוזה. */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1)}
+/* בסיס: רקע של אוויר, כרטיסים, שדות וכפתורים */
+html,body{background:var(--sky)}
+.card{border-color:var(--sline);border-radius:16px;box-shadow:0 1px 2px rgba(11,29,48,.04)}
+.in{border-color:var(--sline);border-radius:12px}
+.in:hover{border-color:#c9d8e4}
+.in:focus{border-color:#16a3b0;box-shadow:0 0 0 3px #dff3f1}
+.btn{border-radius:12px;border-color:var(--sline);box-shadow:none;transition:transform .12s var(--ease),background .15s,border-color .15s,box-shadow .15s}
+.btn:hover{border-color:#9fd3e6;background:#fff}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#16314d;border-color:#16314d}
+.btn.dark{background:var(--ink);border-color:var(--ink)}
+.choice input:checked+span{border-color:#16a3b0;background:var(--wash);box-shadow:inset 0 0 0 1px #16a3b0}
+.check input{accent-color:#16a3b0}
+.sw[aria-checked="true"] i{background:#16a3b0}
+.kpi .v{color:var(--ink)}
+.empty{border-color:var(--sline);background:#fff}
+.toast{background:var(--ink);border-radius:14px;border-inline-start:0;box-shadow:0 12px 32px rgba(11,29,48,.28)}
+.toast::before{content:'';width:8px;height:8px;border-radius:50%;background:#2ccf96;flex:none}
+.toast.err::before{background:#ff8a6b}
+.prog i{background:var(--grad)}
+.tabs button.on{border-bottom-color:#16a3b0}
+.tabs button.on .cnt{background:var(--wash);color:var(--ink)}
+.vtog{border-color:var(--sline)}
+.vtog button.on{background:var(--ink)}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* סרגל עליון בהיר (בטלפון ולפני כניסה). במחשב אחרי כניסה הוא תפריט הצד */
+.top{background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 1px 0 var(--sline);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand,button.brand{color:var(--ink)}
+.brand b{color:#16a3b0}
+button.brand:hover{background:var(--sky)}
+.nav button{color:#2a3d52}
+.nav button:hover{color:var(--ink);background:var(--sky)}
+.nav button.on{background:var(--wash);color:var(--ink)}
+.ubtn{border-color:var(--sline);color:var(--ink)}
+.ubtn:hover,.ubtn.on{background:var(--sky)}
+.av{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2.5px solid transparent;color:#2a3d52}
+.gsbtn{color:var(--ink)}
+.gq{border:1px solid var(--sline);background:#fff;color:var(--ink)}
+.gq::placeholder{color:#93a3b5}
+.gq:focus{outline:none;border-color:#16a3b0;box-shadow:0 0 0 3px #dff3f1;background:#fff}
+.vbanner{background:var(--warm-soft);border-bottom-color:#e6b89c;color:#5c2a0e}
+@media (max-width:760px){
+  .gs{background:#fff;border-bottom:1px solid var(--sline);box-shadow:0 10px 24px rgba(11,29,48,.08)}
+  .tback{color:var(--ink)}
+  .tback:active{background:var(--sky)}
+  .bottom{background:rgba(255,255,255,.96);border-top:1px solid var(--sline);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .bottom button.on{color:var(--ink)}
+  .bottom button.on .bi{background:var(--wash)}
+  .bottom button.on svg{color:#0b7fc4}
+  .mfab{background:var(--grad);box-shadow:0 8px 20px rgba(11,127,196,.35);border-radius:50%}
+  .mfab.ext{background:var(--ink);box-shadow:0 8px 20px rgba(11,29,48,.25)}
+  .cav,.cav.k1,.cav.k2,.cav.k3{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2.5px solid transparent;color:#2a3d52}
+  .mqa a,.mqa button{color:var(--ink)}
+  .mqa .c{background:var(--wash);color:#0b7fc4;box-shadow:inset 0 0 0 1px #d9e9f2}
+  .mtiles button{border-color:var(--sline);border-radius:16px}
+  .mtiles .dk{background:var(--ink);border-color:var(--ink)}
+  .mstrip.days .on{background:var(--ink);border-color:var(--ink)}
+  .mstrip.days .td{border-color:#16a3b0}
+  .msheet .srow .ic{background:#e7f1f8;color:#0b7fc4;border-radius:50%}
+  .tabs button.on{color:var(--ink);border-bottom-color:#16a3b0}
+  .chead .jrail{display:flex;margin:12px -4px 2px}
+  .chead .jrail .s{width:64px;font-size:10.5px}
+  #app .jrail{display:flex;margin:10px 0 4px}
+  .jrail .s{width:70px;font-size:11px}
+  .jrail .s b{font-size:11.5px}
+  .jrail .s i{width:22px;height:22px}
+  .jrail u{margin-top:10px}
+}
+/* מסכי הכניסה: כרטיס במרכז, רקע של אוויר עם טבעות */
+body.authv header.top{display:none}
+body.authv{background:var(--sky)}
+body.authv::before{content:'';position:fixed;inset:0;background:radial-gradient(900px 520px at 85% -10%,#e3f1fa 0,transparent 60%),radial-gradient(700px 480px at 0% 110%,#e4f6ef 0,transparent 60%);pointer-events:none;z-index:-1}
+body.authv::after{content:'';position:fixed;width:420px;height:420px;left:-140px;top:-160px;border-radius:50%;border:2px solid rgba(22,163,176,.14);box-shadow:0 0 0 40px rgba(22,163,176,.04),0 0 0 90px rgba(11,127,196,.03);pointer-events:none;z-index:-1}
+body.authv main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+body.authv .auth{width:100%;max-width:440px;margin:0}
+body.authv .auth-brand{flex-direction:column;text-align:center;gap:10px;margin-bottom:18px}
+body.authv .auth-brand .mark{width:68px;height:68px}
+body.authv .auth-brand h1{font-size:24px;font-weight:800}
+body.authv .auth .card{border-radius:20px;padding:26px 24px;box-shadow:0 18px 48px rgba(11,29,48,.10);border-color:#e6eef4}
+body.authv .auth .btn.primary{min-height:54px;border-radius:14px;font-size:17px}
+body.authv .auth .check{border-color:var(--sline);border-radius:12px}
+body.authv .auth>p,body.authv .auth>.muted{text-align:center}
+/* ---------- תנועה ---------- */
+@keyframes aqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes aqFade{from{opacity:0}to{opacity:1}}
+@keyframes aqFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes aqPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes aqPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes aqDrop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes aqDropOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes aqUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes aqDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes aqSideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes aqSideOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-16px)}}
+@keyframes aqToast{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* מעבר מסך: התוכן נכנס בעדינות, בדירוג קצר בין החלקים */
+#app .ain{animation:aqIn .24s var(--ease) both}
+/* חלון קופץ: רקע שמתכהה, וחלון שעולה */
+.modal{animation:aqFade .18s ease-out both}
+.modal .box{animation:aqPop .22s var(--ease) both}
+.ghost-out.modal{animation:aqFadeOut .16s var(--ease-in) both}
+.ghost-out.modal .box{animation:aqPopOut .16s var(--ease-in) both}
+.msheet .sh{animation:aqUp .22s var(--ease) both}
+.ghost-out.msheet{animation:aqFadeOut .16s var(--ease-in) both}
+.ghost-out.msheet .sh{animation:aqDown .18s var(--ease-in) both}
+.toast{animation:aqToast .22s var(--ease) both}
+.gres{animation:aqDrop .14s var(--ease) both}
+.mbox,.nmenu{animation:aqDrop .16s var(--ease) both}
+.ghost-out{pointer-events:none !important}
+@media (min-width:761px){
+  body.dsk .msheet .sh{animation:aqDrop .18s var(--ease) both;transform-origin:top left}
+  body.dsk .ghost-out.msheet .sh{animation:aqDropOut .14s var(--ease-in) both}
+  body.dsk .cdr{animation:aqSideIn .22s var(--ease) both}
+  body.dsk .ghost-out.cdr{animation:aqSideOut .16s var(--ease-in) both}
+  body.dsk.cdopen main{transition:padding-left .22s var(--ease)}
+  body.dsk main{transition:padding-left .18s var(--ease)}
+  body.dsk #results .card.click{transition:border-color .15s,box-shadow .15s,transform .15s var(--ease)}
+  body.dsk #results .card.click:hover{transform:translateY(-1px)}
+  body.dsk .dtable tbody tr.sel td{background:#eaf4fb}
+}
+.jrail .s i{background:#fff;box-shadow:inset 0 0 0 2px #d7e2ec}
+.jrail .s.on i{box-shadow:none}
+.jrail .s.cur i{box-shadow:none}
+.jrail u{background:#d7e2ec}
+/* כפתורים וכרטיסים: תגובה מיידית ללחיצה */
+.card.click:active,.item:active,.srow:active{transform:scale(.995)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
@@ -3946,6 +4082,7 @@ function ctForm(k, type) {
       '<label class="check"><input type="checkbox" name="multi_site" value="1" data-i="ctCalc"' + (k.multi_site ? ' checked' : '') + '><span>ההתקנה בכמה מיקומים (מחירון "כמה מיקומים")</span></label>' +
       '<label class="check"><input type="checkbox" name="deposit_on" value="1" data-i="ctCalc"' + (String(k.deposit_months) === '0' ? '' : ' checked') + '><span><b>כולל פיקדון</b>: הלקוח משלם מראש כמה חודשי שכירות, והם מקוזזים מהחודשים האחרונים</span></label>' +
       '<div class="cols" id="ctDepBox"><label class="f"><span>מספר חודשי פיקדון</span><input class="in" type="number" min="1" max="12" name="deposit_months" data-i="ctCalcIn" value="' + esc(k.deposit_months && k.deposit_months !== '0' ? k.deposit_months : 3) + '"></label></div>' +
+      '<label class="check"><input type="checkbox" name="end_review" value="1"' + (k.end_review === 'on' ? ' checked' : '') + '><span><b>בדיקת הציוד בסוף התקופה</b>: סעיף שלפיו בסוף התקופה בודקים את הציוד, ואחרי הבדיקה מסכימים בכתב על שנה נוספת או על החלפה והסכם חדש</span></label>' +
       '<h3>נספח א\': שימוש ואיש קשר לתיאום</h3><div class="cols">' + inp('usage', 'השימוש המוסכם בציוד') + inp('contact_name', 'איש קשר לתיאום') + inp('contact_phone', 'טלפון איש הקשר', false, ' dir="ltr" type="tel"') +
       inp('contact_email', 'דוא"ל איש הקשר', false, ' dir="ltr" type="email"') + inp('perf_req', 'דרישות ביצועים או התאמה שהוסכמו (אם יש)') + '</div>') +
     '<h3>טבלת הציוד</h3>' +
@@ -3972,6 +4109,7 @@ function ctCollect(form) {
   else {
     o.term_months = f.term_months.value; o.start_date = f.start_date.value; o.multi_site = f.multi_site.checked;
     o.deposit_on = !!f.deposit_on.checked; o.deposit_months = f.deposit_on.checked ? f.deposit_months.value : '';
+    o.end_review = !!(f.end_review && f.end_review.checked);
     ['usage', 'perf_req', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { o[n] = f[n].value; });
   }
   return o;
@@ -7255,6 +7393,67 @@ VIEWS.home = function () {
     });
   });
 };
+
+
+/* ======================= סבב 35: תנועה, מסכי כניסה, וחלונית הלקוח גם מהטבלה =======================
+   מעבר בין מסכים: התוכן נכנס בעדינות רק כשעוברים מסך (לא ברענון של כל 5 שניות).
+   סגירה של חלון, גיליון, תפריט "חדש" וחלונית הלקוח: עותק שקוף נעלם בתנועה קצרה, והמסך עצמו מתעדכן מיד.
+   [רואי] "לחצתי על כרטיס... עברתי לטבלה, הכרטיס נשאר, ואז לחצתי על לקוח אחר וזה נכנס לדף המלא": במעבר בין
+   כרטיסים לטבלה החלונית נסגרת, וגם שורה בטבלה פותחת את החלונית. התנהגות אחת בשתי התצוגות. */
+function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function ghostOut(node, ms) {
+  if (!node || reduceMotion() || !node.isConnected) return;
+  var g = node.cloneNode(true);
+  g.removeAttribute('id');
+  Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+  g.classList.add('ghost-out'); g.setAttribute('aria-hidden', 'true'); g.removeAttribute('data-a');
+  Array.prototype.forEach.call(g.querySelectorAll('[data-a]'), function (x) { x.removeAttribute('data-a'); });
+  document.body.appendChild(g);
+  setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, ms || 190);
+}
+var CLOSE_MODAL35 = closeModal;
+closeModal = function () { ghostOut(document.querySelector('#modal .modal')); CLOSE_MODAL35(); };
+var CLOSE_SHEET35 = closeSheet;
+closeSheet = function () { ghostOut($('msheet')); CLOSE_SHEET35(); };
+var CD_CLOSE35 = cdClose;
+cdClose = function () { ghostOut($('cdrawer')); CD_CLOSE35(); };
+
+/* מעבר מסך ולשונית */
+var VKEY35 = '', TKEY35 = '';
+var RENDER35 = render;
+render = function () {
+  var key = S.view + '|' + (S.view === 'customer' ? S.cid : ''), tkey = key + '|' + (S.tab || '');
+  RENDER35();
+  document.body.classList.toggle('authv', AUTH_VIEWS.indexOf(S.view) >= 0);
+  var app = $('app');
+  if (!app) return;
+  /* האנימציה ניתנת רק לחלקים שנוצרו במעבר הזה. רענון אחר כך יוצר חלקים בלי אנימציה, ולכן אין הבהוב */
+  var mark = function (list) { Array.prototype.forEach.call(list, function (c, i) { c.classList.add('ain'); c.style.animationDelay = Math.min(i, 4) * 20 + 'ms'; }); };
+  if (key !== VKEY35) mark(app.children);
+  else if (tkey !== TKEY35) mark(app.querySelectorAll('.tabs ~ *'));
+  VKEY35 = key; TKEY35 = tkey;
+};
+
+/* חלונית הלקוח: גם משורה בטבלה, וסגירה במעבר בין כרטיסים לטבלה */
+var ACT_CUST35 = ACT.cust;
+ACT.cust = function (el, e) {
+  if (dsk() && S.view === 'customers' && el.tagName === 'TR' && el.closest('#results') && !(e && (e.ctrlKey || e.metaKey || e.shiftKey))) {
+    if (S.cdr === el.dataset.id && $('cdrawer')) { ACT.cdGo(el); return; }
+    cdOpen(el.dataset.id); markSel35(); return;
+  }
+  ACT_CUST35(el, e);
+};
+function markSel35() {
+  Array.prototype.forEach.call(document.querySelectorAll('#results .sel'), function (b) { b.classList.remove('sel'); });
+  if (S.cdr) Array.prototype.forEach.call(document.querySelectorAll('#results [data-a="cust"][data-id="' + S.cdr + '"]'), function (b) { b.classList.add('sel'); });
+}
+var DRAW_RESULTS35 = drawResults;
+drawResults = function () { DRAW_RESULTS35(); markSel35(); };
+var ACT_VMODE35 = ACT.vmode;
+ACT.vmode = function (el) { if (S.cdr) cdClose(); ACT_VMODE35(el); };
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && dsk() && S.view === 'customers' && e.target && e.target.tagName === 'TR' && e.target.closest('#results') && e.target.dataset.a === 'cust') { e.preventDefault(); ACT.cust(e.target, e); }
+});
 
 start();
 </script>
