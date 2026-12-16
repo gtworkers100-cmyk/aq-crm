@@ -56,17 +56,26 @@ function rpc(fn, args, done) {
 }
 function show(h) { $('app').innerHTML = h; window.scrollTo(0, 0); }
 function backBtn() { return '<a class="btn" id="back" href="' + BACK + '">חזרה להגדרות במערכת</a>'; }
-function fail(msg) { show('<h1>החיבור ל-OneDrive לא הושלם</h1><div class="err" role="alert">' + esc(msg) + '</div><p class="muted small">אפשר לחזור להגדרות וללחוץ שוב על "חיבור OneDrive של החברה". אם זה חוזר, כדאי לבדוק את פרטי האפליקציה לפי המדריך.</p>' + backBtn()); }
+function fail(msg) { show('<h1>החיבור ל-Microsoft לא הושלם</h1><div class="err" role="alert">' + esc(msg) + '</div><p class="muted small">אפשר לחזור להגדרות וללחוץ שוב על כפתור החיבור. אם זה חוזר, כדאי לבדוק את פרטי האפליקציה לפי המדריך.</p>' + backBtn()); }
 /* מוציאים את הפרמטרים מהכתובת, כדי שרענון או שיתוף של הכתובת לא ישתמשו בהם שוב */
 function clean() { try { history.replaceState(null, '', window.location.pathname); } catch (e) {} }
 function start() {
   var code = q('code'), state = q('state'), error = q('error');
   clean();
-  if (error) { fail(error === 'access_denied' ? 'הגישה לא אושרה ב-Microsoft, ולכן OneDrive לא חובר.' : 'Microsoft החזירה שגיאה: ' + (q('error_description') || error).slice(0, 200)); return; }
+  if (error) { fail(error === 'access_denied' ? 'הגישה לא אושרה ב-Microsoft, ולכן החיבור לא הושלם.' : 'Microsoft החזירה שגיאה: ' + (q('error_description') || error).slice(0, 200)); return; }
   if (!code || !state) { show('<h1>חיבור OneDrive של החברה</h1><div class="card"><p style="margin-top:0">הדף הזה משמש רק לחזרה מ-Microsoft. החיבור מתחיל בהגדרות במערכת, אצל מנהל מחובר.</p></div>' + backBtn()); return; }
   show('<h1>החיבור מושלם...</h1><div class="skel" role="status" aria-label="החיבור מושלם"></div>');
   rpc('odCallback', [code, state], function (r) {
     if (!r || !r.ok) return fail((r && r.message) || 'החיבור לא הושלם.');
+    /* סבב 28: חיבור תיבת המייל של החברה חוזר לאותו דף */
+    if (r.kind === 'mail') {
+      show('<div class="ok" role="status">תיבת המייל חוברה</div>' +
+        '<div class="card"><p style="margin-top:0">התיבה <b class="ltr">' + esc(r.email) + '</b> חוברה' + (r.name ? ' על ידי ' + esc(r.name) : '') + '.</p>' +
+        '<p class="small">מעכשיו המיילים של המערכת, כולל מייל לטכנאי בכל שיבוץ, יוצאים מהתיבה הזו. בהגדרות אפשר לשלוח מייל בדיקה.</p></div>' +
+        backBtn() + '<p class="muted small" style="text-align:center">החזרה להגדרות תתבצע אוטומטית בעוד כמה שניות.</p>');
+      setTimeout(function () { window.location.replace(BACK); }, 4000);
+      return;
+    }
     show('<div class="ok" role="status">OneDrive של החברה חובר</div>' +
       '<div class="card"><p style="margin-top:0">' + (r.email ? 'החשבון <b class="ltr">' + esc(r.email) + '</b> חובר' : 'החשבון חובר') + (r.name ? ' על ידי ' + esc(r.name) : '') + '.</p>' +
       '<p class="small">עותק של כל מסמך חדש של כל לקוח יישמר בתיקייה <b dir="ltr" style="white-space:nowrap">Apps/Air-Qualitee</b>, בתיקייה לכל לקוח ולכל סוג מסמך. את המסמכים הקיימים מעתיקים בלחיצה על "העתקת כל המסמכים הקיימים" בהגדרות.</p></div>' +

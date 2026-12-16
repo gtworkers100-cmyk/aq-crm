@@ -687,7 +687,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 27;
+var APP_VERSION = 28;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2409,11 +2409,12 @@ function jobAssetsHtml(siteId, only) {
   if (!list.length) return '<div class="muted small">לא רשומים מכשירים בסניף. הטכנאי יוכל להוסיף מכשירים במהלך העבודה.</div>';
   return list.map(function (a) { return '<label class="check"><input type="checkbox" name="asset_ids" value="' + esc(a.id) + '"' + (!only || only.indexOf(a.id) >= 0 ? ' checked' : '') + '><span>' + esc(assetLabel(a)) + ' ' + chip(a.status) + '</span></label>'; }).join('');
 }
-function showLink(jobId) {
+function showLink(jobId, mail) {
   var j = byId('Jobs', jobId), link = S.links[jobId], c = byId('Customers', j.customer_id), s = byId('Sites', j.site_id);
+  var tch = (S.techs || []).filter(function (x) { return x.id === j.technician_id; })[0] || {};
   var msg = j.technician_name + ', מצורף קישור למילוי דו"ח ה' + j.job_type + ' אצל ' + c.display_name + (s ? ', ' + s.site_name : '') + (j.scheduled_at ? ' (' + fmtDate(j.scheduled_at) + ')' : '') + ':\n' + link + (j.no_verify === 'כן' ? '' : '\nבכניסה מזינים את המייל שלך, ומקבלים קוד בן 6 ספרות.');
   var d = intlDigits(j.technician_phone);
-  openModal('<h2>הקישור לטכנאי נוצר</h2><p>הקישור בתוקף 14 ימים, ונסגר לאחר שליחת הדו"ח.</p>' +
+  openModal('<h2>הקישור לטכנאי נוצר</h2><p>הקישור בתוקף 14 ימים, ונסגר לאחר שליחת הדו"ח.</p>' + mailNote(mail, tch.email) +
     '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
     '<div class="f"><span class="lbl-s">ההודעה שתישלח בוואטסאפ</span><div class="mail-prev" id="waPrev">' + esc(msg) + '</div></div>' +
     '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
@@ -3222,6 +3223,33 @@ function odSettingsHtml() {
     '<div id="odErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת פרטי Microsoft</button></div></form></details></div>';
   return h;
 }
+/* ======================= סבב 28: מייל יוצא של המערכת (תיבה ב-Microsoft 365) ======================= */
+/* מוסתר עד המעבר לשליחה בלי משתמש מחובר (app-only), לפי הדרישות של מנהל ה-IT של Air-Qualitee */
+var MAIL_UI = false;
+function mailSettingsHtml() {
+  if (!S.perm.users || !MAIL_UI) return '';
+  var c = S.mailCfg;
+  if (!c) { if (!S.mailLoading) { S.mailLoading = true; api('mailConfig').then(function (r) { S.mailLoading = false; S.mailCfg = r; if (S.view === 'users') renderKeepScroll(); }).catch(function () { S.mailLoading = false; }); } return '<div class="skel" style="height:100px"></div>'; }
+  var st = c.on ? 'מחובר' : c.error ? 'דורש חיבור מחדש' : 'לא מחובר';
+  var h = '<div class="card soft odcard" id="mailcard"><div class="line"><h3>מייל יוצא של המערכת</h3>' + chip(st) + '</div>' +
+    '<p class="muted small" style="margin-top:0">כל המיילים של המערכת, כולל מייל לטכנאי בכל שיבוץ, יוצאים מתיבת החברה <bdi class="ltr"><b>' + esc(c.from) + '</b></bdi>. מחברים אותה פעם אחת: לוחצים "חיבור התיבה" ומתחברים ב-Microsoft עם התיבה עצמה. עד שהיא מחוברת, ואם יש תקלה, המיילים יוצאים מכתובת הגיבוי של המערכת.</p>';
+  if (!c.ready) h += '<div class="note-box">קודם צריך להזין את פרטי האפליקציה ב-Microsoft, בכרטיס "OneDrive של החברה" למעלה (פרטי האפליקציה ב-Microsoft). לאפליקציה צריך להוסיף את ההרשאה Mail.Send.</div>';
+  if (c.on) h += '<div class="meta">מחובר: <bdi class="ltr">' + esc(c.account) + '</bdi>' + (c.connected_at ? ' · מ-' + esc(fmtDate(String(c.connected_at).slice(0, 10))) : '') + '</div>';
+  if (c.error) h += '<div class="err-box" style="margin-top:8px">' + esc(c.error) + '</div>';
+  if (c.ready) h += '<div class="row end" style="margin-top:8px">' + (c.on ? '<button class="btn sm" data-a="mailTest">שליחת מייל בדיקה אליי</button><button class="btn danger sm" data-a="mailOff">ניתוק</button>' : '<button class="btn primary sm" data-a="mailConnect">' + (c.error ? 'חיבור מחדש' : 'חיבור התיבה') + '</button>') + '</div>';
+  h += '<details class="more"><summary>כתובת השולח</summary><form data-form="mailcfg" autocomplete="off">' +
+    '<label class="f" style="margin-top:10px"><span>תיבת החברה שממנה יוצאים המיילים</span><input class="in" name="from" type="email" dir="ltr" value="' + esc(c.from) + '" autocapitalize="none" spellcheck="false"></label>' +
+    '<p class="muted small">החלפת הכתובת מנתקת את התיבה הנוכחית, וצריך לחבר את החדשה.</p>' +
+    '<div id="mailErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת הכתובת</button></div></form></details></div>';
+  return h;
+}
+function mailNote(res, email) {
+  if (res === 'sent') return '<div class="ok-box">נשלח מייל לטכנאי' + (email ? ' (<bdi class="ltr">' + esc(email) + '</bdi>)' : '') + ' עם הקישור.</div>';
+  if (res === 'rest') return '<div class="note-box">שבת או חג: לא נשלח מייל. אפשר לשלוח את ההודעה בוואטסאפ.</div>';
+  if (res === 'none') return '<div class="note-box">לטכנאי לא רשומה כתובת מייל, ולכן לא נשלח מייל. אפשר לשלוח בוואטסאפ.</div>';
+  if (res) return '<div class="note-box">שליחת המייל לטכנאי נכשלה. אפשר לשלוח את ההודעה בוואטסאפ.</div>';
+  return '';
+}
 /* ======================= טכנאים (מנהל ומשרד) ======================= */
 function techs(active) { return (S.techs || []).filter(function (t) { return !active || t.active === 'כן'; }); }
 VIEWS.technicians = function () {
@@ -3412,11 +3440,11 @@ function bulkSubmit(form, err) {
     /* סבב 22: מעבר ללוח העבודות לפני ההודעות לטכנאים, כדי שהמעבר לא יסגור אותן (שיבוץ שנפתח מכרטיס לקוח) */
     var wasJobs = S.view === 'jobs';
     if (!wasJobs) go('jobs');
-    openModal('<h2>' + (r.jobs.length === 1 ? 'העבודה נוצרה' : r.jobs.length + ' עבודות נוצרו') + '</h2><p class="muted small" style="margin-top:-6px">שולחים לכל טכנאי את ההודעה שלו. הקישור קבוע: גם בפעם הבאה הוא יראה בו את כל העבודות הפתוחות שלו.</p>' +
+    openModal('<h2>' + (r.jobs.length === 1 ? 'העבודה נוצרה' : r.jobs.length + ' עבודות נוצרו') + '</h2><p class="muted small" style="margin-top:-6px">כל טכנאי עם מייל רשום מקבל מייל עם העבודות שלו. אפשר לשלוח גם בוואטסאפ. הקישור קבוע: גם בפעם הבאה הוא יראה בו את כל העבודות הפתוחות שלו.</p>' +
       Object.keys(by).map(function (tid) {
         var t = (S.techs || []).filter(function (x) { return x.id === tid; })[0] || { id: tid, full_name: '' };
         by[tid].sort(function (a, b) { return String(a.scheduled_at) < String(b.scheduled_at) ? -1 : 1; });
-        return portalModal(t, r.portals[tid], by[tid], day);
+        return mailNote((r.mail || {})[tid], t.email) + portalModal(t, r.portals[tid], by[tid], day);
       }).join('') + '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
     if (wasJobs) loadBoard(true);
   }).catch(function (x) { busy(false); err(errText(x)); });
@@ -3470,7 +3498,8 @@ function ctRow(l) {
     '<label class="f"><span>מכשיר <i>*</i></span><select class="in" name="c_prod" data-i="ctCalc"><option value="">בחירת מכשיר</option>' + (M.products || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === l.product_id ? ' selected' : '') + '>' + esc(p.name + (p.model && p.model !== p.name ? ' ' + p.model : '')) + '</option>'; }).join('') + '</select></label>' +
     '<label class="f"><span>כמות <i>*</i></span><input class="in" type="number" min="1" max="999" inputmode="numeric" name="c_qty" data-i="ctCalcIn" value="' + esc(l.qty || 1) + '"></label>' +
     '<label class="f"><span class="c-plbl">מחיר ליחידה (₪, לפני מע"מ) <i>*</i></span><input class="in" type="number" min="0" step="0.01" inputmode="decimal" name="c_price" data-i="ctPriceIn" value="' + esc(l.unit_price || '') + '"' + (l.unit_price ? ' data-touched="1"' : '') + '><small class="c-hint muted"></small></label>' +
-    '<label class="f"><span>תיאור השירות</span><input class="in" name="c_desc" value="' + esc(l.service_desc || '') + '" placeholder="השכרה, שירות ואחריות"></label></div>' +
+    '<label class="f"><span>תיאור השירות</span><input class="in" name="c_desc" value="' + esc(l.service_desc || '') + '" placeholder="השכרה, שירות ואחריות"></label>' +
+    '<label class="f ct-orig' + (S.ctDisc ? '' : ' hidden') + '"><span>מחיר מקורי לפני ההנחה (₪)</span><input class="in" type="number" min="0" step="0.01" inputmode="decimal" name="c_orig" data-i="ctCalcIn" value="' + esc(l.orig_price || '') + '"><small class="c-disc muted"></small></label></div>' +
     '<div class="row end"><button type="button" class="btn sm danger" data-a="ctDelRow">הסרת השורה</button></div></div>';
 }
 /* חוזה חדש: קודם בוחרים סוג (שכירות או רכישה), ואז נפתח הטופס המתאים */
@@ -3496,6 +3525,13 @@ function ctForm(k, type) {
     install_address: (multiOn ? '' : k.install_address) || [s0.street, s0.city].filter(Boolean).join(', ')
   };
   var lines = k.lines && k.lines.length ? k.lines : [{}];
+  /* סבב 28: הנחה מיוחדת (מחיר מקורי ליד המחיר בחוזה) */
+  var discL = lines.filter(function (l) { return Number(l.orig_price) > 0; })[0];
+  S.ctDisc = !!discL;
+  v.disc_via = discL ? (discL.disc_via || '') : 'אופיר מורד';
+  v.usage = k.usage || ''; v.perf_req = k.perf_req || '';
+  v.contact_name = k.id ? (k.contact_name || '') : (con.full_name || '');
+  v.contact_phone = k.id ? (k.contact_phone || '') : fmtPhone(con.phone || ''); v.contact_email = k.id ? (k.contact_email || '') : (con.email || '');
   var inp = function (n, label, req, attrs) { return '<label class="f"><span>' + label + (req ? ' <i>*</i>' : '') + '</span><input class="in" name="' + n + '" value="' + esc(v[n] || '') + '"' + (attrs || '') + '></label>'; };
   var who = sale ? 'הרוכש' : 'השוכר';
   openModal('<h2>' + (k.id ? 'עריכת ' : '') + (sale ? 'חוזה רכישה' : 'חוזה שכירות') + (k.id ? ' ' + esc(k.id) : ' חדש') + '</h2><p class="muted small" style="margin-top:-6px">ממלאים את הפרטים והטבלה, והלקוח מקבל קישור לחתימה.' + (k.status === 'נשלח ללקוח' ? ' <b>שמירה תבטל את הקישור שכבר נשלח.</b>' : '') + '</p>' +
@@ -3511,8 +3547,13 @@ function ctForm(k, type) {
       '<label class="f"><span>אחריות (חודשים)</span><input class="in" type="number" min="0" max="120" name="warranty_months" value="' + esc(k.warranty_months || 12) + '"></label></div>'
     : '<label class="f"><span>תקופת התקשרות</span><select class="in" name="term_months">' + (M.terms || [60, 36]).map(function (t) { return '<option value="' + t + '"' + (String(t) === String(k.term_months || M.terms[0]) ? ' selected' : '') + '>' + t + ' חודשים</option>'; }).join('') + '</select></label>' +
       '<label class="f"><span>תחילת התקופה</span><input class="in" type="date" name="start_date" value="' + esc(k.start_date || '') + '"><small class="muted">ריק: מיום התקנת הציוד</small></label></div>' +
-      '<label class="check"><input type="checkbox" name="multi_site" value="1" data-i="ctCalc"' + (k.multi_site ? ' checked' : '') + '><span>ההתקנה בכמה מיקומים (מחירון "כמה מיקומים")</span></label>') +
-    '<h3>טבלת הציוד</h3><div id="ctRows">' + lines.map(ctRow).join('') + '</div>' +
+      '<label class="check"><input type="checkbox" name="multi_site" value="1" data-i="ctCalc"' + (k.multi_site ? ' checked' : '') + '><span>ההתקנה בכמה מיקומים (מחירון "כמה מיקומים")</span></label>' +
+      '<h3>נספח א\': שימוש ואיש קשר לתיאום</h3><div class="cols">' + inp('usage', 'השימוש המוסכם בציוד') + inp('contact_name', 'איש קשר לתיאום') + inp('contact_phone', 'טלפון איש הקשר', false, ' dir="ltr" type="tel"') +
+      inp('contact_email', 'דוא"ל איש הקשר', false, ' dir="ltr" type="email"') + inp('perf_req', 'דרישות ביצועים או התאמה שהוסכמו (אם יש)') + '</div>') +
+    '<h3>טבלת הציוד</h3>' +
+    '<label class="check"><input type="checkbox" name="ct_disc" value="1" data-i="ctDisc"' + (S.ctDisc ? ' checked' : '') + '><span><b>הנחה מיוחדת</b>: ליד המחיר בחוזה יופיע בסוגריים המחיר המקורי</span></label>' +
+    '<div id="ctDiscBox" class="cols' + (S.ctDisc ? '' : ' hidden') + '">' + inp('disc_via', 'ההנחה דרך (שם)', false, ' data-i="ctCalcIn"') + '</div>' +
+    '<div id="ctRows">' + lines.map(ctRow).join('') + '</div>' +
     '<button type="button" class="btn" data-a="ctAddRow">' + ICON.plus + ' עוד מכשיר</button>' +
     '<div class="card soft" id="ctTotal" style="margin-top:12px"></div>' +
     '<div id="formErr"></div><div class="wiz-nav" style="flex-wrap:wrap"><button class="btn primary big" type="submit" data-send="1">שמירה ושליחה ללקוח</button><button class="btn big" type="submit">שמירה כטיוטה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
@@ -3522,13 +3563,18 @@ function ctCollect(form) {
   var f = form.elements, lines = [], sale = form.dataset.type === 'רכישה';
   Array.prototype.forEach.call(form.querySelectorAll('.ctrow'), function (r) {
     var q = function (n) { return r.querySelector('[name="' + n + '"]').value; };
-    lines.push({ product_id: q('c_prod'), model: sale ? 'קנייה' : 'ליסינג', qty: q('c_qty'), unit_price: q('c_price'), service_desc: q('c_desc') });
+    var ln = { product_id: q('c_prod'), model: sale ? 'קנייה' : 'ליסינג', qty: q('c_qty'), unit_price: q('c_price'), service_desc: q('c_desc') };
+    if (form.elements.ct_disc && form.elements.ct_disc.checked && String(q('c_orig')).trim()) { ln.orig_price = q('c_orig'); ln.disc_via = form.elements.disc_via.value.trim(); }
+    lines.push(ln);
   });
   var o = { customer_id: S.cid, ct_type: sale ? 'רכישה' : 'שכירות', site_id: f.site_id.value, lessee_name: f.lessee_name.value, lessee_tax_id: f.lessee_tax_id.value, lessee_address: f.lessee_address.value,
     lessee_phone: f.lessee_phone.value, lessee_email: f.lessee_email.value, install_address: f.install_address.value, lines: lines };
   if (f.ct_multi && f.ct_multi.checked) { o.site_ids = ctSelSites(); o.site_id = ''; o.install_address = ''; }
   if (sale) { o.payment_terms = f.payment_terms.value; o.warranty_months = f.warranty_months.value; }
-  else { o.term_months = Number(f.term_months.value); o.start_date = f.start_date.value; o.multi_site = f.multi_site.checked; }
+  else {
+    o.term_months = Number(f.term_months.value); o.start_date = f.start_date.value; o.multi_site = f.multi_site.checked;
+    ['usage', 'perf_req', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { o[n] = f[n].value; });
+  }
   return o;
 }
 /* מחיר ברירת מחדל מהמחירון (עד שמקלידים מחיר), סימון מחיר מתחת למחירון, וסיכום */
@@ -3546,6 +3592,9 @@ function ctCalc() {
     var pin = r.querySelector('[name="c_price"]'), hint = r.querySelector('.c-hint'), desc = r.querySelector('[name="c_desc"]');
     r.querySelector('.c-plbl').innerHTML = (model === 'קנייה' ? 'מחיר ליחידה, קנייה' : 'מחיר ליחידה לחודש') + ' (₪, לפני מע"מ) <i>*</i>';
     desc.placeholder = model === 'קנייה' ? 'רכישה, שירות ואחריות' : 'השכרה, שירות ואחריות';
+    var od = r.querySelector('.c-disc'), ov = Number(r.querySelector('[name="c_orig"]').value) || 0, pv = Number(pin.value) || 0, via = form.elements.disc_via ? form.elements.disc_via.value.trim() : '';
+    od.textContent = S.ctDisc && ov ? (ov > pv ? 'בחוזה: ' + ctMoney(pv) + ' ₪ (הנחה מיוחדת' + (via ? ' דרך ' + via : '') + ' מ-' + ctMoney(ov) + ' ₪)' : 'המחיר המקורי צריך להיות גבוה מהמחיר בחוזה.') : '';
+    od.className = 'c-disc ' + (S.ctDisc && ov && ov <= pv ? 'warn-t' : 'muted');
     if (!pid) { hint.textContent = ''; return; }
     var lp = ctListPrice(pid, model, model === 'ליסינג' ? qtyBy[pid] : q, multi);
     if (!pin.dataset.touched && lp) pin.value = lp;
@@ -3661,7 +3710,7 @@ VIEWS.users = function () {
     '<div class="cols"><label class="f"><span>פתיחת הכנה לטיפול (ימים לפני מועד הטיפול)</span><input class="in" name="prep_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.prep_days) + '"></label>' +
     '<label class="f"><span>תזכורת לשיבוץ טכנאי (ימים לפני מועד הטיפול)</span><input class="in" name="tech_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.tech_days) + '"></label></div>' +
     '<div class="row end"><button class="btn primary sm" type="submit">שמירת ההגדרות</button></div></form>' +
-    odSettingsHtml() + invitesHtml() +
+    odSettingsHtml() + mailSettingsHtml() + invitesHtml() +
     '<h2>ממתינים לאישור (' + pend.length + ')</h2>' + (pend.length ? '<div class="grid">' + pend.map(card).join('') + '</div>' : '<div class="card soft muted">אין משתמשים הממתינים לאישור.</div>') +
     '<h2>כל המשתמשים</h2><div class="grid">' + rest.map(card).join('') + '</div>';
 };
@@ -4110,6 +4159,20 @@ var ACT = {
     busy(true, 'מעבר ל-Microsoft...');
     api('odConnect', {}).then(function (r) { location.href = r.url; }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
+  mailConnect: function () {
+    busy(true, 'מעבר ל-Microsoft...');
+    api('mailConnect', {}).then(function (r) { location.href = r.url; }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  mailTest: function () {
+    busy(true, 'שליחת מייל בדיקה...');
+    api('mailTest', {}).then(function (r) { busy(false); toast('מייל בדיקה נשלח אל ' + r.to + '. בדקו שהשולח הוא ' + ((S.mailCfg && S.mailCfg.from) || 'תיבת החברה') + '.'); }).catch(function (e) { busy(false); S.mailCfg = null; renderKeepScroll(); toast(errText(e), true); });
+  },
+  mailOff: function () {
+    confirmBox({ title: 'ניתוק תיבת המייל', text: 'המיילים של המערכת יחזרו לצאת מכתובת הגיבוי, עד שמחברים את התיבה שוב. לאשר את הניתוק?', ok: 'ניתוק', danger: true, onOk: function () {
+      closeModal();
+      api('mailDisconnect', {}).then(function (r) { S.mailCfg = r; renderKeepScroll(); toast('התיבה נותקה.'); }).catch(function (e) { toast(errText(e), true); });
+    } });
+  },
   odCopyAll: function () {
     api('odCopyAll', {}).then(function (r) { S.odCfg = r; renderKeepScroll(); toast('ההעתקה של כל המסמכים הקיימים התחילה. היא רצה ברקע, ויכולה לקחת זמן.'); }).catch(function (e) { toast(errText(e), true); });
   },
@@ -4393,7 +4456,7 @@ document.addEventListener('submit', function (e) {
     var sendJob = function (fail) {
       busy(true, 'יצירת הקישור מתבצעת...');
       api('createJob', jobPay).then(function (r) {
-        busy(false); upsert('Jobs', r.job); if (r.prep) upsert('ServicePrep', r.prep); S.links[r.job.id] = r.link; S.hist = null; closeModal(); renderKeepScroll(); showLink(r.job.id);
+        busy(false); upsert('Jobs', r.job); if (r.prep) upsert('ServicePrep', r.prep); S.links[r.job.id] = r.link; S.hist = null; closeModal(); renderKeepScroll(); showLink(r.job.id, r.mail);
       }).catch(function (x) { busy(false); fail(errText(x)); });
     };
     if (nv) return confirmBox({ title: 'עבודה בלי אימות מייל', text: 'כל מי שיקבל את הקישור יוכל לפתוח את העבודה ולמלא את הדו"ח, בלי קוד. הפעולה נרשמת ביומן. לאשר עבודה בלי אימות?', ok: 'יצירת העבודה', danger: true,
@@ -4407,6 +4470,10 @@ document.addEventListener('submit', function (e) {
     busy(true);
     api('saveTiers', pay).then(function (r) { busy(false); S.tiers = S.tiers || {}; if (r.tiers) S.tiers[form.dataset.pid] = r.tiers; dismissModal(); toast('מדרגות המחיר נשמרו.'); renderKeepScroll(); })
       .catch(function (x) { busy(false); err(errText(x)); });
+  } else if (kind === 'mailcfg') {
+    var mc = formData(form);
+    api('mailConfigSave', { from: String(mc.from || '').trim() }).then(function (r) { S.mailCfg = r; toast('כתובת השולח נשמרה.'); renderKeepScroll(); })
+      .catch(function (x) { $('mailErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
   } else if (kind === 'odcfg') {
     var oc = formData(form);
     api('odConfigSave', { client_id: oc.client_id, client_secret: oc.client_secret, tenant: oc.tenant, secret_expires: oc.secret_expires }).then(function (r) { S.odCfg = r; toast('פרטי Microsoft נשמרו.'); renderKeepScroll(); })
@@ -4431,7 +4498,7 @@ document.addEventListener('submit', function (e) {
     var as = formData(form);
     if (!as.technician_id) return err('יש לבחור טכנאי.');
     busy(true);
-    api('jobAssign', { job_id: form.dataset.id, technician_id: as.technician_id }).then(function (r) { busy(false); upsert('Jobs', r.job); dismissModal(); toast('העבודה שויכה ל' + r.job.technician_name + '. הקישור הקיים עובד עם האימות של הטכנאי החדש.'); renderKeepScroll(); })
+    api('jobAssign', { job_id: form.dataset.id, technician_id: as.technician_id }).then(function (r) { busy(false); upsert('Jobs', r.job); dismissModal(); toast('העבודה שויכה ל' + r.job.technician_name + '. הקישור הקיים עובד עם האימות של הטכנאי החדש.' + (r.mail === 'sent' ? ' נשלח לו מייל עם הקישור הקבוע שלו.' : r.mail === 'rest' ? ' שבת או חג: לא נשלח מייל.' : '')); renderKeepScroll(); })
       .catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'convert') {
     convCollect();
@@ -4764,9 +4831,9 @@ function ctFillLines() {
   var keep = {};
   Array.prototype.forEach.call(document.querySelectorAll('#ctRows .ctrow'), function (r) {
     var pid = r.querySelector('[name="c_prod"]').value, pin = r.querySelector('[name="c_price"]');
-    if (pid && pin.dataset.touched) keep[pid] = { price: pin.value, desc: r.querySelector('[name="c_desc"]').value };
+    if (pid && pin.dataset.touched) keep[pid] = { price: pin.value, desc: r.querySelector('[name="c_desc"]').value, orig: r.querySelector('[name="c_orig"]').value };
   });
-  $('ctRows').innerHTML = order.map(function (pid) { return ctRow({ product_id: pid, qty: by[pid], unit_price: keep[pid] ? keep[pid].price : '', service_desc: keep[pid] ? keep[pid].desc : '' }); }).join('');
+  $('ctRows').innerHTML = order.map(function (pid) { return ctRow({ product_id: pid, qty: by[pid], unit_price: keep[pid] ? keep[pid].price : '', service_desc: keep[pid] ? keep[pid].desc : '', orig_price: keep[pid] ? keep[pid].orig : '' }); }).join('');
   var f = document.querySelector('form[data-form="ct"]');
   if (f && f.elements.multi_site) f.elements.multi_site.checked = ids.length > 1;
   ctCalc();
@@ -4881,6 +4948,12 @@ document.addEventListener('change', function (e) {
     ctSitesCount();
   }
   if (d.i === 'ctSiteChk') ctSitesCount();
+  if (d.i === 'ctDisc') {
+    S.ctDisc = el.checked;
+    $('ctDiscBox').classList.toggle('hidden', !el.checked);
+    Array.prototype.forEach.call(document.querySelectorAll('#ctRows .ct-orig'), function (x) { x.classList.toggle('hidden', !el.checked); });
+    ctCalc();
+  }
   if (d.i === 'ctSiteReg') Array.prototype.forEach.call(document.querySelectorAll('#ctSitesBox .ct-site'), function (lb) { lb.classList.toggle('hidden', !!el.value && lb.dataset.reg !== el.value); });
   if (d.i === 'rfReg') { S.rf = S.rf || {}; S.rf.region = el.value; S.roAll = false; renderKeepScroll(); }
   if (d.i === 'sfReg') { S.sf.region = el.value; S.sf.all = false; renderKeepScroll(); }
@@ -5810,7 +5883,9 @@ function shipForm(ids) {
 }
 function shipListDraw() {
   var box = $('shipList'); if (!box) return;
+  /* סבב 28: נתוני המלאי מתאפסים כשמשתמש אחר משנה מלאי בזמן שהחלון פתוח. טוענים מחדש ומציירים שוב */
   var K = S.stk;
+  if (!K) { loadStock().then(function () { if (S.stk) shipListDraw(); }); K = { units: [] }; }
   box.innerHTML = S.shipCodes.length ? S.shipCodes.map(function (c, i) {
     var u = K.units.filter(function (x) { return x.code === c; })[0];
     return '<div class="line urow" style="padding:6px 0"><span><bdi class="ltr"><b>' + esc(c) + '</b></bdi> · ' + esc(u ? u.product + ' · ' + (u.cid ? 'אצל לקוח' : u.where) + ' · ' + u.st : 'לא נמצא במלאי') + '</span><button type="button" class="btn sm danger" data-a="shipDel" data-i="' + i + '">הסרה</button></div>';
