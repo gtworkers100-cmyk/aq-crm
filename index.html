@@ -856,6 +856,14 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
   body.dsk.dnarrow .chero .chead{padding-left:0}
   body.dsk.dnarrow .chero .mqa{position:static;margin:12px 0 0;flex-wrap:wrap}
 }
+
+/* ======================= סבב 33: נעילת הדף מאחורי חלון, וסמלים במונים ======================= */
+html.lock,html.lock body{overflow:hidden}
+.modal,.msheet .sh{overscroll-behavior:contain}
+.dhero .gi{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#e7f1f8;color:#0b7fc4}
+.dhero .gi svg{width:21px;height:21px}
+.dhero .gi.zero{background:#eef3f7;color:#93a3b5}
+.dhero .g.warn .gi{background:var(--warm-soft);color:var(--warm)}
 </style>
 </head>
 <body>
@@ -7159,6 +7167,84 @@ render = function () {
   RENDER32();
   if (S.cdr && (S.view !== 'customers' || !dsk())) cdClose();
   else if (S.cdr) cdDraw();
+};
+
+
+/* ======================= סבב 33: תיקונים אחרי בדיקה של רואי =======================
+   1. [רואי] "מחקתי לקוח... הלקוח נמחק אבל החוזים נשארו". הרשימות בדפדפן לא התרעננו אחרי המחיקה. עכשיו כל מה ששייך ללקוח
+      יורד מיד מהדפדפן (חוזים, עבודות, מטמון), ובשרת החוזים נמחקים יחד עם הלקוח. חוזה שכבר לא קיים מרענן את הרשימה.
+   2. [רואי] "אני עדיין יכול לגלול במערכת מתחת לחלון הקופץ". כשחלון, גיליון או אישור פתוחים, הדף מאחור נעול.
+   3. [רואי] "העיגולים... הכל מלא". בדף הבית רק עבודות היום מוצגות כטבעת התקדמות (X מתוך Y הושלמו). שאר המונים הם סמל, לא טבעת. */
+function forgetCustomer(id) {
+  S.ctAll = null;
+  if (S.ct) delete S.ct[id];
+  CUST_ENTS.concat(['Customers']).forEach(function (e) { if (S.data[e]) S.data[e] = S.data[e].filter(function (x) { return x.customer_id !== id && !(e === 'Customers' && x.id === id); }); });
+  if (S.loaded) delete S.loaded[id];
+  if (S.fullCust) delete S.fullCust[id];
+  if (S.cdr === id) cdClose();
+  S.board = null;
+  try { var c = JSON.parse(load('aq_cust') || 'null'); if (c && c.list) { c.list = c.list.filter(function (y) { return y.cid !== id; }); store('aq_cust', JSON.stringify(c)); } } catch (e) {}
+}
+var ACT_DELCONFIRM33 = ACT.delConfirm;
+ACT.delConfirm = function (el) {
+  var k = el.dataset.k, id = el.dataset.id, code = String(($('delCode') || {}).value || '').replace(/\D/g, '');
+  if (code.length !== 6) { ACT_DELCONFIRM33(el); return; }
+  busy(true, 'המחיקה מתבצעת...');
+  api('deleteConfirm', { kind: k, id: id, code: code }).then(function (r) {
+    busy(false); closeModal();
+    if (k === 'customer') { forgetCustomer(id); toast('הלקוח נמחק, יחד עם החוזים והרשומות שלו. נשלחה הודעה למנהלים.'); go('customers'); }
+    else { S.ctAll = null; toast('החוזה נמחק. נשלחה הודעה למנהלים.'); if (S.view === 'customer') loadContracts(S.cid); else render(); }
+  }).catch(function (e) { busy(false); if ($('delErr')) $('delErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; else toast(errText(e), true); });
+};
+/* חוזה או לקוח שכבר לא קיימים (נמחקו במכשיר אחר, או רשימה ישנה): מרעננים את הרשימה במקום להיתקע */
+var API33 = api;
+api = function (action, data, noResume) {
+  return API33(action, data, noResume).catch(function (e) {
+    if (e && e.error === 'notfound' && ['archive', 'deleteRequest', 'deleteConfirm', 'contractSave', 'contractCancel', 'contractGet', 'contracts'].indexOf(action) >= 0) {
+      S.ctAll = null; S.ct = {};
+      setTimeout(function () { if (!modalOpen()) render(); }, 0);
+      e = Object.assign({}, e, { message: (e.message || 'הרשומה לא נמצאה.') + ' הרשימה עודכנה.' });
+    }
+    throw e;
+  });
+};
+
+/* ---------- נעילת הדף מאחורי חלון קופץ ---------- */
+function lockSync() {
+  var g = $('guard'), on = modalOpen() || !!$('msheet') || !!(g && g.innerHTML);
+  document.documentElement.classList.toggle('lock', on);
+}
+(function () {
+  try {
+    var mo = new MutationObserver(lockSync);
+    [$('modal'), $('guard')].forEach(function (n) { if (n) mo.observe(n, { childList: true }); });
+    mo.observe(document.body, { childList: true });
+  } catch (e) {}
+})();
+
+/* ---------- דף הבית: טבעת התקדמות רק לעבודות היום ---------- */
+var HICON = {
+  late: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  contracts: MICON.doc,
+  service30: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+};
+function progRing(done, total) {
+  var r = 18, c = 2 * Math.PI * r, f = total ? Math.min(1, done / total) : 0;
+  return '<svg viewBox="0 0 44 44" aria-hidden="true" style="transform:rotate(-90deg)"><defs><linearGradient id="rg33" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b7fc4"/><stop offset="1" stop-color="#2ccf96"/></linearGradient></defs>' +
+    '<circle cx="22" cy="22" r="18" fill="none" stroke="#e3edf4" stroke-width="4.5"/>' +
+    (f ? '<circle cx="22" cy="22" r="18" fill="none" stroke="url(#rg33)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/>' : '') + '</svg>';
+}
+var VIEW_HOME33 = VIEWS.home;
+VIEWS.home = function () {
+  var h = VIEW_HOME33();
+  if (S.perm.agent || !S.dash || h.indexOf('<section class="dhero">') < 0) return h;
+  var T = S.dash.todo || {}, jt = T.jobsToday || {}, open = jt.n || 0, done = jt.done || 0, tot = open + done;
+  return h.replace(/<div class="gg">[\s\S]*?<\/div><\/section>/, function (gg) {
+    return gg.replace(/<button type="button" class="g ([a-z]*)" data-a="mtile" data-v="([a-z0-9]+)"><svg[\s\S]*?<\/svg><span class="tx"><b>([^<]*)<\/b><span>([^<]*)<\/span><\/span><\/button>/g, function (m, cls, v, num, lb) {
+      if (v === 'jobs') return '<button type="button" class="g" data-a="mtile" data-v="jobs" aria-label="' + done + ' מתוך ' + tot + ' עבודות הושלמו היום">' + progRing(done, tot) + '<span class="tx"><b>' + (tot ? done + ' מתוך ' + tot : '0') + '</b><span>' + (tot ? 'עבודות הושלמו היום' : 'עבודות היום') + '</span></span></button>';
+      return '<button type="button" class="g ' + cls + '" data-a="mtile" data-v="' + v + '"><span class="gi ' + (+num ? '' : 'zero') + '">' + (HICON[v] || '') + '</span><span class="tx"><b>' + num + '</b><span>' + lb + '</span></span></button>';
+    });
+  });
 };
 
 start();
