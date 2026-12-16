@@ -687,7 +687,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 28;
+var APP_VERSION = 29;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -3525,6 +3525,9 @@ function ctForm(k, type) {
     install_address: (multiOn ? '' : k.install_address) || [s0.street, s0.city].filter(Boolean).join(', ')
   };
   var lines = k.lines && k.lines.length ? k.lines : [{}];
+  /* סבב 28: הלקוח משלים את הפרטים בקישור (ברירת מחדל ללקוח שנפתח מ"חוזה חדש ← לקוח חדש") */
+  var fillOn = k.id ? k.fill_by_customer === 'כן' : !!S.ctNewFill;
+  S.ctNewFill = false;
   /* סבב 28: הנחה מיוחדת (מחיר מקורי ליד המחיר בחוזה) */
   var discL = lines.filter(function (l) { return Number(l.orig_price) > 0; })[0];
   S.ctDisc = !!discL;
@@ -3536,6 +3539,7 @@ function ctForm(k, type) {
   var who = sale ? 'הרוכש' : 'השוכר';
   openModal('<h2>' + (k.id ? 'עריכת ' : '') + (sale ? 'חוזה רכישה' : 'חוזה שכירות') + (k.id ? ' ' + esc(k.id) : ' חדש') + '</h2><p class="muted small" style="margin-top:-6px">ממלאים את הפרטים והטבלה, והלקוח מקבל קישור לחתימה.' + (k.status === 'נשלח ללקוח' ? ' <b>שמירה תבטל את הקישור שכבר נשלח.</b>' : '') + '</p>' +
     '<form data-form="ct" data-id="' + esc(k.id || '') + '" data-type="' + (sale ? 'רכישה' : 'שכירות') + '" autocomplete="off">' +
+    '<label class="check"><input type="checkbox" name="fill_by_customer" value="1"' + (fillOn ? ' checked' : '') + '><span><b>הלקוח ישלים את הפרטים בקישור</b>: מספיק למלא שם. לפני החתימה הלקוח ממלא ח.פ., כתובת, אתר התקנה ואיש קשר, והפרטים נכנסים לכרטיס הלקוח.</span></label>' +
     '<h3>פרטי ' + who + '</h3><div class="cols">' + inp('lessee_name', 'שם ' + who + ' (כמו ברשם)', true) + inp('lessee_tax_id', 'ח.פ. / ע.מ.', true, ' dir="ltr" inputmode="numeric"') +
     inp('lessee_address', 'כתובת', true) + inp('lessee_phone', 'טלפון', false, ' dir="ltr" type="tel"') + inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' dir="ltr" type="email"') + '</div>' +
     '<h3>' + (sale ? 'אתר ההתקנה ותנאים' : 'אתר ההתקנה ותקופה') + '</h3>' +
@@ -3567,7 +3571,7 @@ function ctCollect(form) {
     if (form.elements.ct_disc && form.elements.ct_disc.checked && String(q('c_orig')).trim()) { ln.orig_price = q('c_orig'); ln.disc_via = form.elements.disc_via.value.trim(); }
     lines.push(ln);
   });
-  var o = { customer_id: S.cid, ct_type: sale ? 'רכישה' : 'שכירות', site_id: f.site_id.value, lessee_name: f.lessee_name.value, lessee_tax_id: f.lessee_tax_id.value, lessee_address: f.lessee_address.value,
+  var o = { customer_id: S.cid, fill_by_customer: !!(f.fill_by_customer && f.fill_by_customer.checked), ct_type: sale ? 'רכישה' : 'שכירות', site_id: f.site_id.value, lessee_name: f.lessee_name.value, lessee_tax_id: f.lessee_tax_id.value, lessee_address: f.lessee_address.value,
     lessee_phone: f.lessee_phone.value, lessee_email: f.lessee_email.value, install_address: f.install_address.value, lines: lines };
   if (f.ct_multi && f.ct_multi.checked) { o.site_ids = ctSelSites(); o.site_id = ''; o.install_address = ''; }
   if (sale) { o.payment_terms = f.payment_terms.value; o.warranty_months = f.warranty_months.value; }
@@ -3655,8 +3659,12 @@ VIEWS.contracts = function () {
 };
 function ctPickForm() {
   var cs = rows('Customers').filter(function (c) { return c.status !== 'לא פעיל'; }).sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); });
-  openModal('<h2>חוזה חדש</h2><p class="muted small" style="margin-top:-6px">בוחרים לקוח, והחוזה נפתח עם הפרטים שלו. לקוח שעוד לא במערכת מוסיפים קודם ב"לקוח חדש".</p>' +
-    '<form data-form="ctPick"><label class="f"><span>לקוח</span><select class="in" name="cid" required><option value="">בחירת לקוח</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.display_name) + '</option>'; }).join('') + '</select></label>' +
+  openModal('<h2>חוזה חדש</h2><p class="muted small" style="margin-top:-6px">בוחרים לקוח, והחוזה נפתח עם הפרטים שלו. ללקוח שעוד לא במערכת: "לקוח חדש", והלקוח ישלים את הפרטים בקישור.</p>' +
+    '<form data-form="ctPick"><div class="segsel" role="group" aria-label="סוג הלקוח" style="margin-bottom:12px"><button type="button" class="on" data-a="ctPickMode" data-v="old">לקוח קיים</button><button type="button" data-a="ctPickMode" data-v="new">לקוח חדש</button></div>' +
+    '<input type="hidden" name="mode" value="old"><div id="ctPickOld"><label class="f"><span>לקוח</span><select class="in" name="cid"><option value="">בחירת לקוח</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.display_name) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div id="ctPickNew" class="hidden"><div class="cols"><label class="f"><span>שם הלקוח <i>*</i></span><input class="in" name="n_name" maxlength="120"></label>' +
+    '<label class="f"><span>טלפון</span><input class="in" name="n_phone" type="tel" dir="ltr"></label><label class="f"><span>דוא"ל</span><input class="in" name="n_email" type="email" dir="ltr"></label></div>' +
+    '<p class="muted small">נפתח כרטיס לקוח עם הפרטים האלה. בחוזה מסומן "הלקוח ישלים את הפרטים", והפרטים שהלקוח ממלא בקישור נכנסים לכרטיס בחתימה.</p></div>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">המשך</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
 }
 
@@ -3927,6 +3935,12 @@ var ACT = {
   ctNew: function () { ctForm(null); },
   ctType: function (el) { closeModal(); ctForm(null, el.dataset.v); },
   ctPick: function () { ctPickForm(); },
+  ctPickMode: function (el) {
+    var f = el.closest('form'), nw = el.dataset.v === 'new';
+    f.elements.mode.value = nw ? 'new' : 'old';
+    Array.prototype.forEach.call(el.parentNode.children, function (b) { b.classList.toggle('on', b === el); });
+    $('ctPickOld').classList.toggle('hidden', nw); $('ctPickNew').classList.toggle('hidden', !nw);
+  },
   ctFilter: function (el) { S.ctf = el.dataset.v || ''; renderKeepScroll(); },
   ctEdit: function (el) { var d = S.ct[S.cid], k = d && d.contracts.filter(function (x) { return x.id === el.dataset.id; })[0]; if (k) ctForm(k); },
   ctAddRow: function () { $('ctRows').insertAdjacentHTML('beforeend', ctRow({})); ctCalc(); },
@@ -4425,6 +4439,30 @@ document.addEventListener('submit', function (e) {
       S.ctAll.maxDisc = r.maxDisc; S.ctAll.purchaseOk = r.purchaseOk; S.ctAll.rentOk = r.rentOk; if (S.ctMeta) { S.ctMeta.maxDisc = r.maxDisc; S.ctMeta.purchaseOk = r.purchaseOk; S.ctMeta.rentOk = r.rentOk; } S.ct = {}; toast('הגדרות החוזים נשמרו.'); renderKeepScroll();
     }).catch(function (x) { $('ctSetErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
   } else if (kind === 'ctPick') {
+    if (form.elements.mode.value === 'new') {
+      var nn = form.elements.n_name.value.trim(), np = form.elements.n_phone.value.trim(), ne = form.elements.n_email.value.trim();
+      if (nn.length < 2) return err('יש להזין את שם הלקוח.');
+      if (np && normPhone(np) === null) return err('מספר הטלפון אינו תקין.');
+      if (ne && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ne)) return err('כתובת הדוא"ל אינה תקינה.');
+      busy(true, 'פתיחת כרטיס לקוח...');
+      var mk = function (force) {
+        return api('createCustomer', { kind: 'regular', customer: { display_name: nn, main_phone: np, main_email: ne }, sites: [{}], force: !!force }).then(function (r) {
+          return boot(true).then(function () {
+            busy(false); closeModal(); S.ctAll = null; S.ctNewFill = true;
+            openCustomer(r.customer_id, 'docs');
+            var go3 = function () { if (S.cid === r.customer_id && byId('Customers', r.customer_id)) ctForm(null, 'שכירות'); };
+            var p1 = S.loading && S.loading[r.customer_id];
+            if (p1) p1.then(function () { setTimeout(go3, 50); }); else setTimeout(go3, 300);
+          });
+        }).catch(function (x) {
+          busy(false);
+          if (x && x.error === 'dup') { confirmBox({ title: 'ייתכן שהלקוח כבר קיים', text: errText(x) + ' לפתוח לקוח חדש בכל זאת?', ok: 'פתיחת לקוח חדש', onOk: function () { closeModal(); busy(true); mk(true); } }); return; }
+          toast(errText(x), true);
+        });
+      };
+      mk(false);
+      return;
+    }
     var pc = form.elements.cid.value;
     if (!pc) return err('יש לבחור לקוח.');
     closeModal(); S.ctAll = null;

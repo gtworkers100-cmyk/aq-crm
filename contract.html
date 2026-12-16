@@ -135,12 +135,31 @@ function start() {
   rpc('contractLoad', [TOKEN], function (r) {
     if (r && r.error === 'signed') { fail(r.message, 'ההסכם כבר נחתם'); return; }
     if (!r || !r.ok) { fail((r && r.message) || 'הקישור אינו בתוקף.'); return; }
-    C = r.contract; render();
+    C = r.contract; if (C.fill) renderFill(); else render();
   }, function () { fail('אין חיבור לאינטרנט. יש לנסות שנית בעוד מספר דקות.'); }, true);
+}
+/* סבב 28: הלקוח משלים את פרטי ההסכם לפני הקריאה והחתימה */
+function renderFill() {
+  var F = C.fields || {};
+  var inp = function (n, label, req, attrs) { return '<label class="f"><span>' + label + (req ? ' *' : '') + '</span><input class="in" name="' + n + '" value="' + esc(F[n] || '') + '"' + (attrs || '') + '></label>'; };
+  $('app').innerHTML = '<h1>פרטים להסכם</h1><p class="muted" style="margin-top:0">יש להשלים את הפרטים. הם ייכנסו להסכם, ובשלב הבא יוצג ההסכם המלא לקריאה ולחתימה.</p>' +
+    '<form id="ff" novalidate><div class="card"><h2>פרטי השוכר</h2>' +
+    inp('lessee_name', 'שם השוכר (כפי שרשום ברשם החברות או ברשות המסים)', true, ' autocomplete="organization"') +
+    inp('lessee_tax_id', 'ח.פ., ע.מ. או ת.ז.', true, ' inputmode="numeric" dir="ltr"') +
+    inp('lessee_address', 'כתובת (רחוב, מספר ועיר)', true, ' autocomplete="street-address"') +
+    inp('lessee_phone', 'טלפון', true, ' type="tel" dir="ltr" autocomplete="tel"') +
+    inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' type="email" dir="ltr" autocomplete="email"') +
+    '</div><div class="card"><h2>אתר ההתקנה</h2>' +
+    (C.multi ? '<p class="muted">אתרי ההתקנה מפורטים בנספח ב\' להסכם.</p>' : inp('install_address', 'כתובת אתר ההתקנה', true)) +
+    inp('usage', 'השימוש בציוד (למשל: ניטרול ריחות בחדר אשפה)') +
+    '<h2>איש קשר לתיאום ההתקנה</h2>' + inp('contact_name', 'שם') + inp('contact_phone', 'טלפון', false, ' type="tel" dir="ltr"') + inp('contact_email', 'דוא"ל', false, ' type="email" dir="ltr"') +
+    '<div id="err"></div><button type="submit" class="btn primary">המשך להסכם</button></div></form>';
+  window.scrollTo(0, 0);
 }
 function render() {
   /* ה-HTML של ההסכם נבנה בשרת, וכל ערך בו עבר escape שם */
   var h = '<h1>הסכם לחתימה</h1><p class="muted" style="margin-top:0">יש לקרוא את ההסכם ואת נספח א\' עד הסוף. החתימה בתחתית הדף.</p>' +
+    (C.can_edit ? '<button type="button" class="btn sm" id="editFill">עריכת הפרטים שמילאתי</button>' : '') +
     '<div class="doc">' + C.html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>') + '</div>' +
     '<form id="sf" novalidate><div class="card"><h2>חתימה</h2>' +
     '<label class="f"><span>שם מלא של החותם</span><input class="in" name="name" autocomplete="name" required></label>' +
@@ -151,6 +170,7 @@ function render() {
     '<div id="err"></div><button type="submit" class="btn primary">חתימה על ההסכם</button>' +
     '<p class="muted small" style="margin:6px 0 0">בסיום יישלח עותק חתום לדוא"ל ' + esc(C.lessee_email) + '.</p></div></form>';
   $('app').innerHTML = h;
+  if ($('editFill')) $('editFill').onclick = renderFill;
   initSig();
 }
 function initSig() {
@@ -172,11 +192,22 @@ function showErr(m) { $('err').innerHTML = '<div class="err">' + esc(m) + '</div
 document.addEventListener('submit', function (e) {
   e.preventDefault();
   var f = e.target;
+  if (f.id === 'ff') {
+    var d = {};
+    ['lessee_name', 'lessee_tax_id', 'lessee_address', 'lessee_phone', 'lessee_email', 'install_address', 'usage', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { if (f.elements[n]) d[n] = String(f.elements[n].value || '').replace(/^\s+|\s+$/g, ''); });
+    $('progText').textContent = 'הפרטים נשמרים...'; $('progress').className = 'progress';
+    rpc('contractFill', [TOKEN, d], function (r) {
+      $('progress').className = 'progress hidden';
+      if (!r || !r.ok) { showErr((r && r.message) || 'הפרטים לא נשמרו. יש לנסות שנית.'); return; }
+      C = r.contract; render(); window.scrollTo(0, 0);
+    }, function () { $('progress').className = 'progress hidden'; showErr('אין חיבור לאינטרנט. יש ללחוץ שנית על "המשך להסכם".'); }, false);
+    return;
+  }
   var name = String(f.elements.name.value || '').replace(/^\s+|\s+$/g, '');
   if (name.length < 2) { showErr('יש להזין את שם החותם.'); return; }
   if (!SIG.has) { showErr('יש לחתום בתיבת החתימה.'); return; }
   if (!f.elements.agree.checked) { showErr('יש לסמן שקראת ואישרת את ההסכם.'); return; }
-  $('progress').className = 'progress';
+  $('progText').textContent = 'החתימה נשלחת...'; $('progress').className = 'progress';
   rpc('contractSign', [TOKEN, { name: name, role: f.elements.role.value, id_number: f.elements.id_number.value, agree: true, signature: SIG.c.toDataURL('image/png') }], function (r) {
     $('progress').className = 'progress hidden';
     if (r && r.error === 'signed') { fail(r.message, 'ההסכם כבר נחתם'); return; }
