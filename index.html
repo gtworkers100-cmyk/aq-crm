@@ -1223,7 +1223,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 31;
+var APP_VERSION = 32;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1649,6 +1649,7 @@ function hChange(e) {
   H.expect = 0;
   hideGuard();
   closeMenu();
+  if ($('msheet')) closeSheet();
   if (modalOpen()) {
     if (formDirty()) {
       return guardLeave(function () { closeModal(); H.formSnap = null; hRestore(st); }, function () { hWrite(hState(true)); });
@@ -4106,7 +4107,7 @@ function ctForm(k, type) {
   var inp = function (n, label, req, attrs) { return '<label class="f"><span>' + label + (req ? ' <i>*</i>' : '') + '</span><input class="in" name="' + n + '" value="' + esc(v[n] || '') + '"' + (attrs || '') + '></label>'; };
   var who = sale ? 'הרוכש' : 'השוכר';
   openModal('<h2>' + (k.id ? 'עריכת ' : '') + (sale ? 'חוזה רכישה' : 'חוזה שכירות') + (k.id ? ' ' + esc(k.id) : ' חדש') + '</h2><p class="muted small" style="margin-top:-6px">ממלאים את הפרטים והטבלה, והלקוח מקבל קישור לחתימה.' + (k.status === 'נשלח ללקוח' ? ' <b>החוזה כבר נשלח: הקישור שנשלח ימשיך לעבוד, והלקוח יראה בו את הנוסח המעודכן.</b>' : '') + '</p>' +
-    '<form data-form="ct" data-id="' + esc(k.id || '') + '" data-type="' + (sale ? 'רכישה' : 'שכירות') + '" autocomplete="off">' +
+    '<form data-form="ct" data-id="' + esc(k.id || '') + '" data-base="' + esc(k.id ? k.rev || '' : '') + '" data-type="' + (sale ? 'רכישה' : 'שכירות') + '" autocomplete="off">' +
     '<label class="check"><input type="checkbox" name="fill_by_customer" value="1"' + (fillOn ? ' checked' : '') + '><span><b>הלקוח ישלים את הפרטים בקישור</b>: מספיק למלא שם. לפני החתימה הלקוח ממלא ח.פ., כתובת, אתר התקנה ואיש קשר, והפרטים נכנסים לכרטיס הלקוח.</span></label>' +
     '<h3>פרטי ' + who + '</h3><div class="cols">' + inp('lessee_name', 'שם ' + who + ' (כמו ברשם)', true) + inp('lessee_tax_id', 'ח.פ. / ע.מ.', true, ' dir="ltr" inputmode="numeric"') +
     inp('lessee_address', 'כתובת', true) + inp('lessee_phone', 'טלפון', false, ' dir="ltr" type="tel"') + inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' dir="ltr" type="email"') + '</div>' +
@@ -4989,9 +4990,10 @@ document.addEventListener('keydown', function (e) {
   /* Enter בתיבת חיפוש הכתובת מחפש, ולא מעביר לשלב הבא */
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.gq !== undefined) { e.preventDefault(); ACT.geoSearch({ dataset: { i: e.target.dataset.gq } }); return; }
   if (e.key !== 'Escape') return;
-  if (menuOpen()) { closeMenu(); $('ubtn').focus(); return; }
-  if ($('guard').innerHTML) return ACT.guardStay();
-  if (modalOpen()) leaveModal();
+  /* Escape אחד סוגר שכבה אחת בלבד (חלון, תפריט "חדש" או חלונית הלקוח): מי שטיפל מסמן את האירוע, והמאזינים שאחריו מדלגים */
+  if (menuOpen()) { e.aqEsc = 1; closeMenu(); $('ubtn').focus(); return; }
+  if ($('guard').innerHTML) { e.aqEsc = 1; return ACT.guardStay(); }
+  if (modalOpen()) { e.aqEsc = 1; leaveModal(); }
 });
 document.addEventListener('submit', function (e) {
   var form = e.target, kind = form.dataset.form;
@@ -5109,14 +5111,19 @@ document.addEventListener('submit', function (e) {
     if (cd.lines.some(function (l) { return !l.product_id; })) return err('בכל שורה בטבלה יש לבחור מכשיר.');
     if (cd.site_ids && cd.site_ids.length < 2) return err('בחוזה של כמה סניפים בוחרים לפחות שני סניפים. לסניף אחד: מורידים את הסימון "כמה סניפים".');
     busy(true, sendIt ? 'החוזה נשמר ונשלח...' : 'החוזה נשמר...');
-    api('contractSave', { id: form.dataset.id || '', data: cd, send: sendIt, keep_link: keepIt }).then(function (r) {
+    api('contractSave', { id: form.dataset.id || '', base: form.dataset.base || '', data: cd, send: sendIt, keep_link: keepIt }).then(function (r) {
       busy(false);
       S.ctAll = null;
       if (r.kept) { closeModal(); toast('החוזה עודכן. הקישור שנשלח ממשיך לעבוד, והלקוח יראה את הנוסח המעודכן.'); loadContracts(S.cid); return; }
       if (keepIt) { closeModal(); toast('החוזה נשמר כטיוטה: מחיר מתחת למחירון דורש אישור מנהל, ולכן הקישור הקודם בוטל.', true); loadContracts(S.cid); return; }
       if (!sendIt) { closeModal(); toast('החוזה נשמר כטיוטה.'); loadContracts(S.cid); return; }
       ctAfter(r, S.cid);
-    }).catch(function (x) { busy(false); err(errText(x)); });
+    }).catch(function (x) {
+      busy(false);
+      /* החוזה השתנה מאז שהטופס נפתח: הרשימה נטענת מחדש, כדי שפתיחה חוזרת תציג את הנוסח העדכני */
+      if (x && x.error === 'stale') { S.ctAll = null; loadContracts(S.cid); }
+      err(errText(x));
+    });
   } else if (kind === 'bulk') {
     bulkSubmit(form, err);
   } else if (kind === 'job') {
@@ -6715,7 +6722,7 @@ document.addEventListener('keydown', function (e) {
       return;
     }
     if (e.key === 'Enter') { e.preventDefault(); if (opts[S.gsSel || 0]) ACT.gsGo(opts[S.gsSel || 0]); return; }
-    if (e.key === 'Escape') { e.preventDefault(); t.value = ''; gsClose(); t.blur(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.aqEsc = 1; t.value = ''; gsClose(); t.blur(); return; }
     return;
   }
   /* "/" פותח את החיפוש מכל מקום (לא בתוך שדה) */
@@ -6992,10 +6999,14 @@ function openSheet(title, items) {
   d.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="grab"></div><h3>' + esc(title) + '</h3>' +
     items.map(function (i) { return '<button type="button" class="srow" data-a="sheetGo" data-v="' + esc(i[0]) + '"><span class="ic">' + i[3] + '</span><span>' + esc(i[1]) + (i[2] ? '<small>' + esc(i[2]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
   document.body.appendChild(d);
+  /* הגיליון נרשם בהיסטוריה כמו חלון: כפתור החזרה בטלפון סוגר אותו ונשאר באותו מסך (בלי זה החזרה עברה מסך, והגיליון נשאר פתוח מעליו) */
+  var hc = hCur(); if (hc) hWrite(hState(true), !!hc.m);
   var b = d.querySelector('.srow'); if (b) b.focus();
 }
 function closeSheet() { var d = $('msheet'); if (d) d.parentNode.removeChild(d); }
-ACT.sheetBg = function (el, e) { if (!e || e.target === el) closeSheet(); };
+/* סגירה ביוזמת המשתמש (רקע, Escape, שינוי גודל): מוציאה גם את רישום הגיליון מההיסטוריה. בחירה בשורה אינה עוברת כאן, כי החלון או המסך שנפתח מחליף את הרישום */
+function sheetDismiss() { if (!$('msheet')) return; closeSheet(); hModalClosed(); }
+ACT.sheetBg = function (el, e) { if (!e || e.target === el) sheetDismiss(); };
 ACT.mfab = function () {
   if (S.view === 'jobs' && S.perm.jobs) { var b = document.querySelector('#app [data-a="bulkOpen"],#app [data-a="bulkNew"],#app [data-a="bulk"]'); if (b) { b.click(); return; } }
   var it = fabItems();
@@ -7012,8 +7023,8 @@ ACT.sheetGo = function (el) {
   if (v === 'jobNewHere') { var j = document.querySelector('#app [data-a="newJob"]'); if (j) { j.click(); return; } S.tab = 'docs'; render(); setTimeout(function () { var k = document.querySelector('#app [data-a="newJob"]'); if (k) k.click(); }, 60); return; }
   if (v.indexOf('addHere:') === 0) { var ent = v.slice(8); openForm(ent, null, { customer_id: S.cid }); }
 };
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('msheet')) closeSheet(); });
-window.addEventListener('resize', function () { if (!isMob()) closeSheet(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('msheet') && !e.aqEsc) { e.aqEsc = 1; sheetDismiss(); } });
+window.addEventListener('resize', function () { if (!isMob()) sheetDismiss(); });
 
 /* כרטיס לקוח בטלפון: פעולות מהירות (חיוג, וואטסאפ, ניווט, מייל) */
 var VIEW_CUSTOMER31 = VIEWS.customer;
@@ -7166,7 +7177,7 @@ function dnewItems() {
   return out;
 }
 ACT.dnew = function () {
-  if ($('msheet')) { closeSheet(); return; }
+  if ($('msheet')) { sheetDismiss(); return; }
   var it = dnewItems(); if (!it.length) return;
   var c = S.view === 'customer' ? byId('Customers', S.cid) : null;
   openSheet(c ? 'חדש ב' + c.display_name : 'יצירה חדשה', it);
@@ -7176,7 +7187,7 @@ document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key === 'k' || e.key === 'K') && $('gq') && !modalOpen() && !S.perm.agent) {
     e.preventDefault(); var g = $('gs'); if (g) { g.classList.add('open'); S.gsOpen = true; } $('gq').focus(); $('gq').select();
   }
-  if (e.key === 'Escape' && $('cdrawer') && !modalOpen() && !$('msheet')) cdClose();
+  if (e.key === 'Escape' && !e.aqEsc && $('cdrawer') && !modalOpen() && !$('msheet')) cdClose();
 });
 
 /* ---------- מסלול הלקוח: ניסיון, חוזה, התקנה, שירות. מנתונים קיימים בלבד ---------- */
