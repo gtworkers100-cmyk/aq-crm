@@ -4102,6 +4102,7 @@ function ctForm(k, type) {
       '<label class="check"><input type="checkbox" name="deposit_on" value="1" data-i="ctCalc"' + (String(k.deposit_months) === '0' ? '' : ' checked') + '><span><b>כולל פיקדון</b>: הלקוח משלם מראש כמה חודשי שכירות, והם מקוזזים מהחודשים האחרונים</span></label>' +
       '<div class="cols" id="ctDepBox"><label class="f"><span>מספר חודשי פיקדון</span><input class="in" type="number" min="1" max="12" name="deposit_months" data-i="ctCalcIn" value="' + esc(k.deposit_months && k.deposit_months !== '0' ? k.deposit_months : 3) + '"></label></div>' +
       '<label class="check"><input type="checkbox" name="end_review" value="1"' + (k.end_review === 'on' ? ' checked' : '') + '><span><b>בדיקת הציוד בסוף התקופה</b>: סעיף שלפיו בסוף התקופה בודקים את הציוד, ואחרי הבדיקה מסכימים בכתב על שנה נוספת או על החלפה והסכם חדש</span></label>' +
+      '<label class="check"><input type="checkbox" name="svc_prices" value="1"' + (k.svc_prices === 'on' ? ' checked' : '') + '><span><b>מחירון שירות בנספח SagolOdor</b>: ביקור טכנאי 500 ₪, החלפת מסננים 500 ₪, החלפת נורת UV 2,500 ₪. בלי הסימון: "יתומחרו בנפרד"</span></label>' +
       '<h3>נספח א\': שימוש ואיש קשר לתיאום</h3><div class="cols">' + inp('usage', 'השימוש המוסכם בציוד') + inp('contact_name', 'איש קשר לתיאום') + inp('contact_phone', 'טלפון איש הקשר', false, ' dir="ltr" type="tel"') +
       inp('contact_email', 'דוא"ל איש הקשר', false, ' dir="ltr" type="email"') + inp('perf_req', 'דרישות ביצועים או התאמה שהוסכמו (אם יש)') + '</div>') +
     '<h3>טבלת הציוד</h3>' +
@@ -4129,6 +4130,7 @@ function ctCollect(form) {
     o.term_months = f.term_months.value; o.start_date = f.start_date.value; o.multi_site = f.multi_site.checked;
     o.deposit_on = !!f.deposit_on.checked; o.deposit_months = f.deposit_on.checked ? f.deposit_months.value : '';
     o.end_review = !!(f.end_review && f.end_review.checked);
+    o.svc_prices = !!(f.svc_prices && f.svc_prices.checked);
     ['usage', 'perf_req', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { o[n] = f[n].value; });
   }
   return o;
