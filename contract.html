@@ -73,6 +73,12 @@ textarea.in{min-height:110px}
 .doc .ct table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
 .doc .ct th,.doc .ct td{border:1px solid #888;padding:5px 6px;text-align:right;vertical-align:top}
 .doc .ct th{background:#f2f2f2}
+/* סבב 29: בלי שבירת מילים באמצע בטבלאות, טבלת פרטים ברורה, וגלילה בתוך הטבלה כשהמסך צר */
+.doc .ct th,.doc .ct td{overflow-wrap:normal;word-break:normal}
+.doc .ct table{table-layout:auto}
+.doc .ct table.kvt th{width:40%;font-weight:700}
+.doc .ct .disc{font-size:13px;color:#333;margin-top:2px}
+.doc .ct .party2{margin:8px 0;line-height:1.7}
 .doc .ct .sigt td{border:0;width:50%;text-align:center}
 .doc .ct .sigimg{height:56px;max-width:180px;display:block;margin:0 auto}
 .doc .ct .line{border-top:1px solid #111;margin:2px 10px 4px}
@@ -160,7 +166,7 @@ function render() {
   /* ה-HTML של ההסכם נבנה בשרת, וכל ערך בו עבר escape שם */
   var h = '<h1>הסכם לחתימה</h1><p class="muted" style="margin-top:0">יש לקרוא את ההסכם ואת נספח א\' עד הסוף. החתימה בתחתית הדף.</p>' +
     (C.can_edit ? '<button type="button" class="btn sm" id="editFill">עריכת הפרטים שמילאתי</button>' : '') +
-    '<div class="doc">' + C.html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>') + '</div>' +
+    '<div class="doc">' + C.html.replace(/<table([^>]*)>/g, '<div class="tw"><table$1>').replace(/<\/table>/g, '</table></div>') + '</div>' +
     '<form id="sf" novalidate><div class="card"><h2>חתימה</h2>' +
     '<label class="f"><span>שם מלא של החותם</span><input class="in" name="name" autocomplete="name" required></label>' +
     '<label class="f"><span>תפקיד (רשות)</span><input class="in" name="role" autocomplete="organization-title"></label>' +
