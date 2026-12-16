@@ -653,6 +653,208 @@ details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--n
   .modal .box h2:first-child{position:sticky;top:0;background:#fff;margin:-16px -16px 8px;padding:14px 16px 10px;z-index:3;border-bottom:1px solid var(--line2);font-size:18px}
   .wiz-nav .btn.big{min-height:50px;font-size:16px}
 }
+
+/* ======================= סבב 32: שפה עיצובית של Air-Qualitee, ותצוגת מחשב לפי ההדמיה שאושרה =======================
+   [רואי] "אין את הייחודיות שלנו פה", ו"מדהים, אהבתי, רוץ על זה".
+   טבעת הלוגו (כחול-טורקיז) באווטרים ובסימון הנבחר, רקע בהיר של אוויר, צבעי מצב רכים עם נקודה (בלי אדום צועק).
+   במחשב: תפריט צד קבוע מימין, סרגל עליון עם חיפוש (Ctrl+K) וכפתור "חדש", כרטיסי לקוח עם מסלול הלקוח וחלונית צד.
+   אין פעולות חדשות: אותן פעולות, בסידור אחר. */
+:root{--grad:linear-gradient(135deg,#0b7fc4 0%,#16a3b0 55%,#2ccf96 100%);--wash:linear-gradient(120deg,#eaf4fb 0%,#eefaf5 100%);--warm:#a8481a;--warm-soft:#fcefe6;--sky:#f2f7fb;--sline:#e2eaf1;--sbw:232px}
+/* צבעי מצב רכים, בכל הגדלים */
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip.g::before,.chip.b::before,.chip.a::before,.chip.r::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;opacity:.9}
+.chip.r{background:var(--warm-soft);color:var(--warm)}
+.kpi.alert .v,.sumrow .warn b{color:var(--warm)}
+.jr,.cft,.dhero,.dbar,.cdr,.jrail,.chead>.cav,.jbar{display:none}
+@media (max-width:760px){
+  .mtiles .red b{color:var(--warm)}
+  .card.todo .when.chip{background:var(--warm-soft);color:var(--warm)}
+}
+@media (min-width:761px){
+  body.dsk{background:var(--sky)}
+  /* תפריט צד */
+  body.dsk header.top{position:fixed;top:0;bottom:0;right:0;width:var(--sbw);background:#fff;color:var(--ink);border-left:1px solid var(--sline);box-shadow:none;z-index:30;overflow-y:auto;overflow-x:hidden}
+  body.dsk .top-in{flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-width:none;min-height:100%;padding:16px 12px 12px;gap:2px;margin:0}
+  body.dsk .brand,body.dsk button.brand{color:var(--ink);justify-content:flex-start;padding:2px 8px 18px;margin:0;font-size:18px;min-height:0}
+  body.dsk button.brand:hover{background:none}
+  body.dsk .brand b{color:#16a3b0}
+  body.dsk .brand .mark{width:36px;height:36px}
+  body.dsk #syncBadge{align-self:flex-start;margin:0 8px 8px}
+  body.dsk .nav{flex-direction:column;flex-wrap:nowrap;margin:0;gap:2px}
+  body.dsk .nav button{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:12px;color:#2a3d52;font-size:15px;font-weight:500;text-align:right;position:relative;width:100%;background:none}
+  body.dsk .nav button svg{width:20px;height:20px;color:#5f7186;flex:none}
+  body.dsk .nav button:hover{background:var(--sky);color:var(--ink)}
+  body.dsk .nav button.on{background:var(--wash);color:var(--ink);font-weight:700}
+  body.dsk .nav button.on svg{color:#0b7fc4}
+  body.dsk .nav button.on::before{content:'';position:absolute;right:-12px;top:9px;bottom:9px;width:3px;border-radius:3px 0 0 3px;background:var(--grad)}
+  body.dsk .nav .nl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.dsk .nav .ncnt{font-size:12px;color:#5f7186;font-weight:500}
+  body.dsk .nav .ndot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--warm)}
+  body.dsk .nav .ndot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--warm)}
+  body.dsk .nav .nsep{height:1px;background:#eef3f7;margin:10px 6px}
+  body.dsk #ubtn{margin-top:auto;border:0;color:var(--ink);border-radius:12px;justify-content:flex-start;padding:8px;background:none;min-height:52px;width:100%;font-size:14px}
+  body.dsk #ubtn:hover,body.dsk #ubtn.on{background:var(--sky)}
+  body.dsk #ubtn .un{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.dsk #ubtn .av,body.dsk .mhead .av{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2.5px solid transparent;color:#2a3d52}
+  body.dsk .gsbtn,body.dsk .tback{display:none !important}
+  body.dsk .mbox{top:auto;bottom:72px;right:14px;left:auto}
+  body.dsk .vbanner{top:0;right:var(--sbw)}
+  /* סרגל עליון: חיפוש ו"חדש" */
+  body.dsk .dbar{display:flex;position:sticky;top:0;z-index:25;margin-right:var(--sbw);height:68px;align-items:center;gap:12px;padding:0 28px;background:rgba(242,247,251,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  body.dsk .dbar .gs{flex:0 1 440px;max-width:440px;margin:0 0 0 auto;display:block}
+  body.dsk .dbar .gq{height:42px;min-height:42px;border-radius:21px;border:1px solid var(--sline);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a3b5' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center/17px;color:var(--ink);padding:0 40px 0 70px;font-size:14.5px;box-shadow:0 1px 2px rgba(11,29,48,.04)}
+  body.dsk .dbar .gq::placeholder{color:#93a3b5}
+  body.dsk .dbar .gq:focus{outline:none;border-color:#16a3b0;box-shadow:0 0 0 3px #dff3f1}
+  body.dsk .dbar .gs .kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;border:1px solid var(--sline);border-radius:6px;padding:0 6px;color:#5f7186;direction:ltr;background:var(--sky);pointer-events:none}
+  body.dsk .dbar .gs:focus-within .kbd{display:none}
+  .gs .kbd{display:none}
+  body.dsk .dbar .gs .kbd{display:block}
+  body.dsk .dnew{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px 0 5px;border-radius:21px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:15px;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(11,29,48,.16);flex:none}
+  body.dsk .dnew:hover{background:#16314d}
+  body.dsk .dnew i{width:32px;height:32px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center}
+  body.dsk .dnew i svg{width:17px;height:17px;color:#fff}
+  body.dsk .dnew.hidden{display:none}
+  /* תפריט "חדש" (אותם פריטים כמו ה-"+" בטלפון) */
+  body.dsk .msheet{position:fixed;inset:0;z-index:60;background:transparent}
+  body.dsk .msheet .sh{position:fixed;top:62px;left:28px;width:340px;background:#fff;border:1px solid var(--sline);border-radius:16px;box-shadow:0 18px 48px rgba(11,29,48,.18);padding:8px 0;max-height:80vh;overflow:auto}
+  body.dsk .msheet .grab{display:none}
+  body.dsk .msheet h3{margin:4px 16px 6px;font-size:13px;color:#5f7186;font-weight:600}
+  body.dsk .msheet .srow{display:flex;align-items:center;gap:12px;width:100%;padding:0 14px;min-height:52px;border:0;background:none;text-align:right;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+  body.dsk .msheet .srow:hover,body.dsk .msheet .srow:focus-visible{background:var(--sky)}
+  body.dsk .msheet .srow .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e7f1f8;color:#0b7fc4;flex:none}
+  body.dsk .msheet .srow .ic svg{width:18px;height:18px}
+  body.dsk .msheet .srow small{display:block;font-size:12.5px;color:#5f7186}
+  /* אזור התוכן */
+  body.dsk main{margin-right:var(--sbw);max-width:none;padding:2px 28px 48px}
+  body.dsk h1{font-size:24px;font-weight:800;letter-spacing:-.2px}
+  body.dsk .card{border-color:var(--sline);border-radius:16px;box-shadow:0 1px 2px rgba(11,29,48,.04)}
+  body.dsk .card.click:hover{border-color:#9fd3e6;box-shadow:0 0 0 3px #e3f2fa}
+  body.dsk .kpi{border-color:var(--sline);border-radius:16px;box-shadow:none}
+  body.dsk .kpi:hover{border-color:#9fd3e6}
+  body.dsk .sumrow button{border-color:var(--sline);box-shadow:none;border-radius:14px}
+  body.dsk .tblwrap{border-color:var(--sline);border-radius:16px}
+  body.dsk .tabs button.on{border-bottom-color:#16a3b0}
+  body.dsk .vtog{border-radius:19px;padding:3px;gap:2px;border-color:var(--sline)}
+  body.dsk .vtog button{border-radius:16px;min-height:32px;padding:4px 14px}
+  body.dsk .vtog button+button{border-inline-start:0}
+  body.dsk .vtog button.on{background:var(--wash);color:var(--ink)}
+  body.dsk .back{border-color:var(--sline)}
+  body.dsk #app .ph button[data-v="wizard"]{display:none}
+  body.dsk .hnew{display:inline-flex}
+  body.dsk .mstrip{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+  body.dsk .mstrip .fchip{min-height:36px;border-radius:18px}
+  /* אווטר טבעת */
+  body.dsk .cav,.cav.ring{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;flex:none;font-weight:700;font-size:14px;color:#2a3d52;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2.5px solid transparent}
+  /* לקוחות: כרטיסים עם מסלול הלקוח */
+  body.dsk #results .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  body.dsk #results .grid>.card.click{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+  body.dsk #results .card.click.sel{border-color:#9fd3e6;box-shadow:0 0 0 3px #e3f2fa}
+  body.dsk .cbody{flex:1;min-width:0}
+  body.dsk .cbody .line{flex-wrap:nowrap;align-items:center}
+  body.dsk .cbody h3{margin:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.dsk .cbody .meta{font-size:13px}
+  body.dsk .jr{display:block;margin:12px 0 2px}
+  .jr .jd{display:flex;align-items:center}
+  .jr .jd i{width:10px;height:10px;border-radius:50%;background:#d7e2ec;flex:none}
+  .jr .jd i.on{background:var(--grad)}
+  .jr .jd u{flex:1;height:2px;background:#d7e2ec;text-decoration:none}
+  .jr .jd u.on{background:linear-gradient(90deg,#2ccf96,#0b7fc4)}
+  .jr .jl{display:flex;justify-content:space-between;font-size:10.5px;color:#93a3b5;margin:3px -4px 0}
+  .jr .jl .on{color:#2a3d52;font-weight:600}
+  body.dsk .cft{display:flex;gap:14px;margin-top:10px;padding-top:9px;border-top:1px solid #eef3f7;font-size:12.5px;color:#5f7186}
+  .cft b{color:var(--ink);font-weight:700}
+  /* חלונית לקוח בצד */
+  body.dsk .cdr{display:flex;flex-direction:column;position:fixed;top:76px;bottom:16px;left:28px;width:370px;background:#fff;border:1px solid var(--sline);border-radius:18px;box-shadow:0 18px 44px rgba(11,29,48,.14);z-index:24;overflow:hidden;animation:cdrIn .16s ease-out}
+  @keyframes cdrIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+  body.dsk.cdopen main{padding-left:418px}
+  .cdr .dh{padding:18px 18px 14px;background:var(--wash)}
+  .cdr .dhh{display:flex;align-items:center;gap:12px}
+  .cdr .dhh .cav{width:50px;height:50px;font-size:16px}
+  .cdr h2{margin:0;font-size:18px}
+  .cdr .dsub{font-size:12.5px;color:#5f7186;margin-top:2px}
+  .cdr .x{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;color:#5f7186;display:flex;align-items:center;justify-content:center;flex:none}
+  .cdr .x:hover{background:rgba(255,255,255,.7)}
+  .cdr .x svg{width:18px;height:18px}
+  .cdr .dqa{display:flex;gap:8px;margin-top:14px}
+  .cdr .dqa a{flex:1;height:58px;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#2a3d52;border:1px solid #d9e9f2;text-decoration:none}
+  .cdr .dqa a:hover{border-color:#16a3b0}
+  .cdr .dqa a.off{opacity:.4;pointer-events:none}
+  .cdr .dqa svg{width:19px;height:19px;color:#0b7fc4}
+  .cdr .dbody{flex:1;overflow:auto}
+  .cdr .dkv{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;font-size:13.5px;border-top:1px solid #eef3f7;align-items:center}
+  .cdr .dkv>span{color:#5f7186;flex:none}
+  .cdr .dkv>b{font-weight:600;text-align:left;min-width:0;overflow-wrap:anywhere}
+  .cdr .jr{display:block;margin:0;padding:12px 18px 14px;border-top:1px solid #eef3f7}
+  .cdr .dft{padding:14px 18px;display:flex;gap:8px;border-top:1px solid #eef3f7}
+  .cdr .dft .btn{flex:1}
+  .cdr .dft .btn.sm{flex:0 0 auto}
+  /* דף הבית: פתיח עם סיכום היום */
+  body.dsk .homeph{display:none}
+  body.dsk .dhero{display:flex;position:relative;align-items:center;gap:24px;border-radius:18px;background:var(--wash);border:1px solid #dcebf4;padding:20px 24px;margin:0 0 16px;overflow:hidden;flex-wrap:wrap}
+  .dhero::after{content:'';position:absolute;left:-70px;top:-150px;width:240px;height:240px;border-radius:50%;border:2px solid rgba(22,163,176,.16);box-shadow:0 0 0 28px rgba(22,163,176,.05),0 0 0 58px rgba(11,127,196,.04);pointer-events:none}
+  .dhero .ht{position:relative;min-width:0;flex:1 1 320px}
+  .dhero h1{margin:0;font-size:24px}
+  .dhero p{margin:4px 0 0;color:#5f7186;font-size:14.5px}
+  .dhero .gg{display:flex;gap:12px;position:relative;flex-wrap:wrap}
+  .dhero .g{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:8px 14px 8px 12px;cursor:pointer;font:inherit;color:inherit;text-align:right}
+  .dhero .g:hover{border-color:#9fd3e6;background:#fff}
+  .dhero .g svg{width:44px;height:44px;flex:none}
+  .dhero .g b{display:block;font-size:19px;line-height:1.1}
+  .dhero .g span{font-size:12px;color:#5f7186}
+  .dhero .g.warn b{color:var(--warm)}
+  body.dsk .card.todo h3 .badge{background:var(--sky);color:#2a3d52}
+  /* כרטיס לקוח: ראש הדף עם מסלול הלקוח */
+  body.dsk .chero{position:relative;background:#fff;border:1px solid var(--sline);border-radius:18px;padding:18px 22px 0;margin:0 0 16px;overflow:hidden}
+  body.dsk .chero::before{content:'';position:absolute;inset:0 0 auto 0;height:78px;background:var(--wash);pointer-events:none}
+  body.dsk .chero>*{position:relative}
+  body.dsk .chead{align-items:center;flex-wrap:nowrap;gap:14px;justify-content:flex-start}
+  body.dsk .chead>.cav{display:flex;width:58px;height:58px;font-size:18px}
+  body.dsk .chead>div:not(.row){flex:1;min-width:0}
+  body.dsk .chead h1{margin-bottom:4px}
+  body.dsk .chead>.row{display:none}
+  body.dsk .chero .mqa{display:flex;gap:8px;position:absolute;top:22px;left:22px;margin:0}
+  body.dsk .chero .mqa a{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--sline);background:#fff;color:#2a3d52;font-size:13.5px;font-weight:600;text-decoration:none}
+  body.dsk .chero .mqa a:hover{border-color:#16a3b0}
+  body.dsk .chero .mqa .c{display:flex}
+  body.dsk .chero .mqa .c svg{width:16px;height:16px;color:#0b7fc4}
+  body.dsk .chero .mqa .off{opacity:.4;pointer-events:none}
+  body.dsk .chero .chead{padding-left:420px}
+  body.dsk .jrail{display:flex;align-items:flex-start;margin:20px 0 4px;padding:0 4px}
+  .jrail .s{display:flex;flex-direction:column;align-items:center;gap:5px;width:116px;flex:none;font-size:12px;color:#5f7186;text-align:center}
+  .jrail .s i{width:26px;height:26px;border-radius:50%;background:#e6edf3;display:flex;align-items:center;justify-content:center;color:#fff}
+  .jrail .s i svg{width:14px;height:14px}
+  .jrail .s.on i{background:var(--grad)}
+  .jrail .s.cur i{background:#fff;border:3px solid #16a3b0}
+  .jrail .s b{color:var(--ink);font-size:12.5px}
+  .jrail u{flex:1;height:3px;margin-top:12px;background:#e6edf3;border-radius:2px;text-decoration:none;min-width:20px}
+  .jrail u.on{background:linear-gradient(270deg,#0b7fc4,#2ccf96)}
+  body.dsk .chero .sumrow{margin:14px 0 0}
+  body.dsk .chero .tabs{margin:14px -22px 0;padding:0 14px;border-top:1px solid #eef3f7;border-bottom:0}
+  /* עבודות: טור לכל טכנאי ופס ימים */
+  body.dsk .jlanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+  body.dsk .jlanes>.card{margin:0;padding:12px 12px 10px}
+  body.dsk .jlanes>.card .item{border-top:0;background:var(--sky);border-radius:12px;padding:9px 12px;margin-top:8px;min-height:0}
+  body.dsk .jlanes>.card .item:hover{background:#e9f2f8}
+  body.dsk .jbar{display:block;height:4px;border-radius:2px;background:#eef3f7;margin:6px 2px 2px;overflow:hidden}
+  .jbar i{display:block;height:100%;background:var(--grad);border-radius:2px}
+  body.dsk .mstrip.days{display:inline-flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 10px;vertical-align:middle}
+  body.dsk .mstrip.days button{width:50px;height:50px;border-radius:14px;border:1px solid var(--sline);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:11.5px;color:#5f7186;cursor:pointer;padding:0}
+  body.dsk .mstrip.days b{font-size:16px;color:var(--ink);line-height:1.1}
+  body.dsk .mstrip.days .on{background:var(--ink);border-color:var(--ink);color:#9fb2c6}
+  body.dsk .mstrip.days .on b{color:#fff}
+  body.dsk .mstrip.days .td{border-color:#16a3b0}
+  body.dsk .jdaybar{display:inline-flex;vertical-align:middle}
+  body.dsk .jdaybar [data-a="jday"]{display:none}
+  /* מסך בינוני: תפריט צד של סמלים בלבד */
+  body.dsk.dnarrow{--sbw:76px}
+  body.dsk.dnarrow .brand>span:not(.mark),body.dsk.dnarrow .nav .nl,body.dsk.dnarrow .nav .ncnt,body.dsk.dnarrow #ubtn .un,body.dsk.dnarrow #ubtn svg{display:none}
+  body.dsk.dnarrow .brand{justify-content:center;padding:2px 0 18px}
+  body.dsk.dnarrow .nav button{justify-content:center;padding:0}
+  body.dsk.dnarrow .nav .ndot{position:absolute;top:8px;left:12px;font-size:0}
+  body.dsk.dnarrow #ubtn{justify-content:center}
+  body.dsk.dnarrow .chero .chead{padding-left:0}
+  body.dsk.dnarrow .chero .mqa{position:static;margin:12px 0 0;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -836,7 +1038,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 30;
+var APP_VERSION = 31;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -6697,6 +6899,266 @@ VIEWS.jobs = function () {
   return h.slice(0, at) + strip + '<div class="jdaybar">' + h.slice(at, end) + '</div>' + h.slice(end);
 };
 ACT.jdaySet = function (el) { S.jday = el.dataset.d; S.board = null; renderKeepScroll(); };
+
+
+/* ======================= סבב 32: שפה עיצובית ותצוגת מחשב =======================
+   במחשב (מעל 760): תפריט צד קבוע, סרגל עליון עם חיפוש (Ctrl+K) ו"חדש", פתיח בדף הבית, כרטיסי לקוח עם מסלול
+   הלקוח וחלונית צד, ראש כרטיס לקוח עם המסלול, ועבודות בטור לכל טכנאי. בטלפון הפריסה לא משתנה. אין פעולות חדשות. */
+var DICON = {
+  home: MICON.home, customers: MICON.users, jobs: MICON.truck, contracts: MICON.doc,
+  stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+  products: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>',
+  'export': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+var DNAV_L = { home: 'דף הבית', customers: 'לקוחות', jobs: 'עבודות', contracts: 'חוזים', stock: 'מלאי', products: 'מוצרים', 'export': 'ייצוא' };
+function dsk() { return document.body.classList.contains('dsk'); }
+var RENDER_NAV32 = renderNav;
+renderNav = function () { RENDER_NAV32(); shell32(); };
+function shell32() {
+  var bt = $('bottom'), logged = !!S.me && !S.me.mustChange && bt && !bt.classList.contains('hidden');
+  var on = logged && !isMob();
+  document.body.classList.toggle('dsk', on);
+  document.body.classList.toggle('dnarrow', on && window.innerWidth < 1100);
+  var db = $('dbar'), gs = $('gs'), top = document.querySelector('.top-in');
+  if (!db) {
+    db = document.createElement('div');
+    db.id = 'dbar'; db.className = 'dbar';
+    db.innerHTML = '<button type="button" id="dnew" class="dnew" data-a="dnew" aria-haspopup="menu"><span>חדש</span><i>' + MICON.plus + '</i></button>';
+    document.body.insertBefore(db, $('app'));
+  }
+  if (gs && !gs.querySelector('.kbd')) gs.insertAdjacentHTML('beforeend', '<span class="kbd" aria-hidden="true">Ctrl K</span>');
+  if (!on) { if (gs && top && gs.parentNode !== top) top.insertBefore(gs, $('nav')); return; }
+  if (gs && gs.parentNode !== db) db.insertBefore(gs, db.firstChild);
+  $('dnew').classList.toggle('hidden', !dnewItems().length);
+  /* תפריט הצד: אותם מסכים שהמשתמש רואה היום (לפי ההרשאה), בלי "לקוח חדש" שעבר ל"חדש" */
+  var nav = $('nav'), vs = [];
+  Array.prototype.forEach.call(nav.querySelectorAll('button[data-v]'), function (b) { var v = b.dataset.v; if (v !== 'wizard' && vs.indexOf(v) < 0) vs.push(v); });
+  var ORD = ['home', 'customers', 'jobs', 'contracts', 'stock', 'products', 'export'];
+  vs.sort(function (a, b) { return (ORD.indexOf(a) + 1 || 99) - (ORD.indexOf(b) + 1 || 99); });
+  var cur = S.view === 'customer' ? (S.from === 'home' || S.from === 'list' ? 'home' : 'customers') : S.view === 'list' ? 'home' : S.view;
+  var D = S.dash || {}, T = D.todo || {}, W = D.work || {};
+  var extra = {
+    customers: '<span class="ncnt">' + rows('Customers').filter(function (c) { return !isArch(c); }).length + '</span>',
+    jobs: T.jobsLate && T.jobsLate.n ? '<span class="ndot" title="עבודות שהמועד שלהן עבר">' + T.jobsLate.n + '</span>' : '',
+    contracts: W.contractsOut && W.contractsOut.n ? '<span class="ncnt">' + W.contractsOut.n + '</span>' : ''
+  };
+  var h = '';
+  vs.forEach(function (v) {
+    if ((v === 'products' || v === 'export') && h.indexOf('nsep') < 0) h += '<div class="nsep" role="separator"></div>';
+    var lb = S.perm.agent && v === 'home' ? 'הלקוחות שלי' : DNAV_L[v] || v, o = cur === v;
+    h += '<button data-a="nav" data-v="' + v + '" class="' + (o ? 'on' : '') + '"' + (o ? ' aria-current="page"' : '') + ' title="' + esc(lb) + '">' + (DICON[v] || '') + '<span class="nl">' + esc(lb) + '</span>' + (S.perm.agent ? '' : extra[v] || '') + '</button>';
+  });
+  nav.innerHTML = h;
+}
+window.addEventListener('resize', function () {
+  var want = !!S.me && !isMob();
+  if (want !== dsk() || document.body.classList.contains('dnarrow') !== (want && window.innerWidth < 1100)) { if (want !== dsk()) cdClose(); renderNav(); mobAfter(); }
+});
+/* "חדש": אותם פריטים כמו ה-"+" בטלפון */
+function dnewItems() {
+  if (!S.me || !S.perm) return [];
+  if (S.view === 'customer' && S.cid && byId('Customers', S.cid)) { var it = fabItems(); if (it.length) return it; }
+  var out = [];
+  if (canEdit('Customers') && !S.perm.agent) out.push(['newCust', 'לקוח חדש', 'קבוע או ניסיון', MICON.person]);
+  if (S.perm.contracts) out.push(['newCt', 'חוזה חדש', 'ללקוח קיים או ללקוח חדש', MICON.doc]);
+  if (S.perm.jobs && !S.perm.agent) out.push(['newJobs', 'שיבוץ עבודות טכנאי', 'עבודה אחת או כמה', MICON.truck]);
+  return out;
+}
+ACT.dnew = function () {
+  if ($('msheet')) { closeSheet(); return; }
+  var it = dnewItems(); if (!it.length) return;
+  var c = S.view === 'customer' ? byId('Customers', S.cid) : null;
+  openSheet(c ? 'חדש ב' + c.display_name : 'יצירה חדשה', it);
+};
+/* Ctrl+K (גם במקלדת עברית) פותח את החיפוש מכל מסך */
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key === 'k' || e.key === 'K') && $('gq') && !modalOpen() && !S.perm.agent) {
+    e.preventDefault(); var g = $('gs'); if (g) { g.classList.add('open'); S.gsOpen = true; } $('gq').focus(); $('gq').select();
+  }
+  if (e.key === 'Escape' && $('cdrawer') && !modalOpen() && !$('msheet')) cdClose();
+});
+
+/* ---------- מסלול הלקוח: ניסיון, חוזה, התקנה, שירות. מנתונים קיימים בלבד ---------- */
+var JR_L = ['ניסיון', 'חוזה', 'התקנה', 'שירות'];
+function jrInfo(c) {
+  var j = +c.jr || 0, nsv = c.nsv || '', d = {};
+  if (S.loaded[c.id]) {
+    var aa = of('Assets', c.id).filter(function (a) { return a.status !== 'הוסר'; });
+    var inst = aa.filter(function (a) { return a.status === 'מותקן' || a.status === 'תקול' || (a.install_date && a.status !== 'ממתין להתקנה'); });
+    var cts = S.ct && S.ct[c.id] ? S.ct[c.id].contracts.filter(function (k) { return k.status === 'נחתם'; }) : [];
+    var cs = aa.map(function (a) { return a.contract_start; }).filter(Boolean).sort();
+    var ts = aa.map(function (a) { return a.trial_start; }).filter(Boolean).sort();
+    var j2 = inst.length && c.status === 'לקוח פעיל' ? 4 : inst.length ? 3 : cts.length || of('Agreements', c.id).length || cs.length ? 2 : c.status === 'ניסיון' || ts.length ? 1 : 0;
+    j = Math.max(j, j2);
+    nsv = inst.map(function (a) { return a.next_service_date; }).filter(Boolean).sort()[0] || '';
+    var sd = cts.map(function (k) { return String(k.signed_at || '').slice(0, 10); }).filter(Boolean).sort()[0] || cs[0] || '';
+    d = { 1: ts[0] ? 'מ-' + fmtDate(ts[0]) : c.status === 'ניסיון' ? 'בתהליך' : '', 2: sd ? (cts.length ? 'נחתם ' : 'מ-') + fmtDate(sd) : '',
+      3: inst.length ? inst.length + ' מכשירים' : aa.length ? aa.length + ' ממתינים' : '', 4: nsv ? 'הבא: ' + fmtDate(nsv) : '' };
+  }
+  return { j: j, nsv: nsv, d: d };
+}
+function jrMini(j) {
+  var dots = '', lb = '';
+  for (var i = 1; i <= 4; i++) {
+    dots += '<i class="' + (i <= j ? 'on' : '') + '"></i>' + (i < 4 ? '<u class="' + (i < j ? 'on' : '') + '"></u>' : '');
+    lb += '<span class="' + (i <= j ? 'on' : '') + '">' + JR_L[i - 1] + '</span>';
+  }
+  return '<div class="jr" aria-label="מסלול הלקוח: ' + (j ? JR_L[j - 1] : 'טרם התחיל') + '"><div class="jd" aria-hidden="true">' + dots + '</div><div class="jl" aria-hidden="true">' + lb + '</div></div>';
+}
+function jrRail(c) {
+  var x = jrInfo(c), j = x.j, h = '';
+  for (var i = 1; i <= 4; i++) {
+    var cls = i < j ? 'on' : i === j ? 'cur' : '';
+    h += '<div class="s ' + cls + '"><i>' + (i < j ? MICON.check : '') + '</i><b>' + JR_L[i - 1] + '</b>' + esc(x.d[i] || '') + '</div>' + (i < 4 ? '<u class="' + (i < j ? 'on' : '') + '"></u>' : '');
+  }
+  return '<div class="jrail" role="img" aria-label="מסלול הלקוח: ' + (j ? JR_L[j - 1] : 'טרם התחיל') + '">' + h + '</div>';
+}
+
+/* ---------- כרטיס לקוח ברשימה: מסלול וטיפול הבא ---------- */
+var CUSTCARD32 = custCard;
+custCard = function (c) {
+  var h = CUSTCARD32(c), x = jrInfo(c);
+  var add = jrMini(x.j) + '<div class="cft"><span>מכשירים <b>' + (+c.n_assets || 0) + '</b></span><span>טיפול הבא <b>' + (x.nsv ? esc(fmtDate(x.nsv)) : 'לא נקבע') + '</b></span></div>';
+  return h.replace(/<\/span><\/button>$/, add + '</span></button>');
+};
+var DRAW_RESULTS32 = drawResults;
+drawResults = function () {
+  DRAW_RESULTS32();
+  if (S.cdr) { var b = document.querySelector('#results .card.click[data-id="' + S.cdr + '"]'); if (b) b.classList.add('sel'); }
+};
+
+/* ---------- חלונית לקוח בצד (במחשב, ברשימת הלקוחות) ---------- */
+function custContact(c) {
+  var d = intlDigits(c.main_phone), mail = c.main_email || '', site = null;
+  if (S.loaded[c.id]) {
+    var ks = of('Contacts', c.id);
+    if (!d) { var k = ks.filter(function (x) { return intlDigits(x.phone); })[0]; if (k) d = intlDigits(k.phone); }
+    if (!mail) mail = (ks.filter(function (x) { return x.email; })[0] || {}).email || '';
+    site = of('Sites', c.id).filter(function (s) { return s.street || s.city; })[0];
+  }
+  var addr = site ? [site.street, site.city].filter(Boolean).join(', ') : [c.reg_street, c.reg_city].filter(Boolean).join(', ');
+  return { d: d, mail: mail, addr: addr };
+}
+function cdOpen(id) {
+  S.cdr = id;
+  cdDraw();
+  Array.prototype.forEach.call(document.querySelectorAll('#results .card.click.sel'), function (b) { b.classList.remove('sel'); });
+  var b = document.querySelector('#results .card.click[data-id="' + id + '"]'); if (b) b.classList.add('sel');
+  if (!S.loaded[id]) loadCustomer(id, true).then(function () { if (S.cdr === id) cdDraw(); }).catch(function () {});
+}
+function cdClose() {
+  S.cdr = null;
+  var d = $('cdrawer'); if (d) d.parentNode.removeChild(d);
+  document.body.classList.remove('cdopen');
+  Array.prototype.forEach.call(document.querySelectorAll('#results .card.click.sel'), function (b) { b.classList.remove('sel'); });
+}
+function cdDraw() {
+  var c = byId('Customers', S.cdr);
+  if (!c || !dsk() || S.view !== 'customers') { cdClose(); return; }
+  var d = $('cdrawer');
+  if (!d) { d = document.createElement('aside'); d.id = 'cdrawer'; d.className = 'cdr'; d.setAttribute('aria-label', 'פרטי לקוח'); document.body.appendChild(d); }
+  document.body.classList.add('cdopen');
+  var k = custContact(c), x = jrInfo(c), ld = !!S.loaded[c.id];
+  var a = function (href, ic, t, ext) { return '<a' + (href ? ' href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') : ' class="off" aria-disabled="true"') + '>' + ic + t + '</a>'; };
+  var kv = function (l, v) { return v === '' || v == null ? '' : '<div class="dkv"><span>' + esc(l) + '</span><b>' + v + '</b></div>'; };
+  var ks = ld ? of('Contacts', c.id) : [], k0 = ks.filter(function (z) { return z.is_primary === 'כן'; })[0] || ks[0];
+  var ns = +c.n_sites || 0;
+  d.innerHTML = '<div class="dh"><div class="dhh"><span class="cav">' + esc(initials(c.display_name)) + '</span><div style="min-width:0"><h2>' + esc(c.display_name) + '</h2><div class="dsub"><bdi>' + esc(c.id) + '</bdi>' + (c.city ? ' · ' + esc(c.city) : '') + '</div></div>' +
+    '<button type="button" class="x" data-a="cdClose" aria-label="סגירת החלונית">' + DICON.x + '</button></div>' +
+    '<div class="dqa">' + a(k.d ? 'tel:+' + k.d : '', MICON.phone, 'חיוג') + a(k.d ? 'https://wa.me/' + k.d : '', MICON.wa, 'וואטסאפ', true) +
+    a(k.addr ? 'https://waze.com/ul?q=' + encodeURIComponent(k.addr) + '&navigate=yes' : '', MICON.pin, 'ניווט', true) + a(k.mail ? 'mailto:' + k.mail : '', MICON.mail, 'מייל') + '</div></div>' +
+    '<div class="dbody">' + jrMini(x.j) +
+    kv('מצב', (isArch(c) ? chip('בארכיון') : chip(c.status || 'לא צוין שלב')) + ' ' + affTags(c)) +
+    (k0 ? kv('איש קשר', esc(k0.full_name || k0.name || '') + (k0.role ? ', ' + esc(k0.role) : '') + (k0.phone ? '<br><bdi class="muted small">' + esc(k0.phone) + '</bdi>' : '')) : '') +
+    kv('סניפים', ns + (c.city ? ' · ' + esc(c.city) : '')) +
+    kv('מכשירים', String(+c.n_assets || 0)) +
+    kv('טיפול הבא', x.nsv ? esc(fmtDate(x.nsv)) + ' <span class="muted small">(' + esc(whenText(x.nsv)) + ')</span>' : 'לא נקבע') +
+    kv('אחראי', c.owner ? esc(c.owner) : '') +
+    (ld ? '' : '<div class="dkv"><span class="muted small" role="status">פרטי הקשר נטענים...</span></div>') + '</div>' +
+    '<div class="dft"><button type="button" class="btn primary" data-a="cdGo" data-id="' + esc(c.id) + '">לכרטיס הלקוח</button><button type="button" class="btn sm" data-a="cdClose">סגירה</button></div>';
+}
+ACT.cdClose = function () { var id = S.cdr; cdClose(); var b = id && document.querySelector('#results .card.click[data-id="' + id + '"]'); if (b) b.focus(); };
+ACT.cdGo = function (el) { cdClose(); openCustomer(el.dataset.id); };
+var ACT_CUST32 = ACT.cust;
+ACT.cust = function (el, e) {
+  if (dsk() && S.view === 'customers' && el.classList.contains('card') && el.closest('#results') && !(e && (e.ctrlKey || e.metaKey || e.shiftKey))) {
+    if (S.cdr === el.dataset.id && $('cdrawer')) { ACT.cdGo(el); return; }
+    cdOpen(el.dataset.id); return;
+  }
+  if (S.cdr) cdClose();
+  ACT_CUST32(el, e);
+};
+document.addEventListener('dblclick', function (e) {
+  var el = e.target.closest && e.target.closest('#results .card.click[data-a="cust"]');
+  if (el && dsk() && S.view === 'customers') ACT.cdGo(el);
+});
+
+/* ---------- דף הבית במחשב: פתיח עם סיכום היום ---------- */
+function ringSvg(cls) {
+  return '<svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="rg32" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b7fc4"/><stop offset="1" stop-color="#2ccf96"/></linearGradient></defs>' +
+    '<circle cx="22" cy="22" r="18" fill="none" stroke="' + (cls === 'warn' ? '#a8481a' : cls === 'zero' ? '#dfe7ee' : 'url(#rg32)') + '" stroke-width="4.5"/></svg>';
+}
+var VIEW_HOME32 = VIEWS.home;
+VIEWS.home = function () {
+  var h = VIEW_HOME32();
+  if (S.perm.agent || !S.dash) return h;
+  var D = S.dash, K = D.kpi || {}, T = D.todo || {}, W = D.work || {};
+  var n = function (g) { return g && g.n ? g.n : 0; };
+  var late = (K.lateTasks || 0) + (K.lateService || 0) + n(T.jobsLate), hr = new Date().getHours();
+  var hi = hr < 5 ? 'לילה טוב' : hr < 12 ? 'בוקר טוב' : hr < 17 ? 'צהריים טובים' : hr < 21 ? 'ערב טוב' : 'לילה טוב';
+  var first = String(S.me.full_name || '').trim().split(/\s+/)[0] || '';
+  var parts = [];
+  if (S.perm.jobs) parts.push(n(T.jobsToday) ? n(T.jobsToday) + ' עבודות טכנאי היום' : 'אין עבודות טכנאי היום');
+  parts.push(late ? late + ' דברים באיחור' : 'אין דברים באיחור');
+  if (S.perm.contracts && n(W.contractsOut)) parts.push(n(W.contractsOut) + ' חוזים מחכים לחתימה');
+  var g = [];
+  if (S.perm.jobs) g.push(['', n(T.jobsToday), 'עבודות היום', 'jobs']);
+  g.push([late ? 'warn' : 'zero', late, 'באיחור', 'late']);
+  if (S.perm.contracts) g.push(['', n(W.contractsOut), 'חוזים לחתימה', 'contracts']);
+  g.push(['', K.service30 || 0, 'טיפולים ב-30 יום', 'service30']);
+  var hero = '<section class="dhero"><div class="ht"><h1>' + esc(hi) + (first ? ', ' + esc(first) : '') + '</h1><p>' + esc(fmtDate(S.today)) + ' · ' + esc(parts.join(' · ')) + '</p></div>' +
+    '<div class="gg">' + g.map(function (x) { var cls = x[0] || (x[1] ? '' : 'zero'); return '<button type="button" class="g ' + x[0] + '" data-a="mtile" data-v="' + x[3] + '">' + ringSvg(cls) + '<span class="tx"><b>' + x[1] + '</b><span>' + esc(x[2]) + '</span></span></button>'; }).join('') + '</div></section>';
+  h = h.replace('<div class="ph"><div><h1>לוח בקרה</h1>', '<div class="ph homeph"><div><h1>לוח בקרה</h1>');
+  var at = h.indexOf('<div class="mtiles">');
+  if (at < 0) at = h.indexOf('<div class="sbox">');
+  return at >= 0 ? h.slice(0, at) + hero + h.slice(at) : hero + h;
+};
+
+/* ---------- כרטיס לקוח: ראש הדף עם טבעת, פעולות מהירות ומסלול הלקוח ---------- */
+var VIEW_CUSTOMER32 = VIEWS.customer;
+VIEWS.customer = function () {
+  var h = VIEW_CUSTOMER32(), c = byId('Customers', S.cid);
+  if (!c || !S.loaded[S.cid]) return h;
+  var s = h.indexOf('<div class="line chead">'), t = h.indexOf('<div class="tabs"');
+  if (s < 0 || t < s) return h;
+  var te = h.indexOf('</div>', t) + 6, head = h.slice(s, te);
+  head = head.replace('<div class="line chead"><div><h1>', '<div class="line chead"><span class="cav" aria-hidden="true">' + esc(initials(c.display_name)) + '</span><div><h1>');
+  var at = head.indexOf('<div class="sumrow">');
+  head = at >= 0 ? head.slice(0, at) + jrRail(c) + head.slice(at) : head + jrRail(c);
+  return h.slice(0, s) + '<section class="chero">' + head + '</section>' + h.slice(te);
+};
+
+/* ---------- עבודות: טור לכל טכנאי, עם פס התקדמות ---------- */
+var VIEW_JOBS32 = VIEWS.jobs;
+VIEWS.jobs = function () {
+  var h = VIEW_JOBS32();
+  var at = h.lastIndexOf('<div class="grid"><div class="card"><div class="line"><h3>');
+  if (at < 0) return h;
+  var tail = h.slice(at).replace('<div class="grid">', '<div class="grid jlanes">').replace(/(<span class="muted small">(\d+) עבודות(?: · (\d+) הושלמו)?<\/span><\/div>)/g, function (m, all, tot, dn) {
+    var p = +tot ? Math.round(100 * (+dn || 0) / +tot) : 0;
+    return all + '<div class="jbar" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100" aria-label="הושלמו ' + p + ' אחוז"><i style="width:' + p + '%"></i></div>';
+  });
+  return h.slice(0, at) + tail;
+};
+
+/* ---------- סגירת החלונית במעבר מסך ---------- */
+var RENDER32 = render;
+render = function () {
+  RENDER32();
+  if (S.cdr && (S.view !== 'customers' || !dsk())) cdClose();
+  else if (S.cdr) cdDraw();
+};
 
 start();
 </script>
