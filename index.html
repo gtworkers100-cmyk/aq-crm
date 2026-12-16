@@ -200,7 +200,15 @@ label.f>span i{color:var(--red);font-style:normal}
 .in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 textarea.in{min-height:96px;resize:vertical}
 select.in{appearance:auto}
-.search{font-size:18px;min-height:56px;padding:12px 18px;border-color:#c5cfda;box-shadow:var(--shadow)}
+.search{font-size:16px;min-height:44px;padding:8px 16px;border-color:#c5cfda;box-shadow:var(--shadow);border-radius:22px}
+/* סבב 31: [רואי] "בר החיפוש ענק... האיקס למחיקה לא נוח". שדה צר יותר, וכפתור ניקוי משלנו עם שטח לחיצה של 44 */
+.sbox{position:relative;max-width:620px;margin:0 0 var(--s3)}
+.sbox .search{padding-left:48px;margin:0}
+.search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sclear{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.sclear:hover{background:var(--gray-soft);color:var(--ink)}
+.sclear svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.sclear.hidden{display:none}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 var(--s4)}
 details.more{margin:var(--s1) 0 var(--s4);border:1px solid var(--line);border-radius:12px;padding:0 var(--s4);background:var(--surface)}
 details.more summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--navy);min-height:44px}
@@ -1660,7 +1668,7 @@ function agentHome() {
   var q = String(S.q || '').trim().toLowerCase();
   if (q) list = list.filter(function (c) { return (c.display_name + ' ' + (c.city || '') + ' ' + c.id).toLowerCase().indexOf(q) >= 0; });
   return '<div class="ph"><div><h1>הלקוחות שלי</h1><div class="sub">' + esc(S.me.full_name) + ' · בוחרים לקוח ומכינים לו חוזה.</div></div><button class="btn primary" data-a="ctPick">' + ICON.plus + ' חוזה חדש</button></div>' +
-    '<input class="in search" id="q" data-i="agentQ" type="search" placeholder="חיפוש לקוח" aria-label="חיפוש לקוח" value="' + esc(S.q || '') + '" autocomplete="off">' +
+    '<div class="sbox"><input class="in search" id="q" data-i="agentQ" type="search" placeholder="חיפוש לקוח" aria-label="חיפוש לקוח" value="' + esc(S.q || '') + '" autocomplete="off"><button type="button" class="sclear' + (S.q ? '' : ' hidden') + '" data-a="qClear" aria-label="ניקוי החיפוש"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     (list.length ? '<div class="grid" style="margin-top:12px">' + list.map(function (c) { return '<button class="card click" data-a="cust" data-id="' + esc(c.id) + '" data-tab="docs"><div class="line"><h3>' + esc(c.display_name) + '</h3>' + chip(c.status) + '</div><div class="meta">' + esc(c.city || '') + ' · ' + esc(c.id) + '</div></button>'; }).join('') + '</div>'
       : '<div class="empty">' + (q ? 'אין לקוח בניסיון שמתאים לחיפוש.' : 'כרגע אין לקוחות בניסיון.') + '</div>');
 }
@@ -1670,7 +1678,7 @@ VIEWS.home = function () {
   var SEGN = { gilad: 'גלעד טל שיווק', argaman: 'ארגמן (אופיר)', aq: 'Air-Qualitee בלבד' };
   var h = '<div class="ph"><div><h1>לוח בקרה</h1><div class="sub">' + esc(S.me.full_name) + ' · ' + fmtDate(S.today) + '</div></div>' +
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
-    '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<div class="sbox"><input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off"><button type="button" class="sclear' + (S.q ? '' : ' hidden') + '" data-a="qClear" aria-label="ניקוי החיפוש"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<div id="results" class="results"></div>';
   h += sysBanner() + backupBanner();
   if (S.draftsN > 0 && canEdit('Customers')) h += '<div class="note-box row" style="justify-content:space-between"><span>' + (S.draftsN === 1 ? 'יש טיוטה שמורה של לקוח חדש.' : 'יש ' + S.draftsN + ' טיוטות שמורות של לקוח חדש.') + '</span><button class="btn sm dark" data-a="draftsGo">לטיוטות</button></div>';
@@ -1814,7 +1822,7 @@ VIEWS.customers = function () {
     (nArch || S.f.arch ? '<button class="fchip' + (S.f.arch ? ' on' : '') + '" data-a="qf" data-k="arch" aria-pressed="' + !!S.f.arch + '">ארכיון<span class="n">' + nArch + '</span></button>' : '');
   return backBar() + '<div class="ph"><div><h1>לקוחות</h1><div class="sub" id="count"></div></div>' +
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
-    '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<div class="sbox"><input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off"><button type="button" class="sclear' + (S.q ? '' : ' hidden') + '" data-a="qClear" aria-label="ניקוי החיפוש"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     filterBar('cust', custFilterSummary(), custFilterHtml(all, cnt, chips)) +
     '<div id="results"></div>';
 };
@@ -4080,6 +4088,7 @@ var ACT = {
     if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('הקישור הועתק.'); }, function () { toast('לא ניתן להעתיק אוטומטית.', true); });
     else toast('לא ניתן להעתיק אוטומטית.', true);
   },
+  qClear: function (el) { var i = el.parentNode.querySelector('input'); if (!i) return; i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); var q = $('q'); if (q) q.focus(); },
   checkAll: function () { S.f = { status: '', owner: '', dq: 'דורש בדיקה' }; S.q = ''; go('customers'); },
   tab: function (el) { S.tab = el.dataset.t; if (S.tab === 'history') S.hist = null; renderKeepScroll(); hRecord(); },
   close: function () { leaveModal(); },
@@ -4405,6 +4414,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
   var el = e.target;
   if (el.dataset.i === 'agentQ') { S.q = el.value; var cp = el.selectionStart; render(); var qi = $('q'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } return; }
+  if (el.classList && el.classList.contains('search')) { var sc = el.parentNode && el.parentNode.querySelector('.sclear'); if (sc) sc.classList.toggle('hidden', !el.value); }
   if (el.dataset.i === 'q') { S.q = el.value; drawResults(); clearTimeout(savePlace.t); savePlace.t = setTimeout(savePlace, 400); }
   if (el.dataset.ln !== undefined) { el.dataset.dirty = '1'; wizCollect(); wizPaint(); }
   else if (el.closest && el.closest('form[data-form="wiz"]')) { clearTimeout(saveWiz.t); saveWiz.t = setTimeout(wizCollect, 500); }
