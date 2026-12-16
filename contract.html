@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air-Qualitee: הסכם לחתימה</title>
 <link rel="icon" type="image/png" href="favicon.png?v=27">
+<!-- סבב 30: תצוגה מקדימה של הקישור (וואטסאפ, מייל) עם הלוגו של Air-Qualitee -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Air-Qualitee">
+<meta property="og:title" content="Air-Qualitee | הסכם לחתימה">
+<meta property="og:description" content="הסכם שכירות ציוד ושירות של Air-Qualitee, לעיון ולחתימה דיגיטלית.">
+<meta property="og:image" content="https://gtworkers100-cmyk.github.io/aq-crm/og-aq.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -148,17 +157,19 @@ function start() {
 function renderFill() {
   var F = C.fields || {};
   var inp = function (n, label, req, attrs) { return '<label class="f"><span>' + label + (req ? ' *' : '') + '</span><input class="in" name="' + n + '" value="' + esc(F[n] || '') + '"' + (attrs || '') + '></label>'; };
-  $('app').innerHTML = '<h1>פרטים להסכם</h1><p class="muted" style="margin-top:0">יש להשלים את הפרטים. הם ייכנסו להסכם, ובשלב הבא יוצג ההסכם המלא לקריאה ולחתימה.</p>' +
-    '<form id="ff" novalidate><div class="card"><h2>פרטי השוכר</h2>' +
-    inp('lessee_name', 'שם השוכר (כפי שרשום ברשם החברות או ברשות המסים)', true, ' autocomplete="organization"') +
-    inp('lessee_tax_id', 'ח.פ., ע.מ. או ת.ז.', true, ' inputmode="numeric" dir="ltr"') +
-    inp('lessee_address', 'כתובת (רחוב, מספר ועיר)', true, ' autocomplete="street-address"') +
-    inp('lessee_phone', 'טלפון', true, ' type="tel" dir="ltr" autocomplete="tel"') +
-    inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' type="email" dir="ltr" autocomplete="email"') +
+  /* סבב 30: הלקוח ממלא רק את הפרטים שלו. פרטי העסקה (ציוד, כמויות, מחירים, שימוש) כבר בהסכם */
+  $('app').innerHTML = '<h1>פרטים להסכם</h1><p class="muted" style="margin-top:0">יש להשלים את פרטי החברה. הם ייכנסו להסכם, ובשלב הבא יוצג ההסכם המלא לקריאה ולחתימה.</p>' +
+    '<form id="ff" novalidate><div class="card"><h2>פרטי החברה</h2>' +
+    inp('lessee_name', 'שם החברה או העסק (כפי שרשום ברשם החברות או ברשות המסים)', true, ' autocomplete="organization"') +
+    inp('lessee_tax_id', 'ח.פ., ע.מ. או ת.ז. (ספרות בלבד)', true, ' inputmode="numeric" dir="ltr"') +
+    inp('lessee_address', 'כתובת רשומה (רחוב, מספר ועיר)', true, ' autocomplete="street-address"') +
+    inp('lessee_phone', 'טלפון רשמי', true, ' type="tel" dir="ltr" autocomplete="tel"') +
+    inp('lessee_email', 'דוא"ל רשמי (אליו יישלח העותק החתום)', true, ' type="email" dir="ltr" autocomplete="email"') +
+    '</div><div class="card"><h2>ממלא הפרטים</h2>' +
+    inp('filler_name', 'שם מלא', true, ' autocomplete="name"') + inp('filler_role', 'תפקיד', false, ' autocomplete="organization-title"') +
     '</div><div class="card"><h2>אתר ההתקנה</h2>' +
     (C.multi ? '<p class="muted">אתרי ההתקנה מפורטים בנספח ב\' להסכם.</p>' : inp('install_address', 'כתובת אתר ההתקנה', true)) +
-    inp('usage', 'השימוש בציוד (למשל: ניטרול ריחות בחדר אשפה)') +
-    '<h2>איש קשר לתיאום ההתקנה</h2>' + inp('contact_name', 'שם') + inp('contact_phone', 'טלפון', false, ' type="tel" dir="ltr"') + inp('contact_email', 'דוא"ל', false, ' type="email" dir="ltr"') +
+    '<h2>איש קשר לתיאום ההתקנה (רשות)</h2>' + inp('contact_name', 'שם') + inp('contact_phone', 'טלפון', false, ' type="tel" dir="ltr"') + inp('contact_email', 'דוא"ל', false, ' type="email" dir="ltr"') +
     '<div id="err"></div><button type="submit" class="btn primary">המשך להסכם</button></div></form>';
   window.scrollTo(0, 0);
 }
@@ -177,6 +188,8 @@ function render() {
     '<p class="muted small" style="margin:6px 0 0">בסיום יישלח עותק חתום לדוא"ל ' + esc(C.lessee_email) + '.</p></div></form>';
   $('app').innerHTML = h;
   if ($('editFill')) $('editFill').onclick = renderFill;
+  var F = C.fields || {}, sf = $('sf');
+  if (F.filler_name && sf) { sf.elements.name.value = F.filler_name; if (F.filler_role) sf.elements.role.value = F.filler_role; }
   initSig();
 }
 function initSig() {
@@ -200,7 +213,7 @@ document.addEventListener('submit', function (e) {
   var f = e.target;
   if (f.id === 'ff') {
     var d = {};
-    ['lessee_name', 'lessee_tax_id', 'lessee_address', 'lessee_phone', 'lessee_email', 'install_address', 'usage', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { if (f.elements[n]) d[n] = String(f.elements[n].value || '').replace(/^\s+|\s+$/g, ''); });
+    ['lessee_name', 'lessee_tax_id', 'lessee_address', 'lessee_phone', 'lessee_email', 'filler_name', 'filler_role', 'install_address', 'contact_name', 'contact_phone', 'contact_email'].forEach(function (n) { if (f.elements[n]) d[n] = String(f.elements[n].value || '').replace(/^\s+|\s+$/g, ''); });
     $('progText').textContent = 'הפרטים נשמרים...'; $('progress').className = 'progress';
     rpc('contractFill', [TOKEN, d], function (r) {
       $('progress').className = 'progress hidden';

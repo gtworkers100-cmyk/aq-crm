@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air-Qualitee: ניהול לקוחות</title>
 <link rel="icon" type="image/png" href="favicon.png?v=27">
+<!-- סבב 30: תצוגה מקדימה של הקישור (וואטסאפ, מייל) עם הלוגו של Air-Qualitee -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Air-Qualitee">
+<meta property="og:title" content="Air-Qualitee | ניהול לקוחות">
+<meta property="og:description" content="מערכת ניהול הלקוחות של Air-Qualitee.">
+<meta property="og:image" content="https://gtworkers100-cmyk.github.io/aq-crm/og-aq.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <!-- חיבור מוקדם לשרת ה-API (כולל ההפניה ל-googleusercontent) ולגופנים. הגופן לא חוסם את הציור הראשון: עד שהוא נטען מוצג Arial. -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -687,7 +696,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 29;
+var APP_VERSION = 30;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1718,7 +1727,9 @@ function custSearchText(c) {
 }
 function filterCustomers() {
   var q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  var wantArch = S.view === 'customers' && !!S.f.arch;
   return rows('Customers').filter(function (c) {
+    if (isArch(c) !== wantArch) return false;
     if (S.view === 'customers') {
       if (S.f.status && c.status !== S.f.status) return false;
       if (S.f.owner && c.owner !== S.f.owner) return false;
@@ -1732,10 +1743,16 @@ function filterCustomers() {
 }
 function custCard(c) {
   var ns = +c.n_sites || 0, na = +c.n_assets || 0, city = c.city || '';
-  return '<button class="card click" data-a="cust" data-id="' + esc(c.id) + '"><div class="line"><h3>' + esc(c.display_name) + '</h3>' + chip(c.status || 'לא צוין שלב') + '</div>' +
+  return '<button class="card click" data-a="cust" data-id="' + esc(c.id) + '"><div class="line"><h3>' + esc(c.display_name) + '</h3>' + (isArch(c) ? chip('בארכיון') : chip(c.status || 'לא צוין שלב')) + '</div>' +
     '<div style="margin:2px 0 4px">' + affTags(c) + '</div>' +
     '<div class="meta"><bdi>' + esc(c.id) + '</bdi>' + (city ? ' · ' + esc(city) : '') + ' · ' + ns + ' ' + (ns === 1 ? 'סניף' : 'סניפים') + ' · ' + na + ' מכשירים' + (c.owner ? ' · אחראי: ' + esc(c.owner) : '') + '</div>' +
     (c.data_quality === 'דורש בדיקה' ? '<div style="margin-top:6px">' + chip('דורש בדיקה') + '</div>' : '') + '</button>';
+}
+/* סבב 30: לקוח בארכיון. רשומה מלאה (אחרי פתיחת כרטיס) קובעת לפי archived_at, רשימה מצומצמת לפי arch */
+function isArch(c) { return 'archived_at' in c ? !!c.archived_at : !!c.arch; }
+function custCountText(list) {
+  var nAll = rows('Customers').filter(function (c) { return !isArch(c); }).length;
+  return S.f.arch ? list.length + ' לקוחות בארכיון' : list.length === nAll ? list.length + ' לקוחות' : 'מוצגים ' + list.length + ' מתוך ' + nAll + ' לקוחות';
 }
 function drawResults() {
   var box = $('results');
@@ -1748,7 +1765,7 @@ function drawResults() {
     return;
   }
   var list = filterCustomers();
-  $('count').textContent = list.length === rows('Customers').length ? list.length + ' לקוחות' : 'מוצגים ' + list.length + ' מתוך ' + rows('Customers').length + ' לקוחות';
+  $('count').textContent = custCountText(list);
   box.innerHTML = list.length ? '<div class="grid">' + list.map(custCard).join('') + '</div>' : '<div class="empty">לא נמצאו לקוחות התואמים לחיפוש ולסינון.</div>';
 }
 function selectHtml(name, list, val, empty, attrs) {
@@ -1769,6 +1786,7 @@ function filterBar(key, summary, panel) {
 }
 function custFilterSummary() {
   var out = [];
+  if (S.f.arch) out.push('ארכיון');
   if (S.f.status) out.push(S.f.status);
   if (S.f.dq) out.push(S.f.dq);
   if (S.f.aff) AFF_F.forEach(function (x) { if (x[0] === S.f.aff) out.push('שייכות: ' + x[1]); });
@@ -1785,13 +1803,15 @@ function custFilterHtml(all, cnt, chips) {
     '<label class="f" style="max-width:360px"><span>אחראי</span>' + selectHtml('owner', S.lists.owner, S.f.owner, 'הכול', 'data-i="f"') + '</label>';
 }
 VIEWS.customers = function () {
-  var all = rows('Customers'), cnt = function (fn) { return all.filter(fn).length; };
-  var chips = '<button class="fchip' + (!S.f.status && !S.f.dq ? ' on' : '') + '" data-a="qf" data-k="all" aria-pressed="' + (!S.f.status && !S.f.dq) + '">הכול<span class="n">' + all.length + '</span></button>' +
+  var nArch = rows('Customers').filter(isArch).length;
+  var all = rows('Customers').filter(function (c) { return !isArch(c); }), cnt = function (fn) { return all.filter(fn).length; };
+  var chips = '<button class="fchip' + (!S.f.status && !S.f.dq && !S.f.arch ? ' on' : '') + '" data-a="qf" data-k="all" aria-pressed="' + (!S.f.status && !S.f.dq && !S.f.arch) + '">הכול<span class="n">' + all.length + '</span></button>' +
     (S.lists.customer_status || []).map(function (st) {
       var n = cnt(function (c) { return c.status === st; });
       return n || S.f.status === st ? '<button class="fchip' + (S.f.status === st ? ' on' : '') + '" data-a="qf" data-k="status" data-v="' + esc(st) + '" aria-pressed="' + (S.f.status === st) + '">' + esc(st) + '<span class="n">' + n + '</span></button>' : '';
     }).join('') +
-    '<button class="fchip' + (S.f.dq === 'דורש בדיקה' ? ' on' : '') + '" data-a="qf" data-k="dq" data-v="דורש בדיקה" aria-pressed="' + (S.f.dq === 'דורש בדיקה') + '">דורש בדיקה<span class="n">' + cnt(function (c) { return c.data_quality === 'דורש בדיקה'; }) + '</span></button>';
+    '<button class="fchip' + (S.f.dq === 'דורש בדיקה' ? ' on' : '') + '" data-a="qf" data-k="dq" data-v="דורש בדיקה" aria-pressed="' + (S.f.dq === 'דורש בדיקה') + '">דורש בדיקה<span class="n">' + cnt(function (c) { return c.data_quality === 'דורש בדיקה'; }) + '</span></button>' +
+    (nArch || S.f.arch ? '<button class="fchip' + (S.f.arch ? ' on' : '') + '" data-a="qf" data-k="arch" aria-pressed="' + !!S.f.arch + '">ארכיון<span class="n">' + nArch + '</span></button>' : '');
   return backBar() + '<div class="ph"><div><h1>לקוחות</h1><div class="sub" id="count"></div></div>' +
     (canEdit('Customers') ? '<button class="btn primary" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button>' : '') + '</div>' +
     '<input class="in search" id="q" data-i="q" type="search" placeholder="חיפוש לקוח: שם, טלפון, עיר או קוד" aria-label="חיפוש לקוח" value="' + esc(S.q) + '" autocomplete="off">' +
@@ -1914,7 +1934,7 @@ function custSummary(c) {
 }
 var TAB_VIEWS = {};
 TAB_VIEWS.details = function (c) {
-  var h = dqLine(c) + (c.status === TRIAL_STATUS && S.perm.prices && canEdit('Customers') && canEdit('Assets') ? '<div class="note-box row" style="justify-content:space-between"><span>לקוח בתקופת ניסיון. בסיום הניסיון אפשר להמיר אותו ללקוח קבוע: מחיר ותנאים לכל סוג מכשיר.</span><button class="btn sm dark" data-a="convert">המרה ללקוח קבוע</button></div>' : '') +
+  var h = (c.archived_at ? '<div class="note-box"><b>הלקוח בארכיון</b> מ-' + esc(fmtDate(c.archived_at)) + (c.archived_by ? ' (' + esc(c.archived_by) + ')' : '') + '. הוא לא מופיע ברשימות ובתזכורות. להחזרה: בתחתית הדף.</div>' : '') + dqLine(c) + (c.status === TRIAL_STATUS && S.perm.prices && canEdit('Customers') && canEdit('Assets') ? '<div class="note-box row" style="justify-content:space-between"><span>לקוח בתקופת ניסיון. בסיום הניסיון אפשר להמיר אותו ללקוח קבוע: מחיר ותנאים לכל סוג מכשיר.</span><button class="btn sm dark" data-a="convert">המרה ללקוח קבוע</button></div>' : '') +
     '<div class="card"><div class="line"><h3>פרטי הלקוח</h3>' + editBtn('Customers', c.id, 'עריכת פרטים') + '</div>' +
     kvHtml('Customers', c, ['display_name', 'legal_name', 'company_number', 'customer_type', 'status', 'owner', 'main_phone', 'main_email', 'next_action', 'next_action_date', 'reg_street', 'reg_city', 'reg_zip', 'reg_country', 'data_quality', 'source_ref', 'notes'], true) + '</div>' + affBlock(c);
   var notes = of('Notes', c.id);
@@ -1924,8 +1944,19 @@ TAB_VIEWS.details = function (c) {
     h += '<div class="card"><div class="line"><b>' + esc(n.note_date_text || 'ללא תאריך') + '</b>' + chip(n.data_quality) + '</div><div class="pre">' + esc(n.content) + '</div>' +
       (n.check_note ? '<div class="meta">נדרשת בדיקה: ' + esc(n.check_note) + '</div>' : '') + '<div class="row end">' + editBtn('Notes', n.id) + '</div></div>';
   });
-  return h;
+  return h + custManageHtml(c);
 };
+/* סבב 30: ארכיון ומחיקה של לקוח. ארכיון: מנהל ומשרד. מחיקה: מנהל, בשני שלבים עם קוד לדוא"ל */
+function custManageHtml(c) {
+  var adm = S.me.role === 'מנהל';
+  if (!adm && S.me.role !== 'משרד') return '';
+  var arch = !!c.archived_at;
+  return '<div class="card soft" style="margin-top:18px"><h3 style="margin-top:0">ארכיון ומחיקה</h3>' +
+    '<p class="muted" style="margin-top:0">' + (arch ? 'הלקוח בארכיון. החזרה מחזירה אותו לרשימות ולתזכורות, עם כל הנתונים.' : 'ארכיון מוריד את הלקוח מהרשימות ומהתזכורות. הכול נשמר, ואפשר להחזיר אותו בכל רגע.') +
+    (adm ? ' מחיקה מסירה את הלקוח וכל הרשומות שלו מהמערכת, באישור קוד שנשלח לדוא"ל שלך.' : '') + '</p>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="arcSet" data-k="customer" data-id="' + esc(c.id) + '" data-on="' + (arch ? '0' : '1') + '">' + (arch ? 'החזרה מהארכיון' : 'העברה לארכיון') + '</button>' +
+    (adm ? '<button class="btn danger sm" data-a="delStart" data-k="customer" data-id="' + esc(c.id) + '">מחיקת הלקוח</button>' : '') + '</div></div>';
+}
 function assetMini(a) {
   return '<div class="item" style="cursor:default"><span><b>' + esc(a.product_name || 'מכשיר') + '</b> <span class="muted small">' + esc(a.id) + '</span><br><span class="muted small">' + esc(a.location_in_site || 'מיקום לא צוין') + (a.serial_number ? ' · מספר יצרן ' + esc(a.serial_number) : '') + '</span></span>' + chip(a.status) + '</div>';
 }
@@ -3464,9 +3495,14 @@ function contractsSection(c) {
   var h = '<div class="line" style="margin-top:18px"><h2 style="margin:0">חוזים</h2><button class="btn primary sm" data-a="ctNew">' + ICON.plus + ' חוזה חדש</button></div>';
   if (!d) { setTimeout(function () { loadContracts(c.id); }, 0); return h + '<div class="skel"></div>'; }
   if (!d.contracts.length) return h + '<div class="card soft muted" style="margin-top:8px">עדיין לא נוצר חוזה ללקוח.</div>';
-  return h + d.contracts.map(function (k) {
+  var live = d.contracts.filter(function (k) { return !k.archived_at; }), arch = d.contracts.filter(function (k) { return k.archived_at; });
+  S.ctArch = S.ctArch || {};
+  var showArch = !!S.ctArch[c.id], list = live.concat(showArch ? arch : []);
+  if (!live.length && !showArch) h += '<div class="card soft muted" style="margin-top:8px">אין חוזים פעילים.</div>';
+  var tail = arch.length ? '<div class="row" style="margin-top:8px"><button class="btn sm" data-a="ctArchToggle">' + (showArch ? 'הסתרת חוזים בארכיון' : 'חוזים בארכיון (' + arch.length + ')') + '</button></div>' : '';
+  return h + list.map(function (k) {
     var lines = k.lines || [], units = lines.reduce(function (a, l) { return a + Number(l.qty || 0); }, 0);
-    var h2 = '<div class="card" style="margin-top:8px"><div class="line"><h3>' + (k.ct_type === 'רכישה' ? 'חוזה רכישה' : 'חוזה שכירות') + ' · ' + esc(k.id) + '</h3>' + chip(k.status) + '</div>' +
+    var h2 = '<div class="card" style="margin-top:8px"><div class="line"><h3>' + (k.ct_type === 'רכישה' ? 'חוזה רכישה' : 'חוזה שכירות') + ' · ' + esc(k.id) + '</h3>' + chip(k.status) + (k.archived_at ? chip('בארכיון') : '') + '</div>' +
       '<div class="meta">' + units + ' יחידות' + (k.sites && k.sites.length > 1 ? ' ב-' + k.sites.length + ' אתרים (נספח ב\')' : '') + (k.monthly_total ? ' · <b>' + ctMoney(k.monthly_total) + ' ₪ לחודש</b> + מע"מ · ' + esc(k.term_months) + ' חודשים' : '') + (k.purchase_total ? ' · קנייה <b>' + ctMoney(k.purchase_total) + ' ₪</b> + מע"מ' : '') + '</div>' +
       '<div class="meta">' + lines.map(function (l) { return esc(l.product_name) + ' × ' + l.qty + ' (' + ctMoney(l.unit_price) + ' ₪' + (l.model === 'קנייה' ? '' : ' לחודש') + ')'; }).join(' · ') + '</div>' +
       (k.needs_approval && k.status !== 'נחתם' ? '<div class="note-box small" style="margin-top:6px"><b>מתחת למחירון:</b> ' + esc(k.approval_note) + (k.approved_by ? '<br>אושר על ידי ' + esc(k.approved_by) : '') + '</div>' : '') +
@@ -3476,10 +3512,15 @@ function contractsSection(c) {
     if (k.status === 'ממתין לאישור מנהל' && S.me.role === 'מנהל') h2 += '<button class="btn primary sm" data-a="ctApprove" data-id="' + esc(k.id) + '">אישור המחיר</button>';
     if (['טיוטה', 'מאושר לשליחה'].indexOf(k.status) >= 0) h2 += '<button class="btn primary sm" data-a="ctSend" data-id="' + esc(k.id) + '">שליחה ללקוח</button>';
     if (k.status === 'נשלח ללקוח') h2 += '<button class="btn primary sm" data-a="ctSend" data-id="' + esc(k.id) + '">' + (S.ctLinks && S.ctLinks[k.id] ? 'הקישור לחתימה' : 'קישור חדש לחתימה') + '</button>';
-    if (CT_OPEN.indexOf(k.status) >= 0) h2 += '<button class="btn sm" data-a="ctEdit" data-id="' + esc(k.id) + '">עריכה</button><button class="btn danger sm" data-a="ctCancel" data-id="' + esc(k.id) + '">ביטול</button>';
+    if (CT_OPEN.indexOf(k.status) >= 0 && !k.archived_at) h2 += '<button class="btn sm" data-a="ctEdit" data-id="' + esc(k.id) + '">עריכה</button><button class="btn danger sm" data-a="ctCancel" data-id="' + esc(k.id) + '">ביטול</button>';
+    /* סבב 30: ארכיון (טיוטה, בוטל או נחתם) ומחיקה (מנהל) */
+    if (k.archived_at) h2 += '<button class="btn sm" data-a="arcSet" data-k="contract" data-id="' + esc(k.id) + '" data-on="0">החזרה מהארכיון</button>';
+    else if (CT_ARCH_OK.indexOf(k.status) >= 0) h2 += '<button class="btn sm" data-a="arcSet" data-k="contract" data-id="' + esc(k.id) + '" data-on="1">העברה לארכיון</button>';
+    if (S.me.role === 'מנהל') h2 += '<button class="btn danger sm" data-a="delStart" data-k="contract" data-id="' + esc(k.id) + '">מחיקה</button>';
     return h2 + '</div></div>';
-  }).join('');
+  }).join('') + tail;
 }
+var CT_ARCH_OK = ['טיוטה', 'בוטל', 'נחתם'];
 /* מחיר מחירון לשורה (אותה לוגיקה כמו בשרת): ליסינג לפי מדרגת הכמות של אותו מוצר, קנייה לפי הקטלוג */
 var CT_TIER_MIN = [1, 3, 5, 10, 20];
 function ctListPrice(pid, model, qtyAll, multi) {
@@ -3779,6 +3820,26 @@ function csvCell(v) { v = String(v === null || v === undefined ? '' : v); if (/^
 /* ======================= אירועים ======================= */
 /* אישור לפעולה רגישה: משפט מלא שמסביר את ההשלכה, וכפתור בשם הפעולה */
 var CONFIRM_CB = null, CONFIRM_NO = null;
+/* סבב 30: מחיקה בשני שלבים. שלב 1: הסבר ואישור, ונשלח קוד לדוא"ל של המנהל. שלב 2: הקוד מהמייל */
+function delWhat(k, id) {
+  if (k === 'customer') { var c = byId('Customers', id); return { title: 'מחיקת הלקוח ' + (c ? c.display_name : id), text: 'הלקוח וכל הרשומות שלו (סניפים, אנשי קשר, מכשירים, משימות, חוזים ומסמכים) יוסרו מהמערכת ולא יופיעו יותר באף מסך. אם רוצים רק להוריד אותו מהרשימות, עדיף ארכיון.' }; }
+  return { title: 'מחיקת החוזה ' + id, text: 'החוזה יוסר מהמערכת. אם נשלח קישור ללקוח, הקישור יפסיק לעבוד. אם החוזה נחתם, גם ה-PDF החתום יוסר מרשימת המסמכים (הקובץ נשאר בתיקיית הלקוח).' };
+}
+function delStep1(k, id) {
+  var w = delWhat(k, id);
+  openModal('<h2>' + esc(w.title) + '</h2><p class="muted" style="margin-top:-6px">שלב 1 מתוך 2</p><p>' + esc(w.text) + '</p>' +
+    '<p>להמשך נשלח קוד אימות לדוא"ל שלך. רק עם הקוד המחיקה מתבצעת, ואחריה נשלחת הודעה לכל המנהלים.</p>' +
+    '<label class="check"><input type="checkbox" id="delAck"><span>קראתי והבנתי שהרשומה תוסר מהמערכת.</span></label><div id="delErr"></div>' +
+    '<div class="wiz-nav confirm"><button class="btn danger big" data-a="delSend" data-k="' + esc(k) + '" data-id="' + esc(id) + '">שליחת קוד לדוא"ל</button><button class="btn big" data-a="close">ביטול</button></div>');
+}
+function delStep2(k, id, r) {
+  var w = delWhat(k, id);
+  openModal('<h2>' + esc(w.title) + '</h2><p class="muted" style="margin-top:-6px">שלב 2 מתוך 2</p>' +
+    '<p>נשלח קוד בן 6 ספרות לדוא"ל <bdi dir="ltr">' + esc(r.to || '') + '</bdi>. הקוד תקף ' + esc(r.minutes || 10) + ' דקות. המייל יכול להגיע תוך דקה או שתיים.</p>' +
+    '<label class="f" style="max-width:220px"><span>קוד האימות</span><input class="in" id="delCode" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code"></label><div id="delErr"></div>' +
+    '<div class="wiz-nav confirm"><button class="btn danger big" data-a="delConfirm" data-k="' + esc(k) + '" data-id="' + esc(id) + '">מחיקה סופית</button><button class="btn big" data-a="close">ביטול</button></div>' +
+    '<p class="muted small"><button class="btn sm" data-a="delSend" data-k="' + esc(k) + '" data-id="' + esc(id) + '">שליחת קוד חדש</button></p>');
+}
 function confirmBox(o) {
   CONFIRM_CB = o.onOk; CONFIRM_NO = o.onCancel || null;
   openModal('<h2>' + esc(o.title) + '</h2><p>' + esc(o.text) + '</p><div class="wiz-nav confirm"><button class="btn ' + (o.danger ? 'danger' : 'primary') + ' big" data-a="confirmOk">' + esc(o.ok) + '</button><button class="btn big" data-a="confirmNo">ביטול</button></div>');
@@ -3834,6 +3895,7 @@ var ACT = {
   qf: function (el) {
     var k = el.dataset.k, v = el.dataset.v || '';
     if (k === 'aff') { S.f.aff = v; renderKeepScroll(); savePlace(); return; }
+    if (k === 'arch') { S.f = { status: '', owner: S.f.owner, dq: '', aff: S.f.aff || '', arch: !S.f.arch }; renderKeepScroll(); savePlace(); return; }
     if (k === 'all') S.f = { status: '', owner: S.f.owner, dq: '', aff: S.f.aff || '' };
     else if (k === 'dq') S.f = { status: '', owner: S.f.owner, dq: S.f.dq === v ? '' : v, aff: S.f.aff || '' };
     else S.f = { status: S.f.status === v ? '' : v, owner: S.f.owner, dq: '', aff: S.f.aff || '' };
@@ -3965,6 +4027,37 @@ var ACT = {
       toast(r.mail === 'sent' ? 'ההסכם נשלח במייל ללקוח. הקישור הקודם הוחלף בחדש.' : 'המייל לא נשלח (' + (r.mail === 'rest' ? 'שבת או חג' : 'שגיאה') + '). אפשר לשלוח את הקישור בוואטסאפ.', r.mail !== 'sent');
       if (r.link) ctLinkModal(r.contract, r.link);
     }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  ctArchToggle: function () { S.ctArch = S.ctArch || {}; S.ctArch[S.cid] = !S.ctArch[S.cid]; renderKeepScroll(); },
+  arcSet: function (el) {
+    var k = el.dataset.k, id = el.dataset.id, on = el.dataset.on === '1';
+    var run = function () {
+      busy(true); api('archive', { kind: k, id: id, on: on }).then(function () {
+        busy(false);
+        toast(k === 'customer' ? (on ? 'הלקוח הועבר לארכיון.' : 'הלקוח הוחזר מהארכיון.') : (on ? 'החוזה הועבר לארכיון.' : 'החוזה הוחזר מהארכיון.'));
+        if (k === 'contract') loadContracts(S.cid); else loadCustomer(id, true).then(function () { renderKeepScroll(); }).catch(function () {});
+      }).catch(function (e) { busy(false); toast(errText(e), true); });
+    };
+    if (!on) { run(); return; }
+    confirmBox({ title: k === 'customer' ? 'העברת הלקוח לארכיון' : 'העברת החוזה לארכיון', text: k === 'customer' ? 'הלקוח ירד מרשימת הלקוחות ומהתזכורות. כל הנתונים נשמרים, ואפשר להחזיר אותו בכל רגע מ"לקוחות" ← סינון ← ארכיון.' : 'החוזה יוסתר מרשימת החוזים של הלקוח. אפשר להחזיר אותו בכל רגע.', ok: 'העברה לארכיון', onOk: run });
+  },
+  delStart: function (el) { delStep1(el.dataset.k, el.dataset.id); },
+  delSend: function (el) {
+    var k = el.dataset.k, id = el.dataset.id, f = $('delAck');
+    if (f && !f.checked) { $('delErr').innerHTML = '<div class="err-box">יש לסמן שקראת והבנת.</div>'; return; }
+    busy(true, 'קוד האימות נשלח...');
+    api('deleteRequest', { kind: k, id: id }).then(function (r) { busy(false); delStep2(k, id, r); })
+      .catch(function (e) { busy(false); if ($('delErr')) $('delErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; else toast(errText(e), true); });
+  },
+  delConfirm: function (el) {
+    var k = el.dataset.k, id = el.dataset.id, code = String(($('delCode') || {}).value || '').replace(/\D/g, '');
+    if (code.length !== 6) { $('delErr').innerHTML = '<div class="err-box">יש להזין את 6 הספרות מהמייל.</div>'; return; }
+    busy(true, 'המחיקה מתבצעת...');
+    api('deleteConfirm', { kind: k, id: id, code: code }).then(function () {
+      busy(false); closeModal();
+      if (k === 'customer') { toast('הלקוח נמחק. נשלחה הודעה למנהלים.'); go('customers'); }
+      else { toast('החוזה נמחק. נשלחה הודעה למנהלים.'); loadContracts(S.cid); }
+    }).catch(function (e) { busy(false); if ($('delErr')) $('delErr').innerHTML = '<div class="err-box">' + esc(errText(e)) + '</div>'; else toast(errText(e), true); });
   },
   ctCancel: function (el) {
     var id = el.dataset.id;
@@ -5629,7 +5722,7 @@ var drawResults0 = drawResults;
 drawResults = function () {
   if (S.view === 'customers' && vmGet('cust', 'cards') === 'table' && $('results')) {
     var list = filterCustomers();
-    $('count').textContent = list.length === rows('Customers').length ? list.length + ' לקוחות' : 'מוצגים ' + list.length + ' מתוך ' + rows('Customers').length + ' לקוחות';
+    $('count').textContent = custCountText(list);
     $('results').innerHTML = list.length ? custTable(list) : '<div class="empty">לא נמצאו לקוחות התואמים לחיפוש ולסינון.</div>';
     return;
   }
