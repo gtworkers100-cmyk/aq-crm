@@ -1037,6 +1037,9 @@ body.authv .auth>p,body.authv .auth>.muted{text-align:center}
   .jrail .s i svg{width:12px;height:12px}
   .jrail u{margin-top:10px}
 }
+/* סבב 39: [רואי, צילום] העיגול הדקורטיבי בפתיח של דף הבית עבר מעל המונה "טיפולים ב-30 יום". הפתיח והמונים מעליו */
+body.dsk .dhero .ht,body.dsk .dhero .gg{position:relative;z-index:1}
+body.dsk .dhero .g{background:#fff}
 </style>
 </head>
 <body>
@@ -7072,6 +7075,8 @@ VIEWS.home = function () {
 ACT.mtile = function (el) {
   var v = el.dataset.v;
   if (v === 'jobs' || v === 'contracts') { go(v); return; }
+  /* סבב 39: "דברים באיחור" פותח רשימה של כל מה שנספר בו (משימות, טיפולים ועבודות), ולא רק משימות */
+  if (v === 'late') { go('list', { drill: { k: 'late', v: '' } }); return; }
   var b = document.querySelector('#app .kpi[data-k="' + (v === 'late' ? 'lateTasks' : v) + '"],#app [data-a="drill"][data-k="' + (v === 'late' ? 'lateTasks' : v) + '"]');
   if (b) { b.click(); return; }
   var h = document.querySelector('#app .card.todo'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' });
