@@ -3519,7 +3519,7 @@ function ctForm(k, type) {
   var multiOk = sites.length > 1, kSites = (k.sites || []).map(function (x) { return x.id; }), multiOn = multiOk && kSites.length > 1;
   var con = (of('Contacts', S.cid).filter(function (x) { return x.is_primary === 'כן'; })[0]) || of('Contacts', S.cid)[0] || {};
   var v = {
-    lessee_name: k.lessee_name || c.legal_name || c.display_name || '', lessee_tax_id: k.lessee_tax_id || c.company_number || '',
+    lessee_name: k.lessee_name || c.legal_name || c.display_name || '', lessee_tax_id: k.lessee_tax_id || (/^[\d\s-]{5,15}$/.test(c.company_number || '') ? c.company_number : ''),
     lessee_address: k.lessee_address || [c.reg_street, c.reg_city].filter(Boolean).join(', ') || [s0.street, s0.city].filter(Boolean).join(', '),
     lessee_phone: k.lessee_phone || fmtPhone(c.main_phone || con.phone || ''), lessee_email: k.lessee_email || c.main_email || con.email || '',
     install_address: (multiOn ? '' : k.install_address) || [s0.street, s0.city].filter(Boolean).join(', ')
