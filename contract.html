@@ -262,9 +262,17 @@ document.addEventListener('submit', function (e) {
   if (!SIG.has) { showErr('יש לחתום בתיבת החתימה.'); return; }
   if (!f.elements.agree.checked) { showErr('יש לסמן שקראת ואישרת את ההסכם.'); return; }
   $('progText').textContent = 'החתימה נשלחת...'; $('progress').className = 'progress';
-  rpc('contractSign', [TOKEN, { name: name, role: f.elements.role.value, id_number: f.elements.id_number.value, agree: true, signature: SIG.c.toDataURL('image/png') }], function (r) {
+  rpc('contractSign', [TOKEN, { name: name, role: f.elements.role.value, id_number: f.elements.id_number.value, agree: true, signature: SIG.c.toDataURL('image/png'), seen: C.seen }], function (r) {
     $('progress').className = 'progress hidden';
     if (r && r.error === 'signed') { fail(r.message, 'ההסכם כבר נחתם'); return; }
+    if (r && r.error === 'changed') {
+      var chMsg = r.message;
+      rpc('contractLoad', [TOKEN], function (n) {
+        if (!n || !n.ok) { fail((n && n.message) || 'הקישור אינו בתוקף.'); return; }
+        C = n.contract; if (C.fill) renderFill(); else render(); window.scrollTo(0, 0); showErr(chMsg);
+      }, function () { showErr(chMsg + ' יש לרענן את הדף.'); }, true);
+      return;
+    }
     if (!r || !r.ok) { showErr((r && r.message) || 'החתימה לא נקלטה. יש לנסות שנית.'); return; }
     $('app').innerHTML = '<h1>ההסכם נחתם</h1><div class="ok">תודה. ההסכם נחתם ונקלט.</div><p>עותק חתום נשלח לדוא"ל ' + esc(r.email) + '.</p><p class="muted">אפשר לסגור את הדף.</p>';
     window.scrollTo(0, 0);
