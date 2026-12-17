@@ -1040,6 +1040,13 @@ body.authv .auth>p,body.authv .auth>.muted{text-align:center}
 /* סבב 39: [רואי, צילום] העיגול הדקורטיבי בפתיח של דף הבית עבר מעל המונה "טיפולים ב-30 יום". הפתיח והמונים מעליו */
 body.dsk .dhero .ht,body.dsk .dhero .gg{position:relative;z-index:1}
 body.dsk .dhero .g{background:#fff}
+/* סבב 41: שליחת החוזה בכמה דרכים */
+.ctopts{display:grid;gap:10px;margin:6px 0 4px}
+.ctopts .srow{display:flex;text-align:right;width:100%;padding:14px 16px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.ctopts .srow:hover,.ctopts .srow:focus-visible{border-color:#16a3b0;background:var(--wash)}
+.ctopts .srow b{display:block;font-size:15px}
+.ctopts .srow small{display:block;color:#5f7186;margin-top:3px;font-size:13px}
+.ctTpls{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -1223,7 +1230,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 32;
+var APP_VERSION = 33;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -4191,16 +4198,68 @@ function ctCalc() {
     ((sale ? !M.purchaseOk : !M.rentOk) ? '<div class="small" style="margin-top:6px">נוסח החוזה עדיין לא אושר לשימוש: אפשר לשמור טיוטה, אבל לא לשלוח ללקוח.</div>' : '') +
     (low ? '<div class="small" style="margin-top:6px;color:var(--red)">יש מחיר מתחת למחירון: ' + (S.me.role === 'מנהל' ? 'כמנהל, החוזה יישלח ויירשם שאישרת.' : 'החוזה יישלח למנהל לאישור לפני שהלקוח יקבל אותו.') + '</div>' : '');
 }
-function ctLinkModal(k, link) {
+function ctLinkModal(k, link, ti) {
   var c = byId('Customers', k.customer_id) || {}, con = (of('Contacts', k.customer_id).filter(function (x) { return x.is_primary === 'כן'; })[0]) || {};
-  var msg = 'שלום, מצורף ' + (k.ct_type === 'רכישה' ? 'חוזה הרכישה' : 'חוזה השכירות') + ' של Air-Qualitee לעיון ולחתימה דיגיטלית:\n' + link + '\nהקישור אישי ותקף 30 ימים.';
+  S.ctLinkCur = { k: k, link: link }; ti = ti || 0;
+  var T = ctWaTexts(k, link), msg = T[ti][1];
   var d = intlDigits(k.lessee_phone || con.phone || c.main_phone);
   openModal('<h2>ההסכם מוכן לחתימה</h2><p class="muted small" style="margin-top:-6px">הלקוח רואה את ההסכם לקריאה בלבד, חותם, ומקבל עותק חתום. המשרד מקבל את ה-PDF במייל להמשך טיפול כספי.</p>' +
     '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
+    '<div class="ctTpls" role="group" aria-label="נוסח ההודעה">' + T.map(function (t, i) { return '<button type="button" class="fchip' + (i === ti ? ' on' : '') + '" data-a="ctWaTpl" data-v="' + i + '">' + esc(t[0]) + '</button>'; }).join('') + '</div>' +
     '<div class="mail-prev">' + esc(msg) + '</div>' +
     '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
     (k.lessee_email ? '<button class="btn big" data-a="ctMail" data-id="' + esc(k.id) + '">שליחה במייל ל-' + esc(k.lessee_email) + '</button>' : '') +
     '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+/* ---------- סבב 41: [רואי] שליחת החוזה בכמה דרכים ובכמה ניסוחים ---------- */
+function ctFind(id) { var d = S.ct[S.cid]; return d && d.contracts.filter(function (x) { return x.id === id; })[0]; }
+function ctDocName(k) { return k.ct_type === 'רכישה' ? 'חוזה הרכישה' : 'חוזה השכירות'; }
+function ctSignOff() { return '\n\nבברכה,\n' + (S.me.full_name || '') + '\nAir-Qualitee'; }
+/* ניסוחים להודעת וואטסאפ עם הקישור */
+function ctWaTexts(k, link) {
+  var n = ctDocName(k);
+  return [
+    ['לחותם', 'שלום רב,\nמצורף ' + n + ' של Air-Qualitee לעיון ולחתימה דיגיטלית:\n' + link + '\nהקישור אישי ותקף 30 ימים. בסיום החתימה יישלח עותק חתום לדוא"ל.'],
+    ['להעברה למורשה החתימה', 'שלום רב,\nכפי שסיכמנו, מצורף קישור ל' + n + ' של Air-Qualitee, להעברה למורשה החתימה בחברה:\n' + link + '\nבקישור ניתן לעיין בהסכם ולחתום עליו דיגיטלית. הקישור תקף 30 ימים.'],
+    ['קצר', 'שלום, ' + n + ' של Air-Qualitee לחתימה דיגיטלית:\n' + link]
+  ];
+}
+/* ניסוחים למייל. [קישור לחתימה] מוחלף בשרת בקישור עצמו */
+function ctMailTexts(k, mode) {
+  var n = ctDocName(k), L = '[קישור לחתימה]', so = ctSignOff();
+  if (mode === 'mail_link_pdf') return [
+    ['לחותם', 'שלום רב,\n\nמצורף ' + n + ' של Air-Qualitee.\nניתן לחתום באחת משתי הדרכים:\n1. חתימה דיגיטלית בקישור הבא (אישי ותקף 30 ימים):\n' + L + '\n2. הדפסת הקובץ המצורף, חתימה במקום המיועד, והחזרת סריקה של החוזה החתום במענה למייל זה.\n\nלכל שאלה נשמח לעמוד לרשותך.' + so],
+    ['להעברה למורשה החתימה', 'שלום רב,\n\nכפי שסיכמנו, מצורף ' + n + ' של Air-Qualitee, להעברה למורשה החתימה בחברה.\nלנוחותכם, ניתן לחתום דיגיטלית בקישור:\n' + L + '\nאו להדפיס את הקובץ המצורף, לחתום ולהחזיר סריקה במענה למייל זה.\n\nתודה רבה.' + so],
+    ['קצר', 'שלום,\n\nמצורף ' + n + ' לחתימה.\nחתימה דיגיטלית: ' + L + '\nאו הדפסה של הקובץ המצורף, חתימה והחזרת סריקה.' + so]
+  ];
+  return [
+    ['לחותם', 'שלום רב,\n\nמצורף ' + n + ' של Air-Qualitee להדפסה ולחתימה.\nנבקש להדפיס את הקובץ, לחתום במקום המיועד, ולהחזיר סריקה של החוזה החתום במענה למייל זה.\n\nלכל שאלה נשמח לעמוד לרשותך.' + so],
+    ['להעברה למורשה החתימה', 'שלום רב,\n\nכפי שסיכמנו, מצורף ' + n + ' של Air-Qualitee, להעברה למורשה החתימה בחברה.\nלאחר החתימה, נבקש להחזיר סריקה של החוזה החתום במענה למייל זה.\n\nתודה רבה.' + so],
+    ['קצר', 'שלום,\n\nמצורף ' + n + ' להדפסה ולחתימה. נבקש להחזיר סריקה של החוזה החתום במענה למייל זה.' + so]
+  ];
+}
+function ctSendModal(k) {
+  var opt = function (a, mode, title, text) { return '<button type="button" class="srow ctopt" data-a="' + a + '" data-id="' + esc(k.id) + '"' + (mode ? ' data-mode="' + mode + '"' : '') + '><span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span></button>'; };
+  openModal('<h2>שליחת ' + esc(ctDocName(k)) + ' ' + esc(k.id) + '</h2><p class="muted small" style="margin-top:-6px">בוחרים איך החוזה מגיע ללקוח. בכל הדרכים החוזה מסומן "נשלח ללקוח", והקובץ להדפסה נשמר במסמכי הלקוח.</p>' +
+    '<div class="ctopts">' +
+    opt('ctSendLink', '', 'קישור לחתימה דיגיטלית', 'הלקוח חותם בטלפון או במחשב. שליחה בוואטסאפ, במייל או העתקת הקישור.') +
+    opt('ctCompose', 'mail_link_pdf', 'מייל עם קישור לחתימה וקובץ להדפסה', 'הלקוח בוחר: לחתום דיגיטלית, או להדפיס, לחתום ולהחזיר סריקה.') +
+    opt('ctCompose', 'mail_pdf', 'מייל עם קובץ להדפסה בלבד', 'ללקוח שמעדיף חוזה מודפס: מדפיס, חותם ומחזיר סריקה.') +
+    opt('ctPdf', '', 'הורדת הקובץ (PDF)', 'החוזה המלא, מוכן להדפסה. להעברה הלאה, למשל למנהל או למורשה החתימה.') +
+    '</div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+function ctComposeModal(k, mode, ti) {
+  ti = ti || 0;
+  var T = ctMailTexts(k, mode), prev = $('ctMailTo');
+  var to = prev ? prev.value : (k.lessee_email || '');
+  openModal('<h2>' + (mode === 'mail_link_pdf' ? 'מייל עם קישור לחתימה וקובץ להדפסה' : 'מייל עם קובץ להדפסה') + '</h2>' +
+    '<p class="muted small" style="margin-top:-6px">' + esc(ctDocName(k)) + ' ' + esc(k.id) + ' מצורף כקובץ PDF.' + (mode === 'mail_link_pdf' ? ' הקישור לחתימה נוצר בשליחה ונכנס במקום [קישור לחתימה].' + (k.link_active ? ' קישור קודם שנשלח יוחלף בחדש.' : '') : '') + ' תשובה למייל תגיע אליך.</p>' +
+    '<form data-form="ctMailF" data-id="' + esc(k.id) + '" data-mode="' + mode + '" autocomplete="off">' +
+    '<label class="f"><span>למי <i>*</i></span><input class="in" id="ctMailTo" name="to" type="email" dir="ltr" required value="' + esc(to) + '"><small class="muted">אפשר לשלוח לאיש הקשר, והוא יעביר למורשה החתימה.</small></label>' +
+    '<div class="f"><span>נוסח</span><div class="ctTpls" role="group" aria-label="נוסח המייל">' + T.map(function (t, i) { return '<button type="button" class="fchip' + (i === ti ? ' on' : '') + '" data-a="ctMailTpl" data-v="' + i + '">' + esc(t[0]) + '</button>'; }).join('') + '</div></div>' +
+    '<label class="f"><span>תוכן המייל (אפשר לערוך)</span><textarea class="in" name="body" style="min-height:240px">' + esc(T[ti][1]) + '</textarea></label>' +
+    '<div id="ctMailErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שליחה</button><button class="btn big" type="button" data-a="ctBack" data-id="' + esc(k.id) + '">חזרה</button></div></form>');
+  S.ctComp = { id: k.id, mode: mode, ti: ti };
 }
 function ctAfter(r, cid) {
   S.ctLinks = S.ctLinks || {};
@@ -4551,11 +4610,33 @@ var ACT = {
       busy(true); api('contractApprove', { id: id }).then(function () { busy(false); toast('המחיר אושר. אפשר לשלוח את החוזה ללקוח.'); loadContracts(S.cid); }).catch(function (e) { busy(false); toast(errText(e), true); });
     } });
   },
-  ctSend: function (el) {
-    var id = el.dataset.id, d = S.ct[S.cid], k = d && d.contracts.filter(function (x) { return x.id === id; })[0];
+  /* סבב 41: "שליחה ללקוח" פותח בחירה בין ארבע דרכים */
+  ctSend: function (el) { var k = ctFind(el.dataset.id); if (k) ctSendModal(k); },
+  ctSendLink: function (el) {
+    var id = el.dataset.id, k = ctFind(id);
     if (k && S.ctLinks && S.ctLinks[id] && k.link_active) return ctLinkModal(k, S.ctLinks[id]);
     busy(true, 'הקישור נוצר...');
     api('contractSend', { id: id }).then(function (r) { busy(false); ctAfter(r, S.cid); }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  ctWaTpl: function (el) { var c = S.ctLinkCur; if (c) ctLinkModal(c.k, c.link, +el.dataset.v); },
+  ctCompose: function (el) { var k = ctFind(el.dataset.id); if (k) ctComposeModal(k, el.dataset.mode); },
+  ctMailTpl: function (el) {
+    var c = S.ctComp, k = c && ctFind(c.id), f = document.querySelector('form[data-form="ctMailF"]');
+    if (!k || !f) return;
+    var cur = f.elements.body.value, T = ctMailTexts(k, c.mode), was = T.some(function (t) { return t[1] === cur; }), v = +el.dataset.v;
+    if (was) { ctComposeModal(k, c.mode, v); return; }
+    var to = f.elements.to.value;
+    confirmBox({ title: 'החלפת הנוסח', text: 'השינויים שעשית בתוכן המייל יוחלפו בנוסח שבחרת.', ok: 'להחליף', onOk: function () { ctComposeModal(k, c.mode, v); var t = $('ctMailTo'); if (t) t.value = to; }, onCancel: function () { ctComposeModal(k, c.mode, c.ti || 0); var t = $('ctMailTo'); if (t) t.value = to; var g = document.querySelector('form[data-form="ctMailF"]'); if (g) g.elements.body.value = cur; } });
+  },
+  ctBack: function (el) { var k = ctFind(el.dataset.id); if (k) ctSendModal(k); },
+  ctPdf: function (el) {
+    var id = el.dataset.id;
+    busy(true, 'הקובץ נוצר...');
+    api('contractSend', { id: id, mode: 'pdf' }).then(function (r) {
+      busy(false); S.ctAll = null; loadContracts(S.cid); closeModal();
+      if (r.pending) { toast('החוזה נשלח למנהל לאישור המחיר. אחרי האישור אפשר להוריד את הקובץ.'); return; }
+      downloadB64(r.pdf_b64, r.filename); toast('הקובץ יורד למחשב, ונשמר גם במסמכי הלקוח.');
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
   ctMail: function (el) {
     var id = el.dataset.id;
@@ -5068,6 +5149,19 @@ document.addEventListener('submit', function (e) {
     }).catch(function (x) { busy(false); err(errText(x)); });
   } else if (kind === 'save') {
     saveForm(form);
+  } else if (kind === 'ctMailF') {
+    /* סבב 41: מייל עם קובץ להדפסה, עם או בלי קישור לחתימה */
+    var mErr = function (m) { $('ctMailErr').innerHTML = '<div class="err-box">' + esc(m) + '</div>'; };
+    var mto = form.elements.to.value.trim(), mbody = form.elements.body.value.trim(), mid = form.dataset.id;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mto)) return mErr('יש להזין כתובת מייל תקינה.');
+    if (mbody.length < 10) return mErr('יש לכתוב את נוסח המייל.');
+    busy(true, 'המייל נשלח...');
+    api('contractSend', { id: mid, mode: form.dataset.mode, to: mto, body: mbody }).then(function (r) {
+      busy(false); S.ctAll = null; loadContracts(S.cid); closeModal();
+      if (r.pending) { toast('החוזה נשלח למנהל לאישור המחיר. אחרי האישור אפשר לשלוח אותו.'); return; }
+      if (r.link) { S.ctLinks = S.ctLinks || {}; S.ctLinks[mid] = r.link; }
+      toast(r.mail === 'sent' ? 'המייל נשלח ל-' + mto + '. הקובץ נשמר גם במסמכי הלקוח.' : 'המייל לא נשלח (' + (r.mail === 'rest' ? 'שבת או חג' : 'שגיאה') + '). אפשר להוריד את הקובץ ולשלוח בעצמך.', r.mail !== 'sent');
+    }).catch(function (x) { busy(false); mErr(errText(x)); });
   } else if (kind === 'ctSet') {
     api('contractSettings', { max_disc: Number(form.elements.max_disc.value), rent_ok: form.elements.rent_ok.checked, purchase_ok: form.elements.purchase_ok.checked }).then(function (r) {
       S.ctAll.maxDisc = r.maxDisc; S.ctAll.purchaseOk = r.purchaseOk; S.ctAll.rentOk = r.rentOk; if (S.ctMeta) { S.ctMeta.maxDisc = r.maxDisc; S.ctMeta.purchaseOk = r.purchaseOk; S.ctMeta.rentOk = r.rentOk; } S.ct = {}; toast('הגדרות החוזים נשמרו.'); renderKeepScroll();
