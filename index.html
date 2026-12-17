@@ -1176,18 +1176,24 @@ body.dsk .dnew.open:hover{background:transparent}
 body.dsk .dnew.open i{transform:rotate(135deg)}
 body.dsk.dcmp .dnew.open span{max-width:80px;opacity:1}
 body.dsk:has(.msheet.dn) .dnew{z-index:61}
-body.dsk .msheet.dn .sh{top:auto;bottom:24px;width:316px;box-sizing:border-box;padding:12px 10px 62px;border-radius:22px;border:1px solid var(--sline);box-shadow:0 2px 6px rgba(11,29,48,.08),0 16px 40px rgba(11,29,48,.20);max-height:calc(100vh - 120px);animation:aqFabIn .3s cubic-bezier(.3,.9,.3,1) backwards}
+body.dsk .msheet.dn .sh{top:auto;bottom:24px;width:316px;box-sizing:border-box;padding:12px 10px 62px;border-radius:26px;border:1px solid var(--sline);box-shadow:0 2px 6px rgba(11,29,48,.08),0 16px 40px rgba(11,29,48,.20);max-height:calc(100vh - 120px);animation:aqFabIn .3s cubic-bezier(.3,.9,.3,1) backwards}
 body.dsk .ghost-out.msheet.dn .sh{animation:aqFabOut .18s var(--ease-in) both}
 body.dsk .msheet.dn .sh::after{content:'';position:absolute;left:12px;right:12px;bottom:52px;height:1px;background:var(--line2)}
 body.dsk .msheet.dn h3{margin:0 12px 6px;font-size:13px;font-weight:700;color:var(--muted)}
-body.dsk .msheet.dn .srow{gap:14px;min-height:60px;padding:8px 12px;border-radius:14px}
+body.dsk .msheet.dn .srow{gap:14px;min-height:60px;padding:8px 12px;border-radius:15px}
 body.dsk .msheet.dn .srow>span:last-child{font-size:16px;font-weight:700}
 body.dsk .msheet.dn .srow small{font-size:13px;font-weight:400;color:var(--muted)}
 body.dsk .msheet.dn .srow .ic{width:40px;height:40px;background:var(--teal-soft);color:var(--teal-ink)}
 body.dsk .msheet.dn .srow .ic svg{width:20px;height:20px}
-@keyframes aqFabIn{from{clip-path:inset(calc(100% - 52px) calc(100% - var(--bw,52px)) 0 0 round 26px)}to{clip-path:inset(0 0 0 0 round 22px)}}
-@keyframes aqFabOut{from{clip-path:inset(0 0 0 0 round 22px);opacity:1}to{clip-path:inset(calc(100% - 52px) calc(100% - 52px) 0 0 round 26px);opacity:.4}}
+@keyframes aqFabIn{from{clip-path:inset(calc(100% - 52px) calc(100% - var(--bw,52px)) 0 0 round 26px)}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes aqFabOut{from{clip-path:inset(0 0 0 0 round 26px);opacity:1}to{clip-path:inset(calc(100% - 52px) calc(100% - 52px) 0 0 round 26px);opacity:.4}}
 @media (prefers-reduced-motion: reduce){body.dsk .dnew i{transition:none}body.dsk .msheet.dn .sh{animation:none}}
+
+/* סבב 52: פינות מקוננות. פינה פנימית = חיצונית פחות (ריווח + מסגרת), ולא פחות מחצי החיצונית.
+   [רואי] אישר אחרי סרטון על הנושא. כרטיס "חדש" 26 (כמו הכפתור הסגור, העיגול בפינה 20 במרחק 6), שורות 15; טור השלבים 8; מתג בחירה 8; מתג תצוגה 15. */
+.choice:not(.roles) span{border-radius:8px}
+body.dsk .wrail .wsteps button{border-radius:8px}
+body.dsk .vtog button{border-radius:15px}
 </style>
 </head>
 <body>
