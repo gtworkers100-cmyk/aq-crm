@@ -1202,6 +1202,17 @@ html{-webkit-tap-highlight-color:transparent}
 .uerr{display:block;margin-top:4px;font-size:13px;color:var(--red)}
 .uerr[hidden]{display:none}
 @media (prefers-reduced-motion: reduce){.mfab{transition:none}.mfab:active{transform:none}}
+
+/* סבב 54 */
+fieldset.bare{border:0;margin:0;padding:0;min-width:0}
+fieldset.bare[disabled]{opacity:.6}
+
+/* סבב 54: [רואי] "יש לי הרבה מאוד מקומות שאני לוחץ ואני רואה את הסימן הכחול". שני מקורות: סימון הלחיצה של הדפדפן,
+   ומסגרת הפוקוס הכחולה שהמערכת מציגה כשהסמן עובר בקוד לכפתור או לשורה (למשל פתיחת תפריט). אחרי מגע או עכבר המסגרת לא מוצגת;
+   במקלדת (Tab או חצים) היא חוזרת, כדי שהמערכת תישאר נגישה. */
+*{-webkit-tap-highlight-color:transparent}
+html.ptr :focus-visible{outline:none}
+html.ptr .choice input:focus-visible+span{outline:none}
 </style>
 </head>
 <body>
@@ -1385,7 +1396,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 36;
+var APP_VERSION = 37;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -4548,6 +4559,7 @@ var ROLE_DESC = {
   'סוכן': 'רואה רק את הלקוחות שהמנהל בוחר לו, למשל לקוחות בניסיון של ארגמן (פרטים, סניפים, אנשי קשר ומכשירים), ויוצר ושולח להם חוזים. מחיר מתחת למחירון עובר לאישור מנהל. בלי גישה לשאר המערכת.',
   'צפייה': 'צפייה בלבד, ללא אפשרות עדכון וללא צפייה במחירים ובתשלומים.'
 };
+function isSuperMe() { return !!(S.me && S.me.super_admin); }
 function roleChoice(name, roles, val) {
   return '<div class="choice roles">' + roles.map(function (r) {
     return '<label><input type="radio" name="' + name + '" value="' + esc(r) + '"' + (r === val ? ' checked' : '') + '><span><b>' + esc(r) + '</b><small>' + esc(ROLE_DESC[r] || '') + '</small></span></label>';
@@ -4555,28 +4567,34 @@ function roleChoice(name, roles, val) {
 }
 VIEWS.users = function () {
   if (!S.users) {
-    api('listUsers').then(function (r) { S.users = r.users; S.settings = r.settings; S.invites = r.invites || []; if (S.view === 'users') render(); }).catch(function (e) { toast(errText(e), true); });
+    api('listUsers').then(function (r) { S.users = r.users; S.settings = r.settings; S.invites = r.invites || []; if (S.me && r.me_super !== undefined) S.me.super_admin = !!r.me_super; if (S.view === 'users') render(); }).catch(function (e) { toast(errText(e), true); });
     return backBar() + '<h1>הגדרות</h1><div class="skel"></div><div class="skel"></div>';
   }
   var newRole = (S.settings && S.settings.new_user_role) || 'צפייה';
+  /* סבב 54: מנהל רגיל לא משנה הרשאת מנהל, ואף אחד לא משנה את עצמו. סופר אדמין משנה הכול. השרת אוכף את אותם כללים. */
+  var sup = isSuperMe(), rolesFor = function () { return (S.lists.role || []).filter(function (r) { return sup || r !== 'מנהל'; }); };
   var pend = S.users.filter(function (u) { return u.status === 'ממתין לאישור'; }), rest = S.users.filter(function (u) { return u.status !== 'ממתין לאישור'; });
   var card = function (u) {
-    var pending = u.status === 'ממתין לאישור';
-    return '<form class="card" data-form="user" data-id="' + esc(u.id) + '" data-role="' + esc(u.role) + '"><div class="line"><h3>' + esc(u.full_name) + '</h3>' + chip(u.status) + '</div>' +
+    var pending = u.status === 'ממתין לאישור', self = S.me && u.id === S.me.id, lockAdm = u.role === 'מנהל' && !sup, locked = !pending && (self || lockAdm);
+    var lockNote = self ? 'את ההרשאה והמצב של המשתמש שלך משנה סופר אדמין אחר.' : 'רק סופר אדמין יכול לשנות הרשאה או מצב של מנהל.';
+    return '<form class="card" data-form="user" data-id="' + esc(u.id) + '" data-role="' + esc(u.role) + '"><div class="line"><h3>' + esc(u.full_name) + '</h3>' + (u.super_admin ? '<span class="chip b">סופר אדמין</span>' : '') + chip(u.status) + '</div>' +
       '<div class="meta"><span class="ltr">' + esc(u.username) + '</span>' + (u.email ? ' · <span class="ltr">' + esc(u.email) + '</span>' : '') + (u.last_login ? ' · כניסה אחרונה ' + esc(fmtDate(u.last_login)) : '') + '</div>' +
-      (pending ? '<div class="f" style="margin:12px 0 6px"><span class="lbl-s">הרשאה</span>' + roleChoice('role', S.lists.role || [], newRole) + '</div>'
-        : '<label class="f" style="margin-top:12px"><span>הרשאה</span>' + selectHtml('role', S.lists.role, u.role, 'לא נבחר', 'data-i="roleSel"') + '<small class="muted role-desc">' + esc(ROLE_DESC[u.role] || '') + '</small></label>') +
-      agentScopeHtml(u) +
-      (pending ? '<input type="hidden" name="status" value="פעיל">' : '<label class="f"><span>מצב</span>' + selectHtml('status', S.lists.user_status, u.status) + '</label>') +
+      (pending ? '<div class="f" style="margin:12px 0 6px"><span class="lbl-s">הרשאה</span>' + roleChoice('role', rolesFor(), newRole) + '</div>'
+        : locked ? '<div class="kv" style="margin-top:12px"><div><span>הרשאה</span>' + esc(u.role) + '</div><div><span>מצב</span>' + esc(u.status) + '</div></div><p class="muted small" style="margin:6px 0 0">' + esc(lockNote) + '</p>'
+        : '<label class="f" style="margin-top:12px"><span>הרשאה</span>' + selectHtml('role', u.role === 'מנהל' ? S.lists.role : rolesFor(), u.role, 'לא נבחר', 'data-i="roleSel"') + '<small class="muted role-desc">' + esc(ROLE_DESC[u.role] || '') + '</small></label>') +
+      (locked ? '' : agentScopeHtml(u)) +
+      (sup && !self && !pending && u.role === 'מנהל' && u.status === 'פעיל' ? '<label class="check"><input type="checkbox" name="super_admin" value="1"' + (u.super_admin ? ' checked' : '') + '><span><b>סופר אדמין</b><br><span class="muted small">משנה הרשאות מנהל, הגדרות הרשמה וסיסמאות של מנהלים.</span></span></label>' : '') +
+      (pending ? '<input type="hidden" name="status" value="פעיל">' : locked ? '' : '<label class="f"><span>מצב</span>' + selectHtml('status', S.lists.user_status, u.status) + '</label>') +
       '<div class="row end">' + (pending ? '<button class="btn primary" type="submit">אישור המשתמש</button><button class="btn danger sm" type="button" data-a="blockUser" data-id="' + esc(u.id) + '">דחיית ההרשמה</button>'
-        : '<button class="btn primary sm" type="submit">שמירה</button><button class="btn sm" type="button" data-a="resetPw" data-id="' + esc(u.id) + '">איפוס סיסמה</button>') + '</div></form>';
+        : (locked && !(sup && !self && u.role === 'מנהל') ? '' : '<button class="btn primary sm" type="submit">שמירה</button>') + (lockAdm && !self ? '' : '<button class="btn sm" type="button" data-a="resetPw" data-id="' + esc(u.id) + '">איפוס סיסמה</button>')) + '</div></form>';
   };
   return backBar() + '<div class="ph"><div><h1>הגדרות</h1><div class="sub">משתמשים, הזמנות והגדרות מערכת · ' + S.users.length + ' משתמשים רשומים</div></div><button class="btn primary" data-a="inviteNew">' + ICON.mail + ' הזמנת משתמש</button></div>' +
     sysCard() +
     '<form class="card soft" data-form="settings"><h3>הגדרות מערכת</h3>' +
-    '<label class="check"><input type="checkbox" name="self_register" value="on"' + (S.settings.self_register ? ' checked' : '') + '><span><b>הרשמה עצמית במסך הכניסה</b><br><span class="muted small">כאשר האפשרות פעילה, כל אדם יכול להירשם ולהמתין לאישור מנהל. כאשר היא כבויה, הצטרפות אפשרית רק באמצעות הזמנה.</span></span></label>' +
+    (sup ? '' : '<p class="muted small" style="margin-top:0">הגדרות ההרשמה והרשאת ברירת המחדל משתנות על ידי סופר אדמין.</p>') +
+    '<fieldset class="bare"' + (sup ? '' : ' disabled') + '><label class="check"><input type="checkbox" name="self_register" value="on"' + (S.settings.self_register ? ' checked' : '') + '><span><b>הרשמה עצמית במסך הכניסה</b><br><span class="muted small">כאשר האפשרות פעילה, כל אדם יכול להירשם ולהמתין לאישור מנהל. כאשר היא כבויה, הצטרפות אפשרית רק באמצעות הזמנה.</span></span></label>' +
     '<div class="f"><span class="lbl-s">הרשאה למשתמש חדש שמאושר</span><p class="muted small" style="margin-top:0">באישור משתמש חדש, הבחירה מתחילה מהרשאה זו וניתן לשנותה לפני האישור. הרשאת מנהל נקבעת לכל משתמש בנפרד.</p>' +
-    roleChoice('new_user_role', ['משרד', 'עובד', 'צפייה'], newRole) + '</div>' +
+    roleChoice('new_user_role', ['משרד', 'עובד', 'צפייה'], newRole) + '</div></fieldset>' +
     '<div class="cols"><label class="f"><span>פתיחת הכנה לטיפול (ימים לפני מועד הטיפול)</span><input class="in" name="prep_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.prep_days) + '"></label>' +
     '<label class="f"><span>תזכורת לשיבוץ טכנאי (ימים לפני מועד הטיפול)</span><input class="in" name="tech_days" inputmode="numeric" dir="ltr" value="' + esc(S.settings.tech_days) + '"></label></div>' +
     '<div class="row end"><button class="btn primary sm" type="submit">שמירת ההגדרות</button></div></form>' +
@@ -4604,7 +4622,7 @@ function inviteForm(vals) {
     '<label class="f"><span>שם מלא <i>*</i></span><input class="in" name="full_name" autocomplete="off" required value="' + esc(vals.full_name || '') + '"></label>' +
     '<label class="f"><span>דוא"ל <i>*</i></span><input class="in" type="email" name="email" dir="ltr" autocomplete="off" required value="' + esc(vals.email || '') + '"></label>' +
     '<label class="f"><span>טלפון (לא חובה)</span><input class="in" type="tel" name="phone" dir="ltr" autocomplete="off" value="' + esc(vals.phone || '') + '"><small class="muted">משמש לשליחת הקישור בוואטסאפ</small></label></div>' +
-    '<div class="f"><span class="lbl-s">הרשאה <i style="color:var(--red);font-style:normal">*</i></span>' + roleChoice('role', S.lists.role || [], vals.role) + '</div>' +
+    '<div class="f"><span class="lbl-s">הרשאה <i style="color:var(--red);font-style:normal">*</i></span>' + roleChoice('role', (S.lists.role || []).filter(function (r) { return isSuperMe() || r !== 'מנהל'; }), vals.role) + '</div>' +
     '<label class="check"><input type="checkbox" name="send_mail" value="1"' + (vals.send_mail === false ? '' : ' checked') + '><span>שליחת ההזמנה בדוא"ל</span></label>' +
     '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">יצירת ההזמנה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
 }
@@ -5567,7 +5585,9 @@ document.addEventListener('submit', function (e) {
   } else if (kind === 'settings') {
     var st = formData(form);
     busy(true);
-    api('setSettings', { new_user_role: st.new_user_role, prep_days: st.prep_days, tech_days: st.tech_days, self_register: (st.self_register || []).length > 0 }).then(function (r) {
+    var setP = { prep_days: st.prep_days, tech_days: st.tech_days };
+    if (isSuperMe()) { setP.new_user_role = st.new_user_role; setP.self_register = (st.self_register || []).length > 0; }
+    api('setSettings', setP).then(function (r) {
       busy(false); S.settings = r.settings; toast('ההגדרות נשמרו.'); render();
     }).catch(function (x) { busy(false); toast(errText(x), true); });
   } else if (kind === 'user') {
@@ -5575,6 +5595,7 @@ document.addEventListener('submit', function (e) {
     var send = function (confirmAdmin) {
       busy(true);
       var upd = { id: uid, role: u.role, status: u.status, confirm_admin: confirmAdmin };
+      if (form.querySelector('[name="super_admin"]')) upd.super_admin = (u.super_admin || []).length > 0;
       if (u.role === 'סוכן') upd.agent_scope = { aff: u.sc_aff || [], st: u.sc_st || [], own: (u.sc_own || []).length > 0 };
       api('updateUser', upd).then(function (r) {
         busy(false);
@@ -7912,6 +7933,14 @@ document.addEventListener('keydown', function (e) {
 });
 
 start();
+</script>
+<script>
+/* סבב 54: מצב קלט אחרון (מגע/עכבר מול מקלדת), בשביל מסגרת הפוקוס */
+(function () {
+  var d = document.documentElement;
+  document.addEventListener('pointerdown', function () { d.classList.add('ptr'); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab' || /^Arrow/.test(e.key)) d.classList.remove('ptr'); }, true);
+})();
 </script>
 </body>
 </html>
