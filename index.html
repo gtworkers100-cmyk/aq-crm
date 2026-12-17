@@ -1047,19 +1047,26 @@ body.dsk .dhero .g{background:#fff}
 .ctopts .srow b{display:block;font-size:15px}
 .ctopts .srow small{display:block;color:#5f7186;margin-top:3px;font-size:13px}
 .ctTpls{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-/* סבב 44: [רואי] הסרגל העליון במחשב בגלילה. גוללים למטה: רקע מלא, החיפוש מתכווץ לזכוכית מגדלת (לחיצה או Ctrl+K פותחים),
-   ו"חדש" מתכווץ לעיגול +. גוללים למעלה: חוזר למלא. הגובה לא משתנה, כדי שהתוכן לא יקפוץ. */
-body.dsk .dbar{transition:background-color .18s ease,box-shadow .18s ease}
-body.dsk .dbar.cmp{background:#f2f7fb;box-shadow:0 1px 0 var(--sline),0 6px 14px -10px rgba(11,29,48,.18)}
-body.dsk .dbar .gs{transition:flex-basis .2s ease,max-width .2s ease}
-body.dsk .dbar.cmp .gs:not(:focus-within){flex:0 0 42px;max-width:42px}
-body.dsk .dbar.cmp .gs:not(:focus-within) .gq{padding:0;background-position:center;cursor:pointer;color:transparent}
+/* סבב 44: [רואי] הסרגל העליון במחשב בגלילה. גוללים למטה: הסרגל עצמו נעלם (שקוף, לא חוסם לחיצות), ונשארים רק שני עיגולים צפים:
+   זכוכית מגדלת (לחיצה או Ctrl+K פותחים את החיפוש) ו-+. גוללים למעלה: חוזר למלא. הכיווץ בתנועה איטית, והגובה לא משתנה כדי שהתוכן לא יקפוץ.
+   סבב 45: [רואי] "פס כחול שנשאר ומסתיר", "מהר מדי", ואנימציה ל"חדש". */
+body.dsk .dbar{transition:background-color .45s ease,box-shadow .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+body.dsk .dbar.cmp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;pointer-events:none}
+body.dsk .dbar.cmp .gs,body.dsk .dbar.cmp .dnew,body.dsk .dbar.cmp .gres{pointer-events:auto}
+body.dsk .dbar .gs{transition:flex-basis .5s cubic-bezier(.4,0,.2,1),max-width .5s cubic-bezier(.4,0,.2,1)}
+body.dsk .dbar .gq{transition:padding .5s cubic-bezier(.4,0,.2,1),box-shadow .45s ease,color .3s ease,border-color .2s ease}
+body.dsk .dbar.cmp .gs:not(:focus-within){flex:0 0 44px;max-width:44px}
+body.dsk .dbar.cmp .gs:not(:focus-within) .gq{padding:0;height:44px;min-height:44px;border-radius:22px;background-position:center;cursor:pointer;color:transparent;box-shadow:0 6px 18px rgba(11,29,48,.16)}
 body.dsk .dbar.cmp .gs:not(:focus-within) .gq::placeholder{color:transparent}
 body.dsk .dbar.cmp .gs:not(:focus-within) .gq::-webkit-search-cancel-button{display:none}
-body.dsk .dbar.cmp .gs:not(:focus-within) .kbd{display:none}
+body.dsk .dbar.cmp .gs:not(:focus-within) .kbd{opacity:0}
+body.dsk .dbar .gs .kbd{transition:opacity .3s ease}
+body.dsk .dbar.cmp .gs:focus-within .gq{box-shadow:0 8px 24px rgba(11,29,48,.18)}
+body.dsk .dnew{transition:padding .5s cubic-bezier(.4,0,.2,1),gap .5s cubic-bezier(.4,0,.2,1),background-color .2s ease}
+body.dsk .dnew span{display:inline-block;max-width:80px;overflow:hidden;white-space:nowrap;opacity:1;transition:max-width .5s cubic-bezier(.4,0,.2,1),opacity .3s ease}
 body.dsk .dbar.cmp .dnew{padding:0 5px;gap:0}
-body.dsk .dbar.cmp .dnew span{display:none}
-@media (prefers-reduced-motion: reduce){body.dsk .dbar,body.dsk .dbar .gs{transition:none}}
+body.dsk .dbar.cmp .dnew span{max-width:0;opacity:0}
+@media (prefers-reduced-motion: reduce){body.dsk .dbar,body.dsk .dbar .gs,body.dsk .dbar .gq,body.dsk .dnew,body.dsk .dnew span{transition:none}}
 </style>
 </head>
 <body>
