@@ -1230,7 +1230,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 34;
+var APP_VERSION = 35;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2654,6 +2654,8 @@ TAB_VIEWS.docs = function (c) {
       else h += '<button class="btn primary sm" data-a="jobLink" data-id="' + esc(j.id) + '">' + (j.link_active ? 'קישור חדש לטכנאי' : 'יצירת קישור לטכנאי') + '</button>';
       if (j.link_active) h += '<button class="btn sm" data-a="jobUnlink" data-id="' + esc(j.id) + '">ביטול הקישור</button>';
       h += '<button class="btn sm" data-a="jobAssign" data-id="' + esc(j.id) + '">שיוך טכנאי אחר</button>';
+      /* סבב 43: עבודה שכבר בוצעה: המנהל ממלא את הדו"ח מהמחשב ובוחר את התאריך בפועל */
+      if (S.me.role === 'מנהל') h += '<button class="btn dark sm" data-a="jobOffice" data-id="' + esc(j.id) + '">מילוי הדו"ח במשרד</button>';
       h += '<button class="btn danger sm" data-a="jobCancel" data-id="' + esc(j.id) + '">ביטול העבודה</button>';
     }
     if (S.perm.jobs && j.status === 'הושלם') h += '<button class="btn primary sm" data-a="jobReport" data-id="' + esc(j.id) + '">הפקת דו"ח ' + (j.job_type === 'שירות' ? 'שירות' : 'התקנה') + '</button>';
@@ -4761,6 +4763,20 @@ var ACT = {
   },
   newJob: function () { if (!of('Sites', S.cid).length) return toast('לא ניתן ליצור עבודה. יש להוסיף סניף ללקוח.', true); jobForm(); },
   showLink: function (el) { showLink(el.dataset.id); },
+  jobOffice: function (el) {
+    var id = el.dataset.id, j = byId('Jobs', id) || {};
+    confirmBox({ title: 'מילוי הדו"ח במשרד', text: 'לעבודה שכבר בוצעה בשטח: הטופס של הטכנאי נפתח בלשונית חדשה, בלי אימות של הטכנאי, ובוחרים בו את תאריך ' + (j.job_type === 'שירות' ? 'הביקור' : 'ההתקנה') + ' בפועל. אחרי השליחה העבודה מסומנת כהושלמה, והקישור של הטכנאי נסגר. להמשיך?', ok: 'פתיחת הטופס', onOk: function () {
+      var w = null;
+      try { w = window.open('', '_blank'); } catch (e) { w = null; }
+      busy(true, 'פתיחת הטופס...');
+      api('jobOfficeOpen', { job_id: id }).then(function (r) {
+        busy(false);
+        if (w && !w.closed) { try { w.opener = null; } catch (e) {} w.location.href = r.link; }
+        else openModal('<h2>מילוי הדו"ח במשרד</h2><p>הדפדפן חסם פתיחה של לשונית חדשה. אפשר לפתוח מכאן:</p><a class="btn primary big" href="' + esc(r.link) + '" target="_blank" rel="noopener">פתיחת הטופס</a><p class="muted small">הקישור תקף לשעתיים, רק לעבודה הזו.</p><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+        toast('אחרי השליחה בטופס יש לרענן את כרטיס הלקוח.');
+      }).catch(function (e) { busy(false); if (w) try { w.close(); } catch (x) {} toast(errText(e), true); });
+    } });
+  },
   jobLink: function (el) {
     var j = byId('Jobs', el.dataset.id), id = el.dataset.id;
     var run = function () {
