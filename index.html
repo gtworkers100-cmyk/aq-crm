@@ -1230,7 +1230,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 33;
+var APP_VERSION = 34;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2991,22 +2991,26 @@ function showLink(jobId, mail) {
 var UP_TYPES = ['חוזה', 'הצעת מחיר', 'חשבונית', 'תעודת אחריות', 'תמונה מהשטח', 'אחר'], UP_PRICE = ['חשבונית', 'הצעת מחיר'];
 var UP_MAX = 10 * 1024 * 1024, UP_CHUNK = 2800000;
 function fmtSize(b) { return b >= 1048576 ? (Math.round(b / 104857.6) / 10) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
-function docForm() {
-  S.up = { mode: 'scan', pages: [], file: null };
+function docForm(ct) {
+  /* סבב 42: אותו טופס משמש גם ל"נחתם ידנית": הסריקה של החוזה החתום חובה, ובלעדיה החוזה לא מסומן כנחתם */
+  S.up = { mode: 'scan', pages: [], file: null, ct: ct || null };
   var types = UP_TYPES.filter(function (t) { return S.perm.prices || UP_PRICE.indexOf(t) < 0; });
-  openModal('<h2>הוספת מסמך</h2><form data-form="docUp">' +
+  openModal((ct ? '<h2>' + esc(ctDocName(ct)) + ' ' + esc(ct.id) + ': נחתם ידנית</h2><p class="muted small" style="margin-top:-6px">מעלים את החוזה החתום (סריקה במצלמה או קובץ). רק אחרי שהקובץ נשמר החוזה מסומן "נחתם", הקישור לחתימה נסגר, והמשרד מקבל מייל עם הסריקה.</p>' : '<h2>הוספת מסמך</h2>') + '<form data-form="docUp">' +
     '<div class="segsel" role="group" aria-label="אופן ההוספה" style="margin-bottom:14px"><button type="button" class="on" data-a="upMode" data-v="scan">סריקה במצלמה</button><button type="button" data-a="upMode" data-v="file">קובץ קיים</button></div>' +
     '<div id="upScan"><p class="muted small" style="margin-top:0">מצלמים כל עמוד בנפרד. אפשר לסובב, למחוק ולשנות את הסדר. העמודים יאוחדו לקובץ PDF אחד.</p>' +
     '<div class="row"><span class="btn primary fbtn">צילום עמוד<input type="file" id="scanCam" accept="image/*" capture="environment" aria-label="צילום עמוד"></span>' +
     '<span class="btn fbtn">בחירה מהגלריה<input type="file" id="scanGal" accept="image/*" multiple aria-label="בחירת תמונות מהגלריה"></span></div><input type="hidden" name="_pages" value="0"><div id="scanPages" class="pages"></div></div>' +
     '<div id="upFile" class="hidden"><div class="drop"><span class="btn fbtn">בחירת קובץ<input type="file" id="docFile" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png,.heic,.heif" aria-label="בחירת קובץ"></span>' +
     '<p class="muted small" style="margin-bottom:0">PDF, JPG או PNG, עד 10MB.</p><div id="fileInfo" class="meta"></div></div></div>' +
-    '<div class="cols" style="margin-top:14px"><label class="f"><span>שם המסמך <i>*</i></span><input class="in" name="title" required maxlength="120"></label>' +
+    (ct ? '<div class="cols" style="margin-top:14px"><label class="f"><span>שם החותם <i>*</i></span><input class="in" name="ms_name" required maxlength="80" value="' + esc(ct.signer_name || '') + '"></label>' +
+      '<label class="f"><span>תפקיד החותם</span><input class="in" name="ms_role" maxlength="60"></label>' +
+      '<label class="f"><span>תאריך החתימה <i>*</i></span><input class="in" type="date" name="ms_date" required max="' + esc(S.today) + '" value="' + esc(S.today) + '"></label></div>' : '') +
+    '<div class="cols" style="margin-top:14px"><label class="f"><span>שם המסמך <i>*</i></span><input class="in" name="title" required maxlength="120"' + (ct ? ' value="' + esc(ctDocName(ct).replace(/^חוזה ה/, 'חוזה ') + ' ' + ct.id + ' חתום (ידני)') + '"' : '') + '></label>' +
     '<label class="f"><span>סניף (לא חובה)</span>' + selectHtml('site_id', [], '', 'ללא סניף') + '</label></div>' +
-    '<div class="f"><span class="lbl-s">סוג המסמך <i style="color:var(--red);font-style:normal">*</i></span><div class="choice">' + types.map(function (t) { return '<label><input type="radio" name="doc_type" value="' + esc(t) + '"><span>' + esc(t) + '</span></label>'; }).join('') + '</div>' +
-    (S.perm.prices ? '' : '<small class="muted">חשבוניות והצעות מחיר מעלים משרד או מנהל.</small>') + '</div>' +
+    (ct ? '<input type="hidden" name="doc_type" value="חוזה">' : '') + (ct ? '<div class="hidden">' : '') + '<div class="f"><span class="lbl-s">סוג המסמך <i style="color:var(--red);font-style:normal">*</i></span><div class="choice">' + types.map(function (t) { return '<label><input type="radio" name="doc_type" value="' + esc(t) + '"><span>' + esc(t) + '</span></label>'; }).join('') + '</div>' +
+    (S.perm.prices ? '' : '<small class="muted">חשבוניות והצעות מחיר מעלים משרד או מנהל.</small>') + '</div>' + (ct ? '</div>' : '') +
     '<label class="f"><span>הערה (לא חובה)</span><textarea class="in" name="note" maxlength="500" style="min-height:70px"></textarea></label>' +
-    '<div id="upProg"></div><div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירת המסמך</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+    '<div id="upProg"></div><div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">' + (ct ? 'שמירת הסריקה וסימון כנחתם' : 'שמירת המסמך') + '</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
   var sel = document.querySelector('.modal select[name="site_id"]');
   of('Sites', S.cid).forEach(function (st) { var o = document.createElement('option'); o.value = st.id; o.textContent = siteLabel(st); sel.appendChild(o); });
   H.formSnap = JSON.stringify(formData(document.querySelector('#modal form')));
@@ -3073,6 +3077,14 @@ function submitDoc(form) {
   if (!String(d.title || '').trim()) return err('יש להזין שם למסמך.');
   if (!d.doc_type) return err('יש לבחור סוג מסמך.');
   var meta = { customer_id: S.cid, title: d.title, doc_type: d.doc_type, site_id: d.site_id || '', note: d.note || '', mode: S.up.mode };
+  /* סבב 42: נחתם ידנית. בלי קובץ אין סימון: הבדיקה כאן, והשרת בודק שוב */
+  var ct = S.up.ct;
+  if (ct) {
+    if (String(d.ms_name || '').trim().length < 2) return err('יש להזין את שם החותם.');
+    if (!d.ms_date) return err('יש להזין את תאריך החתימה.');
+    if (S.up.mode === 'scan' ? !S.up.pages.length : !S.up.file) return err('כדי לסמן את החוזה כנחתם יש להעלות את החוזה החתום: לצלם את העמודים או לבחור קובץ.');
+    meta.doc_type = 'חוזה'; meta.ct_id = ct.id; meta.signer_name = d.ms_name; meta.signer_role = d.ms_role || ''; meta.signed_date = d.ms_date;
+  }
   var parts;
   var prep = S.up.mode === 'scan' ? (S.up.pages.length ? Promise.resolve(S.up.pages.slice()) : Promise.reject({ message: 'יש לצלם או לבחור לפחות עמוד אחד.' }))
     : (S.up.file ? readAs(S.up.file, 'buf').then(function (buf) {
@@ -3105,6 +3117,7 @@ function submitDoc(form) {
   }).then(function (r) {
     (r.docs || []).forEach(function (x) { upsert('Documents', x); });
     H.formSnap = null; dismissModal(); renderKeepScroll();
+    if (ct) { S.ctAll = null; loadContracts(S.cid); toast('החוזה סומן כנחתם. הסריקה נשמרה במסמכים, הקישור לחתימה נסגר, והמשרד קיבל מייל.' + (r.notice ? ' ' + r.notice : '')); return; }
     toast(r.notice ? r.notice : 'המסמך נשמר בתיקיית הלקוח.', !!r.notice);
   }).catch(function (e) {
     var b = form.querySelector('button[type="submit"]'); if (b) b.disabled = false;
@@ -4041,12 +4054,13 @@ function contractsSection(c) {
       '<div class="meta">' + units + ' יחידות' + (k.sites && k.sites.length > 1 ? ' ב-' + k.sites.length + ' אתרים (נספח ב\')' : '') + (k.monthly_total ? ' · <b>' + ctMoney(k.monthly_total) + ' ₪ לחודש</b> + מע"מ · ' + esc(k.term_months) + (k.renew_months ? '+' + esc(k.renew_months) : '') + ' חודשים' + (String(k.deposit_months) === '0' ? ' · ללא פיקדון' : k.deposit_months ? ' · פיקדון ' + esc(k.deposit_months) + ' חודשים' : '') : '') + (k.purchase_total ? ' · קנייה <b>' + ctMoney(k.purchase_total) + ' ₪</b> + מע"מ' : '') + '</div>' +
       '<div class="meta">' + lines.map(function (l) { return esc(l.product_name) + ' × ' + l.qty + ' (' + ctMoney(l.unit_price) + ' ₪' + (l.model === 'קנייה' ? '' : ' לחודש') + ')'; }).join(' · ') + '</div>' +
       (k.needs_approval && k.status !== 'נחתם' ? '<div class="note-box small" style="margin-top:6px"><b>מתחת למחירון:</b> ' + esc(k.approval_note) + (k.approved_by ? '<br>אושר על ידי ' + esc(k.approved_by) : '') + '</div>' : '') +
-      (k.status === 'נחתם' ? '<div class="meta">נחתם ב-' + esc(fmtDate(k.signed_at)) + ' על ידי ' + esc(k.signer_name) + (k.signer_role ? ', ' + esc(k.signer_role) : '') + '. ה-PDF ברשימת המסמכים.</div>' : '') +
+      (k.status === 'נחתם' ? '<div class="meta">' + (k.sign_method === 'ידני' ? 'נחתם ידנית' : 'נחתם') + ' ב-' + esc(fmtDate(k.signed_at)) + ' על ידי ' + esc(k.signer_name) + (k.signer_role ? ', ' + esc(k.signer_role) : '') + (k.sign_method === 'ידני' ? '. הסריקה ברשימת המסמכים.' : '. ה-PDF ברשימת המסמכים.') + '</div>' : '') +
       (k.status === 'נשלח ללקוח' ? '<div class="meta">נשלח ב-' + esc(fmtDate(k.sent_at)) + (k.viewed_at ? ' · נפתח ב-' + esc(fmtDate(k.viewed_at)) : ' · עדיין לא נפתח') + (k.link_active ? '' : ' · <b>הקישור פג</b>') + '</div>' : '') +
       '<div class="row end" style="margin-top:8px;gap:8px;flex-wrap:wrap">';
     if (k.status === 'ממתין לאישור מנהל' && S.me.role === 'מנהל') h2 += '<button class="btn primary sm" data-a="ctApprove" data-id="' + esc(k.id) + '">אישור המחיר</button>';
     if (['טיוטה', 'מאושר לשליחה'].indexOf(k.status) >= 0) h2 += '<button class="btn primary sm" data-a="ctSend" data-id="' + esc(k.id) + '">שליחה ללקוח</button>';
     if (k.status === 'נשלח ללקוח') h2 += '<button class="btn primary sm" data-a="ctSend" data-id="' + esc(k.id) + '">' + (S.ctLinks && S.ctLinks[k.id] ? 'הקישור לחתימה' : 'קישור חדש לחתימה') + '</button>';
+    if (['טיוטה', 'מאושר לשליחה', 'נשלח ללקוח'].indexOf(k.status) >= 0 && !k.archived_at && S.perm.edit && S.perm.edit.indexOf('Customers') >= 0) h2 += '<button class="btn sm" data-a="ctManual" data-id="' + esc(k.id) + '">נחתם ידנית</button>';
     if (CT_OPEN.indexOf(k.status) >= 0 && !k.archived_at) h2 += '<button class="btn sm" data-a="ctEdit" data-id="' + esc(k.id) + '">עריכה</button><button class="btn danger sm" data-a="ctCancel" data-id="' + esc(k.id) + '">ביטול</button>';
     /* סבב 30: ארכיון (טיוטה, בוטל או נחתם) ומחיקה (מנהל) */
     if (k.archived_at) h2 += '<button class="btn sm" data-a="arcSet" data-k="contract" data-id="' + esc(k.id) + '" data-on="0">החזרה מהארכיון</button>';
@@ -4618,6 +4632,7 @@ var ACT = {
     busy(true, 'הקישור נוצר...');
     api('contractSend', { id: id }).then(function (r) { busy(false); ctAfter(r, S.cid); }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
+  ctManual: function (el) { var k = ctFind(el.dataset.id); if (k) docForm(k); },
   ctWaTpl: function (el) { var c = S.ctLinkCur; if (c) ctLinkModal(c.k, c.link, +el.dataset.v); },
   ctCompose: function (el) { var k = ctFind(el.dataset.id); if (k) ctComposeModal(k, el.dataset.mode); },
   ctMailTpl: function (el) {
