@@ -1098,6 +1098,73 @@ body.dsk #sthumb.on:hover,body.dsk #sthumb.drag{opacity:1;width:10px;right:2px}
 body.dsk #sthumb.drag{cursor:grabbing;transition:none}
 html.lock body.dsk #sthumb{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){body.dsk #sthumb{transition:none}}
+
+/* ======================= סבב 49: טפסים ושלבי מילוי, לפי ההדמיה שאושרה =======================
+   [רואי] "מרוח עם כפתורים גדולים מדי והדף קופץ לי כל פעם שאני עושה הבא". שדות נמוכים יותר, בחירה כמתג קומפקטי,
+   טור שלבים בצד במחשב, פס "הקודם / הבא" קבוע בתחתית הכרטיס, שגיאה ליד השדה, וטופס עריכה כמגירה בצד. */
+label.f{margin-bottom:14px}
+label.f>span,.lbl-s{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.in{min-height:40px;padding:8px 12px;font-size:15px;border-width:1px;border-color:#cfdbe6}
+textarea.in{min-height:80px}
+.in.bad,.choice.bad{border-color:var(--red)!important;box-shadow:0 0 0 3px var(--red-soft)!important}
+.ferr{display:block;margin-top:4px;font-size:13px;font-weight:500;color:var(--red)}
+.choice:not(.roles){display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#edf2f7;max-width:100%;border:1px solid transparent}
+.choice:not(.roles) label{flex:0 0 auto}
+.choice:not(.roles) span{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:500;font-size:14.5px}
+.choice:not(.roles) input:checked+span{background:#fff;color:var(--ink);font-weight:700;border:0;box-shadow:0 1px 2px rgba(11,29,48,.16)}
+.fch{margin:0 0 14px}
+.check{min-height:40px;padding:6px 12px;border-width:1px}
+.geo-row .btn{min-height:40px}
+.wform .check{display:inline-flex;width:auto;margin:0 0 6px;margin-inline-end:6px}
+.whead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px}
+.whead h2{margin:0;font-size:18px}
+.wform .card.soft{padding:12px 14px;margin-bottom:10px}
+.wform .card.soft .line{align-items:center;margin-bottom:6px}
+.wform .card.soft h3{font-size:15px;margin:0}
+.wfoot{position:sticky;bottom:0;z-index:4;background:#fff;margin:16px -20px -16px;padding:12px 20px;border-top:1px solid var(--sline);border-radius:0 0 16px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wfoot .btn{flex:0 0 auto;min-height:42px;font-size:15px;padding:8px 18px}
+.wfoot .wsp{flex:1}
+.wfoot .wnext{min-width:180px}
+.wdraft{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.wdraft span{display:none}
+body.dsk .wizwrap{display:grid;grid-template-columns:232px minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+body.dsk .wrail{position:sticky;top:76px;background:#fff;border:1px solid var(--sline);border-radius:16px;padding:8px}
+body.dsk .wrail .wsteps{flex-direction:column;gap:2px;margin:0}
+body.dsk .wrail .wsteps button{flex-direction:row;justify-content:flex-start;gap:10px;min-height:42px;border:0;background:none;padding:0 8px;font-size:14px;color:var(--muted);border-radius:10px;text-align:right}
+body.dsk .wrail .wsteps button .n{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:#edf2f7;flex:none}
+body.dsk .wrail .wsteps button.done{color:var(--teal-ink)}
+body.dsk .wrail .wsteps button.done .n{background:#e2f6f2;color:var(--teal-ink)}
+body.dsk .wrail .wsteps button.cur{background:var(--ink);color:#fff;font-weight:700}
+body.dsk .wrail .wsteps button.cur .n{background:#16B39A;color:var(--ink)}
+body.dsk .wrail .wsteps button:disabled:not(.cur){opacity:.55}
+body.dsk .wrail .wsteps button.done:hover{background:#f2f7fb}
+body.dsk .wdraft{flex-direction:column;align-items:stretch;gap:6px;padding:10px 8px 4px;border-top:1px solid var(--sline);margin:6px 0 0}
+body.dsk .wdraft span{display:block;font-size:12.5px;line-height:1.45}
+body.dsk .wform .cols{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+body.dsk .fch{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:10px 0;margin:0;border-bottom:1px solid var(--line2)}
+body.dsk .fch>.lbl-s{margin:0}
+body.dsk .fch>.choice{justify-self:start}
+body.dsk .modal.drawer{align-items:stretch;justify-content:flex-end;padding:0}
+body.dsk .modal.drawer .box{max-width:560px;width:100%;min-height:100vh;border-radius:0;padding:20px 24px 0;display:flex;flex-direction:column;animation:aqDrawer .24s var(--ease) both}
+body.dsk .modal.drawer .box>form{flex:1;display:flex;flex-direction:column}
+body.dsk .modal.drawer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.dsk .modal.drawer form>.wiz-nav:last-child{position:sticky;bottom:0;margin:auto -24px 0;padding:12px 24px;background:#fff;border-top:1px solid var(--sline);align-items:center}
+body.dsk .modal.drawer .wiz-nav .btn{flex:0 0 auto;width:auto;min-height:42px;font-size:15px;padding:8px 22px}
+@keyframes aqDrawer{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+body.dsk:has(form[data-form="wiz"]) .dnew{display:none}
+.dirtynote{margin-inline-start:auto;font-size:13px;color:var(--warm);align-self:center}
+.dirtynote::before{content:'● '}
+@media (max-width:760px){
+  .in{min-height:44px;font-size:16px}
+  .choice:not(.roles){display:flex}
+  .choice:not(.roles) label{flex:1 1 auto}
+  .choice:not(.roles) span{min-height:42px;justify-content:center}
+  .wfoot{bottom:calc(64px + env(safe-area-inset-bottom));margin:12px -14px -12px;padding:10px 14px;border-radius:0 0 12px 12px}
+  .wfoot .btn{flex:1 1 auto}
+  .wfoot .wsp{display:none}
+  .wfoot .wnext{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){body.dsk .modal.drawer .box{animation:none}}
 </style>
 </head>
 <body>
@@ -2828,8 +2895,8 @@ function partsSync(box) {
   });
   box.querySelector('input[type="hidden"]').value = out.length ? JSON.stringify(out) : '';
 }
-function openModal(html) {
-  $('modal').innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="box">' + html + '</div></div>';
+function openModal(html, cls) {
+  $('modal').innerHTML = '<div class="modal' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true"><div class="box">' + html + '</div></div>';
   var i = document.querySelector('.modal .in'); if (i && window.innerWidth > 760) i.focus();
   hModalOpened();
 }
@@ -2852,8 +2919,9 @@ function openForm(ent, rec, defaults, opts) {
     '<form data-form="save" autocomplete="off" data-ent="' + ent + '" data-id="' + esc(rec.id || '') + '" data-base="' + esc(rec.updated_at || '') + '" data-cid="' + esc(cid || '') + '"' + (opts.quick ? ' data-quick="1"' : '') + '>' +
     '<div class="cols">' + main.map(function (k) { return fieldHtml(ent, k, vals, cid); }).join('') + '</div>' +
     (more.length ? '<details class="more"><summary>פרטים נוספים</summary><div class="cols">' + more.map(function (k) { return fieldHtml(ent, k, vals, cid); }).join('') + '</div></details>' : '') +
-    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="' + (opts.quick ? 'quickCancel' : 'close') + '">ביטול</button></div></form>';
-  openModal(h);
+    '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="' + (opts.quick ? 'quickCancel' : 'close') + '">ביטול</button><span class="dirtynote" hidden>יש שינויים שלא נשמרו</span></div></form>';
+  /* סבב 49: טופס עריכה נפתח כמגירה בצד (במחשב), והדף נשאר גלוי מאחור */
+  openModal(h, 'drawer');
 }
 function reopenPending(newId) {
   var pf = S.pendingForm;
@@ -3251,7 +3319,7 @@ function wf(group, k, labelText, type, opts) {
   else if (type === 'long') inp = '<textarea class="in" ' + n + '>' + esc(v) + '</textarea>';
   else inp = '<input class="in" ' + n + ' autocomplete="off" type="' + (type === 'num' ? 'text' : type) + '"' + (type === 'tel' || type === 'email' || type === 'num' ? ' dir="ltr"' : '') +
     (type === 'num' ? ' inputmode="decimal"' : '') + (type === 'tel' ? ' inputmode="tel" placeholder="050-1234567"' : '') + ' value="' + esc(type === 'tel' ? fmtPhone(v) : v) + '">';
-  return type === 'choice' || type === 'choiceOf' ? '<div class="f" style="margin-bottom:14px"><span style="display:block;font-weight:500;margin-bottom:6px">' + esc(labelText) + '</span>' + inp + '</div>'
+  return type === 'choice' || type === 'choiceOf' ? '<div class="f fch" role="radiogroup" aria-label="' + esc(labelText) + '"><span class="lbl-s">' + esc(labelText) + '</span>' + inp + '</div>'
     : '<label class="f"><span>' + esc(labelText) + '</span>' + inp + '</label>';
 }
 /* סוג החדר: מהרשימה (room_type) או טקסט חופשי. משמש באשף ובטופס הסניף. */
@@ -3320,7 +3388,7 @@ function wizAssetRow(a, i) {
   if (!trial) {
     var model = '<div class="choice">' + ['שכירות', 'קנייה'].map(function (o) { return '<label><input type="radio" data-wa="' + i + '" name="ownership_model_' + i + '" data-k="ownership_model" value="' + esc(o) + '"' + (o === a.ownership_model ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
     var dateK = a.ownership_model === 'שכירות' ? ['contract_start', 'תחילת חוזה (הסיום יחושב ל-60 חודשים)'] : ['install_date', 'תאריך התקנה'];
-    h += '<div class="f" style="margin-bottom:14px"><span style="display:block;font-weight:500;margin-bottom:6px">סוג התקשרות</span>' + model + '</div>' +
+    h += '<div class="f fch" role="radiogroup" aria-label="סוג התקשרות"><span class="lbl-s">סוג התקשרות</span>' + model + '</div>' +
       (a.ownership_model ? '<div class="cols"><label class="f"><span>' + dateK[1] + '</span><input class="in" type="date" data-wa="' + i + '" name="' + dateK[0] + '" value="' + esc(a[dateK[0]] || '') + '"></label></div>' : '');
   }
   return h + '</div>';
@@ -3431,11 +3499,13 @@ VIEWS.wizard = function () {
   }
   var steps = wizSteps(), st = w.step, key = wizKey(), trial = w.kind === 'trial';
   var h = backBar() + '<div class="line"><h1>לקוח חדש</h1><div class="row">' + chip(trial ? 'לקוח ניסיון' : 'לקוח קבוע') + '<button class="btn sm" data-a="wizKind">שינוי סוג הלקוח</button></div></div>' +
-    '<ol class="wsteps" aria-label="שלבי האשף">' + steps.map(function (x, i) {
+    /* סבב 49: טור שלבים בצד (במחשב), כרטיס עם כותרת השלב, ופס כפתורים קבוע בתחתית הכרטיס */
+    '<div class="wizwrap"><aside class="wrail"><ol class="wsteps" aria-label="שלבי האשף">' + steps.map(function (x, i) {
       var cls = i === st ? 'cur' : i <= w.max ? 'done' : '';
-      return '<li><button type="button" data-a="wizGo" data-i="' + i + '" class="' + cls + '"' + (i === st || i > w.max ? ' disabled' : '') + (i === st ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(x[1]) + '</span></button></li>';
-    }).join('') + '</ol><div class="muted">שלב ' + (st + 1) + ' מתוך ' + steps.length + ': <b>' + esc(steps[st][1]) + '</b></div>' +
-    '<form data-form="wiz" class="card" autocomplete="off" novalidate>';
+      return '<li><button type="button" data-a="wizGo" data-i="' + i + '" class="' + cls + '"' + (i === st || i > w.max ? ' disabled' : '') + (i === st ? ' aria-current="step"' : '') + '><span class="n">' + (cls === 'done' ? '✓' : i + 1) + '</span><span class="t">' + esc(x[1]) + '</span></button></li>';
+    }).join('') + '</ol><div class="wdraft"><button type="button" class="btn sm" data-a="wizDraft">שמירה כטיוטה</button>' +
+    '<span class="muted small">' + (w.draft_id ? 'ממשיכים טיוטה שמורה. השמירה מעדכנת אותה.' : 'ההתקדמות נשמרת עד סגירת הלשונית. טיוטה נשמרת בשרת וזמינה מכל מכשיר.') + '</span></div></aside>' +
+    '<div class="wmain"><form data-form="wiz" class="card wform" autocomplete="off" novalidate><div class="whead"><h2>' + esc(steps[st][1]) + '</h2><span class="muted small">שלב ' + (st + 1) + ' מתוך ' + steps.length + '</span></div>';
   if (key === 'customer') {
     h += wf('customer', 'display_name', 'שם הלקוח לתצוגה *') + '<div class="cols">' + wf('customer', 'legal_name', 'שם משפטי') + wf('customer', 'company_number', 'ח.פ. או מספר עוסק') + '</div>' +
       '<div class="cols">' + wf('customer', 'main_phone', 'טלפון רשום', 'tel') + wf('customer', 'main_email', 'דוא"ל רשום', 'email') + '</div>' +
@@ -3443,11 +3513,11 @@ VIEWS.wizard = function () {
       '<details class="more"><summary>כתובת רשומה (אם שונה מכתובת האתר)</summary><div class="cols">' + wf('customer', 'reg_street', 'רחוב ומספר') + wf('customer', 'reg_city', 'עיר') + wf('customer', 'reg_zip', 'מיקוד') + '</div></details>';
   } else if (key === 'assign') {
     var cw = w.customer, can = !!S.perm.aff;
-    h += '<div class="f"><span class="lbl-s">שייכות הלקוח</span>' +
+    h += '<div class="f fch"><span class="lbl-s">שייכות הלקוח</span><div>' +
       '<label class="check"><input type="checkbox" checked disabled><span><b>Air-Qualitee</b> <span class="muted small">(כל לקוח, קבוע)</span></span></label>' +
       AFF.map(function (a) { return '<label class="check"><input type="checkbox" data-g="customer" name="' + a[0] + '" value="כן"' + (cw[a[0]] === 'כן' ? ' checked' : '') + (can ? '' : ' disabled') + '><span><b>' + esc(a[1]) + '</b></span></label>'; }).join('') +
-      (can ? '' : '<small class="muted">השייכות נקבעת כברירת מחדל (A-Q וגלעד טל שיווק). מנהל או משרד יכולים לשנות אותה בכרטיס הלקוח.</small>') + '</div>' +
-      (trial ? '<div class="f"><span class="lbl-s">שלב הקשר</span>' + chip(TRIAL_STATUS) + '</div>' : wf('customer', 'status', 'שלב הקשר', 'choiceOf', WIZ_STATUS)) +
+      (can ? '' : '<small class="muted" style="display:block">השייכות נקבעת כברירת מחדל (A-Q וגלעד טל שיווק). מנהל או משרד יכולים לשנות אותה בכרטיס הלקוח.</small>') + '</div></div>' +
+      (trial ? '<div class="f fch"><span class="lbl-s">שלב הקשר</span><div>' + chip(TRIAL_STATUS) + '</div></div>' : wf('customer', 'status', 'שלב הקשר', 'choiceOf', WIZ_STATUS)) +
       wf('customer', 'owner', 'אחראי ב-A-Q', 'choice', 'owner') + wf('customer', 'source_ref', 'מקור המידע או אסמכתה');
   } else if (key === 'site') {
     h += '<p class="muted" style="margin-top:0">כתובת לכל סניף או אתר התקנה. ניתן להוסיף עד ' + WIZ_SITES_MAX + ' סניפים, ובשלבים הבאים לשייך לכל סניף את אנשי הקשר והמכשירים שלו. לרשימה ארוכה יותר יש לשמור את הלקוח, ולהשתמש ב"ייבוא מאקסל" או ב"טופס כתובות ללקוח" בלשונית "סניפים" בכרטיס הלקוח.</p>' +
@@ -3479,18 +3549,18 @@ VIEWS.wizard = function () {
   } else {
     h += wizSummaryHtml();
   }
-  h += '<div id="formErr"></div><div class="wiz-nav">';
-  if (st > 0) h += '<button type="button" class="btn big" data-a="wizBack">הקודם</button>';
-  if (st < steps.length - 1) h += '<button type="submit" class="btn primary big">הבא</button>';
+  h += '<div id="formErr"></div><div class="wiz-nav wfoot">';
+  if (st > 0) h += '<button type="button" class="btn" data-a="wizBack">הקודם</button>';
+  h += '<span class="wsp"></span>';
+  if (st < steps.length - 1) h += '<button type="submit" class="btn primary wnext">הבא: ' + esc(steps[st + 1][1]) + '</button>';
   else {
-    h += '<button type="button" class="btn primary big" data-a="wizSave">שמירת הלקוח</button>';
-    if (S.perm.intake) h += '</div><div class="wiz-nav"><button type="button" class="btn dark big" data-a="wizSave" data-intake="1">שמירה והפקת טופס קליטה</button>';
+    if (S.perm.intake) h += '<button type="button" class="btn" data-a="wizSave" data-intake="1">שמירה והפקת טופס קליטה</button>';
+    h += '<button type="button" class="btn primary wnext" data-a="wizSave">שמירת הלקוח</button>';
   }
-  h += '</div><div class="wiz-nav"><button type="button" class="btn big" data-a="wizDraft">שמירה כטיוטה</button></div>' +
-    (w.draft_id ? '<p class="muted small" style="margin-bottom:0">ממשיכים טיוטה שמורה. השמירה מעדכנת אותה.</p>' : '') + '</form>' +
+  h += '</div></form>' +
     '<div class="row end"><button class="btn sm" data-a="wizReset">ניקוי הטופס</button></div>';
   if (S.draftList && S.draftList.length) h += '<details class="more" style="margin-top:12px"><summary>טיוטות שמורות (' + S.draftList.length + ')</summary>' + draftsHtml() + '</details>';
-  return h;
+  return h + '</div></div>';
 };
 function plusDaysFrom(ds, n) { return new Date((dayNum(ds) + n) * 864e5).toISOString().slice(0, 10); }
 function trialLenText(s, e) {
@@ -3600,31 +3670,32 @@ function wizCollect() {
 function wizValidate() {
   var w = S.wiz, key = wizKey();
   if (key === 'customer') {
+    WIZ_ERR_AT = 'input[name="display_name"][data-g="customer"]';
     if (!String(w.customer.display_name || '').trim()) return 'לא ניתן להמשיך. יש להשלים את השדה: שם הלקוח.';
     var n = w.customer.display_name.trim().toLowerCase();
     var hit = rows('Customers').filter(function (c) { return c.display_name.trim().toLowerCase() === n; })[0];
     if (hit) return 'קיים לקוח בשם זה (' + hit.id + ').';
-    if (w.customer.main_phone && normPhone(w.customer.main_phone) === null) return 'הטלפון הרשום אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
-    if (w.customer.main_email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w.customer.main_email)) return 'הדוא"ל הרשום אינו תקין.';
+    if (w.customer.main_phone && normPhone(w.customer.main_phone) === null) return (WIZ_ERR_AT = 'input[name="main_phone"][data-g="customer"]'),  'הטלפון הרשום אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
+    if (w.customer.main_email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w.customer.main_email)) return (WIZ_ERR_AT = 'input[name="main_email"][data-g="customer"]'),  'הדוא"ל הרשום אינו תקין.';
   }
   if (key === 'site') {
     for (var si = 0; si < w.sites.length; si++) {
       var st = w.sites[si], nm1 = w.sites.length > 1 ? ' בסניף ' + (si + 1) : '';
-      if (st.room_sel === 'אחר' && !String(st.room_other || '').trim()) return 'בחרת "אחר" בסוג החדר' + nm1 + '. יש להקליד את סוג החדר, או לבחור מהרשימה.';
-      if (si > 0 && !String(st.site_name || '').trim() && !String(st.street || '').trim() && !String(st.city || '').trim()) return 'סניף ' + (si + 1) + ' ריק. יש להזין שם, רחוב או עיר, או להסיר את הסניף.';
+      if (st.room_sel === 'אחר' && !String(st.room_other || '').trim()) return (WIZ_ERR_AT = '[data-s="' + si + '"][name="room_other"]'),  'בחרת "אחר" בסוג החדר' + nm1 + '. יש להקליד את סוג החדר, או לבחור מהרשימה.';
+      if (si > 0 && !String(st.site_name || '').trim() && !String(st.street || '').trim() && !String(st.city || '').trim()) return (WIZ_ERR_AT = '[data-s="' + si + '"][name="site_name"]'),  'סניף ' + (si + 1) + ' ריק. יש להזין שם, רחוב או עיר, או להסיר את הסניף.';
     }
   }
   if (key === 'contacts') {
     for (var i = 0; i < w.contacts.length; i++) {
       var k = w.contacts[i], nm = String(k.full_name || '').trim();
-      if ((k.phone || k.email || k.role) && !nm) return 'לא ניתן להמשיך. יש להשלים את השם המלא של איש קשר ' + (i + 1) + ', או להסיר אותו.';
-      if (k.phone && normPhone(k.phone) === null) return 'מספר הטלפון של איש קשר ' + (i + 1) + ' אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
-      if (k.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(k.email)) return 'כתובת הדוא"ל של איש קשר ' + (i + 1) + ' אינה תקינה.';
+      if ((k.phone || k.email || k.role) && !nm) return (WIZ_ERR_AT = '[data-c="' + i + '"][name="full_name"]'),  'לא ניתן להמשיך. יש להשלים את השם המלא של איש קשר ' + (i + 1) + ', או להסיר אותו.';
+      if (k.phone && normPhone(k.phone) === null) return (WIZ_ERR_AT = '[data-c="' + i + '"][name="phone"]'),  'מספר הטלפון של איש קשר ' + (i + 1) + ' אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
+      if (k.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(k.email)) return (WIZ_ERR_AT = '[data-c="' + i + '"][name="email"]'),  'כתובת הדוא"ל של איש קשר ' + (i + 1) + ' אינה תקינה.';
     }
   }
   if (key === 'assets') {
-    if (w.assets.some(function (a) { return !a.product_id; })) return 'לא ניתן להמשיך. יש לבחור מוצר בכל שורת מכשיר או להסיר את השורה.';
-    if (w.kind !== 'trial' && w.assets.some(function (a) { return !a.ownership_model; })) return 'לא ניתן להמשיך. יש לבחור שכירות או קנייה בכל שורת מכשיר.';
+    if (w.assets.some(function (a) { return !a.product_id; })) return (WIZ_ERR_AT = '[data-wa="' + w.assets.findIndex(function (a) { return !a.product_id; }) + '"][name="product_id"]'),  'לא ניתן להמשיך. יש לבחור מוצר בכל שורת מכשיר או להסיר את השורה.';
+    if (w.kind !== 'trial' && w.assets.some(function (a) { return !a.ownership_model; })) return (WIZ_ERR_AT = '[data-wa="' + w.assets.findIndex(function (a) { return !a.ownership_model; }) + '"][data-k="ownership_model"]'),  'לא ניתן להמשיך. יש לבחור שכירות או קנייה בכל שורת מכשיר.';
     if (w.kind === 'trial') {
       var ts = w.trial.start || S.today, te = w.trial.end || plusDaysFrom(ts, trialDays());
       if (!/^\d{4}-\d{2}-\d{2}$/.test(ts) || !/^\d{4}-\d{2}-\d{2}$/.test(te)) return 'יש להזין תאריך תחילה ותאריך סיום לניסיון.';
@@ -3634,7 +3705,7 @@ function wizValidate() {
   }
   if (key === 'terms' && S.perm.prices) {
     var bad = wizLines().filter(function (l) { return isNaN(l.total); })[0];
-    if (bad) return 'יש להזין מחיר ליחידה עבור ' + bad.name + ' (' + bad.model + '), או לחזור לשלב המכשירים ולהסיר אותו.';
+    if (bad) return (WIZ_ERR_AT = '[data-ln="' + bad.key + '"][name="net"]'), 'יש להזין מחיר ליחידה עבור ' + bad.name + ' (' + bad.model + '), או לחזור לשלב המכשירים ולהסיר אותו.';
     var bd = wizLines().filter(function (l) { return l.net < 0 || (l.disc !== '' && (isNaN(numVal(l.disc)) || numVal(l.disc) > 100)); })[0];
     if (bd) return 'המחיר או ההנחה עבור ' + bd.name + ' אינם תקינים. ההנחה היא אחוז בין 0 ל-100.';
   }
@@ -3648,8 +3719,9 @@ function nameConfirm(name, onOk, onCancel) {
 }
 function wizNext(target) {
   wizCollect();
+  WIZ_ERR_AT = '';
   var w = S.wiz, m = wizValidate();
-  if (m) { $('formErr').innerHTML = '<div class="err-box">' + esc(m) + '</div>'; return; }
+  if (m) { $('formErr').innerHTML = '<div class="err-box" role="alert">' + esc(m) + '</div>'; wizMarkErr(m); return; }
   if (wizKey() === 'contacts' && !w.nameOk) {
     var bad = w.contacts.filter(function (k) { return looksLikePhone(k.full_name); })[0];
     if (bad) return nameConfirm(bad.full_name, function () { closeModal(); w.nameOk = true; wizMove(target); }, function () { render(); });
@@ -3660,7 +3732,43 @@ function wizMove(i) {
   var w = S.wiz;
   w.step = Math.max(0, Math.min(i, wizSteps().length - 1));
   w.max = Math.max(w.max || 0, w.step);
-  saveWiz(); render(); window.scrollTo(0, 0); hRecord();
+  saveWiz(); render(); wizSettle(); hRecord();
+}
+/* סבב 49: [רואי] "הדף קופץ לי כל פעם שאני עושה הבא". הדף לא קופץ לראש: גוללים רק אם ראש הכרטיס יצא מהמסך,
+   והסמן עובר לשדה הראשון של השלב (במחשב בלבד, כדי שבטלפון לא תיפתח המקלדת). */
+function wizSettle() {
+  var f = document.querySelector('form[data-form="wiz"]');
+  if (!f) return;
+  var top = f.getBoundingClientRect().top, lim = dsk() ? 16 : 64;
+  if (top < lim) window.scrollTo(0, Math.max(0, window.scrollY + top - lim - 8));
+  if (!dsk()) return;
+  var el = f.querySelector('.in:not([type="hidden"]):not([disabled]), .choice input, .check input:not([disabled])');
+  if (el) try { el.focus({ preventScroll: true }); } catch (e) {}
+}
+/* סבב 49: שגיאה ליד השדה. wizValidate מסמן איזה שדה (WIZ_ERR_AT), והשדה מקבל מסגרת, שורת הסבר והסמן */
+var WIZ_ERR_AT = '';
+function wizMarkErr(msg) {
+  var f = document.querySelector('form[data-form="wiz"]'), sel = WIZ_ERR_AT;
+  WIZ_ERR_AT = '';
+  if (!f || !sel) return;
+  var el = f.querySelector(sel);
+  if (!el) return;
+  var box = el.type === 'radio' ? el.closest('.choice') : el;
+  box.classList.add('bad');
+  if (el.type !== 'radio') el.setAttribute('aria-invalid', 'true');
+  var host = box.closest('label.f') || box.parentNode, sp = document.createElement('span');
+  sp.className = 'ferr'; sp.textContent = msg;
+  if (box.closest('label.f')) host.appendChild(sp); else box.insertAdjacentElement('afterend', sp);
+  var r = box.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > window.innerHeight - 90) box.scrollIntoView({ block: 'center' });
+  try { el.focus({ preventScroll: true }); } catch (e) {}
+}
+function wizClearErr(el) {
+  var box = el.type === 'radio' ? el.closest('.choice') : el;
+  if (!box || !box.classList.contains('bad')) return;
+  box.classList.remove('bad'); el.removeAttribute('aria-invalid');
+  var host = box.closest('label.f'), sp = host ? host.querySelector('.ferr') : box.nextElementSibling;
+  if (sp && sp.classList.contains('ferr')) sp.remove();
 }
 function wizPayload(force) {
   var w = S.wiz, trial = w.kind === 'trial', many = w.sites.length > 1;
@@ -5106,6 +5214,9 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var el = e.target;
+  /* סבב 49: הקלדה בשדה שסומן בשגיאה מנקה את הסימון. בטופס עריכה: סימון "יש שינויים שלא נשמרו" */
+  if (el.closest && el.closest('form[data-form="wiz"]')) wizClearErr(el);
+  if (el.closest && el.closest('#modal form[data-form="save"]')) { var dn = document.querySelector('#modal .dirtynote'); if (dn) dn.hidden = false; }
   if (el.dataset.i === 'agentQ') { S.q = el.value; var cp = el.selectionStart; render(); var qi = $('q'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } return; }
   if (el.classList && el.classList.contains('search')) { var sc = el.parentNode && el.parentNode.querySelector('.sclear'); if (sc) sc.classList.toggle('hidden', !el.value); }
   if (el.dataset.i === 'q') { S.q = el.value; drawResults(); clearTimeout(savePlace.t); savePlace.t = setTimeout(savePlace, 400); }
