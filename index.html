@@ -1082,6 +1082,22 @@ body.dsk:has(.cdr) .msheet .sh{left:414px}
 body.dsk .msheet .sh{animation:aqRise .2s var(--ease) both}
 body.dsk .ghost-out.msheet .sh{animation:aqSink .14s var(--ease-in) both}
 @media (prefers-reduced-motion: reduce){body.dsk .dnew{transition:none}}
+/* סבב 47: [רואי] פתיחת "חדש" (וכל חלון) העלימה את פס הגלילה, וכל הדף זז הצידה. במחשב פס הגלילה של הדף מוסתר תמיד,
+   ובמקומו "ידית" דקה בצבעי המותג שמופיעה רק בזמן גלילה או כשהעכבר ליד הקצה, ואפשר לגרור אותה. כך אין קפיצה כשהדף ננעל.
+   פסי גלילה פנימיים (טבלאות, חלונות) דקים ורכים. */
+html.dsk{scrollbar-width:none}
+html.dsk::-webkit-scrollbar{width:0;height:0}
+body.dsk *{scrollbar-width:thin;scrollbar-color:#c5d3df transparent}
+body.dsk ::-webkit-scrollbar{width:8px;height:8px}
+body.dsk ::-webkit-scrollbar-thumb{background:#c5d3df;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+body.dsk ::-webkit-scrollbar-track{background:transparent}
+#sthumb{display:none}
+body.dsk #sthumb{display:block;position:fixed;right:3px;top:0;width:6px;border-radius:6px;background:linear-gradient(180deg,#16B39A,#1a73c8);opacity:0;pointer-events:none;z-index:45;transition:opacity .35s ease,width .15s ease,right .15s ease;cursor:grab;touch-action:none}
+body.dsk #sthumb.on{opacity:.75;pointer-events:auto}
+body.dsk #sthumb.on:hover,body.dsk #sthumb.drag{opacity:1;width:10px;right:2px}
+body.dsk #sthumb.drag{cursor:grabbing;transition:none}
+html.lock body.dsk #sthumb{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){body.dsk #sthumb{transition:none}}
 </style>
 </head>
 <body>
@@ -1265,7 +1281,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 35;
+var APP_VERSION = 36;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -3231,7 +3247,7 @@ function wf(group, k, labelText, type, opts) {
   var v = S.wiz[group][k] || '', n = 'data-g="' + group + '" name="' + k + '"', inp;
   type = type || 'text';
   if (type === 'list') inp = selectHtml(k, S.lists[opts], v, 'לא נבחר', 'data-g="' + group + '"');
-  else if (type === 'choice' || type === 'choiceOf') inp = '<div class="choice">' + (type === 'choiceOf' ? opts : S.lists[opts] || []).map(function (o) { return '<label><input type="radio" ' + n + ' value="' + esc(o) + '"' + (o === v ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
+  else if (type === 'choice' || type === 'choiceOf') inp = '<div class="choice">' + (type === 'choiceOf' ? opts : (S.lists[opts] || []).concat(v && (S.lists[opts] || []).indexOf(v) < 0 ? [v] : [])).map(function (o) { return '<label><input type="radio" ' + n + ' value="' + esc(o) + '"' + (o === v ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>';
   else if (type === 'long') inp = '<textarea class="in" ' + n + '>' + esc(v) + '</textarea>';
   else inp = '<input class="in" ' + n + ' autocomplete="off" type="' + (type === 'num' ? 'text' : type) + '"' + (type === 'tel' || type === 'email' || type === 'num' ? ' dir="ltr"' : '') +
     (type === 'num' ? ' inputmode="decimal"' : '') + (type === 'tel' ? ' inputmode="tel" placeholder="050-1234567"' : '') + ' value="' + esc(type === 'tel' ? fmtPhone(v) : v) + '">';
@@ -7355,6 +7371,49 @@ ACT.dnew = function () {
     document.body.classList.toggle('dcmp', db.classList.contains('cmp'));
     if (Math.abs(d) > 4 || y < 40) lastY = y;
   }, { passive: true });
+})();
+/* סבב 47: ידית גלילה צפה במחשב (פס הגלילה של הדף מוסתר) */
+(function () {
+  var t = null, hideT = 0, drag = null;
+  function el() {
+    if (!t) { t = document.createElement('div'); t.id = 'sthumb'; t.setAttribute('aria-hidden', 'true'); document.body.appendChild(t); bind(); }
+    return t;
+  }
+  function geo() {
+    var de = document.documentElement, vh = window.innerHeight, sh = Math.max(de.scrollHeight, document.body.scrollHeight);
+    var h = Math.max(40, Math.round(vh * vh / sh)), max = sh - vh;
+    return { vh: vh, sh: sh, h: h, max: max, top: max > 0 ? Math.round((window.scrollY / max) * (vh - h)) : 0 };
+  }
+  function place() {
+    var e = el(), g = geo();
+    if (!document.body.classList.contains('dsk') || g.max <= 2) { e.classList.remove('on'); return null; }
+    e.style.height = g.h + 'px'; e.style.transform = 'translateY(' + g.top + 'px)';
+    return g;
+  }
+  function show() {
+    if (!place()) return;
+    t.classList.add('on'); clearTimeout(hideT);
+    hideT = setTimeout(function () { if (!drag && !t.matches(':hover')) t.classList.remove('on'); }, 1100);
+  }
+  function bind() {
+    t.addEventListener('pointerdown', function (e) {
+      var g = geo(); if (g.max <= 0) return;
+      e.preventDefault(); drag = { y: e.clientY, s: window.scrollY, k: g.max / Math.max(1, g.vh - g.h) };
+      t.classList.add('drag'); t.setPointerCapture(e.pointerId);
+    });
+    t.addEventListener('pointermove', function (e) { if (drag) window.scrollTo(0, drag.s + (e.clientY - drag.y) * drag.k); });
+    var end = function () { if (!drag) return; drag = null; t.classList.remove('drag'); show(); };
+    t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+    t.addEventListener('mouseleave', function () { if (!drag) show(); });
+  }
+  /* מצב מחשב גם על html, כדי להסתיר את פס הגלילה של הדף */
+  function sync() { document.documentElement.classList.toggle('dsk', document.body.classList.contains('dsk')); place(); }
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('scroll', show, { passive: true });
+  window.addEventListener('resize', place);
+  document.addEventListener('mousemove', function (e) { if (e.clientX > window.innerWidth - 16 && document.body.classList.contains('dsk')) show(); }, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(document.body);
+  sync();
 })();
 /* Ctrl+K (גם במקלדת עברית) פותח את החיפוש מכל מסך */
 document.addEventListener('keydown', function (e) {
