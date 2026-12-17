@@ -1194,6 +1194,14 @@ body.dsk .msheet.dn .srow .ic svg{width:20px;height:20px}
 .choice:not(.roles) span{border-radius:8px}
 body.dsk .wrail .wsteps button{border-radius:8px}
 body.dsk .vtog button{border-radius:15px}
+
+/* סבב 53: [רואי] "כשאני בפלאפון ולוחץ על הפלוס זה עושה לי ריבוע כחול כזה שניה לפני שנפתח". זה סימון הלחיצה של הדפדפן בטלפון: מבוטל בכל המערכת, ובמקומו הכפתור מתכווץ קלות בלחיצה. */
+html{-webkit-tap-highlight-color:transparent}
+.mfab{transition:transform .12s ease}
+.mfab:active{transform:scale(.92)}
+.uerr{display:block;margin-top:4px;font-size:13px;color:var(--red)}
+.uerr[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){.mfab{transition:none}.mfab:active{transform:none}}
 </style>
 </head>
 <body>
@@ -1965,7 +1973,7 @@ VIEWS.invite = function () {
   return h + '<p class="muted">הוזמנת להצטרף למערכת בהרשאת <b>' + esc(d.role) + '</b>. יש לבחור שם משתמש וסיסמה. החשבון יהיה פעיל מיד בסיום.</p>' +
     '<form class="card" data-form="inviteAccept" data-pwform="1" data-email="' + esc(d.email) + '">' +
     '<div class="kv" style="margin-bottom:16px"><div><span>שם מלא</span>' + esc(d.full_name) + '</div><div><span>דוא"ל</span><bdi class="ltr">' + esc(d.email) + '</bdi></div></div>' +
-    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" required><small class="muted">3 עד 30 תווים: אותיות בעברית או באנגלית, ספרות, נקודה, מקף או קו תחתון</small></label>' +
+    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required><small class="muted">3 עד 30 תווים: אותיות בעברית או באנגלית, ספרות, נקודה, מקף או קו תחתון. לא כתובת דוא"ל.</small><span class="ferr uerr" role="alert" hidden></span></label>' +
     pwInput('password', 'סיסמה <i>*</i>', 'new-password') + pwRulesHtml() +
     pwInput('password2', 'אימות סיסמה <i>*</i>', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
     '<div id="authErr"></div><button class="btn primary big" type="submit" data-pwsubmit="1" disabled>יצירת החשבון</button>' +
@@ -1975,7 +1983,7 @@ VIEWS.register = function () {
   return '<div class="auth">' + backBar() + '<h1>הרשמה</h1><p class="muted">לאחר ההרשמה נדרש אישור מנהל. הכניסה למערכת תתאפשר לאחר האישור.</p>' +
     '<form class="card" data-form="register" data-pwform="1">' +
     '<label class="f"><span>שם מלא <i>*</i></span><input class="in" name="full_name" autocomplete="name" required></label>' +
-    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" required><small class="muted">אותיות בעברית או באנגלית וספרות, ללא רווחים</small></label>' +
+    '<label class="f"><span>שם משתמש <i>*</i></span><input class="in" name="username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required><small class="muted">אותיות בעברית או באנגלית וספרות, ללא רווחים</small><span class="ferr uerr" role="alert" hidden></span></label>' +
     '<label class="f"><span>דוא"ל</span><input class="in" type="email" name="email" dir="ltr" autocomplete="email"></label>' +
     pwInput('password', 'סיסמה <i>*</i>', 'new-password') + pwRulesHtml() +
     pwInput('password2', 'אימות סיסמה <i>*</i>', 'new-password') + '<div class="pw-match" aria-live="polite"></div>' +
@@ -2189,7 +2197,7 @@ function pwRulesHtml() {
 /* עדכון הרשימה, מד החוזק, התאמת האימות ומצב כפתור השליחה */
 function pwUpdate(form) {
   var el = form.elements, pw = el.password.value, p2 = el.password2.value;
-  var user = el.username ? el.username.value : (S.me && S.me.username), mail = el.email ? el.email.value : (S.me && S.me.email);
+  var user = el.username ? el.username.value : (S.me && S.me.username), mail = el.email ? el.email.value : (form.dataset.email || (S.me && S.me.email));
   var fails = pwFailures(pw, user, mail);
   Array.prototype.forEach.call(form.querySelectorAll('.pw-rules li'), function (li) {
     var ok = pw.length > 0 && fails.indexOf(li.dataset.rule) < 0;
@@ -2204,8 +2212,20 @@ function pwUpdate(form) {
   var m = form.querySelector('.pw-match');
   m.className = 'pw-match' + (p2 && p2 !== pw ? ' bad' : p2 ? ' good' : '');
   m.textContent = p2 ? (p2 === pw ? 'הסיסמאות תואמות.' : 'הסיסמאות אינן תואמות.') : '';
-  var ready = pw && !fails.length && p2 === pw && (!el.old || el.old.value);
+  var uMsg = el.username ? userNameProblem(el.username.value) : '', ue = form.querySelector('.uerr');
+  if (ue) { ue.textContent = uMsg; ue.hidden = !uMsg; el.username.setAttribute('aria-invalid', uMsg ? 'true' : 'false'); }
+  var ready = pw && !fails.length && p2 === pw && (!el.old || el.old.value) && !uMsg;
   form.querySelector('[data-pwsubmit]').disabled = !ready;
+}
+/* סבב 53: [משה] ניסה מייל או שם רגיל כשם משתמש ולא הבין למה לא עובר. אותו כלל כמו בשרת, עם הודעה ברורה ליד השדה. */
+function userNameProblem(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (v.indexOf('@') >= 0) return 'שם המשתמש אינו כתובת דוא"ל. יש לבחור שם קצר, לדוגמה moshe.';
+  if (/\s/.test(v)) return 'שם המשתמש ללא רווחים. אפשר נקודה במקום רווח, לדוגמה moshe.gazit.';
+  if (v.length < 3 || v.length > 30) return 'שם המשתמש צריך להיות באורך 3 עד 30 תווים.';
+  if (!/^[A-Za-z0-9._\-\u0590-\u05FF]+$/.test(v)) return 'שם המשתמש יכול לכלול רק אותיות, ספרות, נקודה, מקף או קו תחתון.';
+  return '';
 }
 function pwHideAll(form) {
   Array.prototype.forEach.call(form.querySelectorAll('.pw'), function (w) {
