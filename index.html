@@ -1052,7 +1052,7 @@ body.dsk .dhero .g{background:#fff}
    סבב 45: [רואי] "פס כחול שנשאר ומסתיר", "מהר מדי", ואנימציה ל"חדש". */
 body.dsk .dbar{transition:background-color .45s ease,box-shadow .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
 body.dsk .dbar.cmp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;pointer-events:none}
-body.dsk .dbar.cmp .gs,body.dsk .dbar.cmp .dnew,body.dsk .dbar.cmp .gres{pointer-events:auto}
+body.dsk .dbar.cmp .gs,body.dsk .dbar.cmp .gres{pointer-events:auto}
 body.dsk .dbar .gs{transition:flex-basis .5s cubic-bezier(.4,0,.2,1),max-width .5s cubic-bezier(.4,0,.2,1)}
 body.dsk .dbar .gq{transition:padding .5s cubic-bezier(.4,0,.2,1),box-shadow .45s ease,color .3s ease,border-color .2s ease}
 body.dsk .dbar.cmp .gs:not(:focus-within){flex:0 0 44px;max-width:44px}
@@ -1064,9 +1064,24 @@ body.dsk .dbar .gs .kbd{transition:opacity .3s ease}
 body.dsk .dbar.cmp .gs:focus-within .gq{box-shadow:0 8px 24px rgba(11,29,48,.18)}
 body.dsk .dnew{transition:padding .5s cubic-bezier(.4,0,.2,1),gap .5s cubic-bezier(.4,0,.2,1),background-color .2s ease}
 body.dsk .dnew span{display:inline-block;max-width:80px;overflow:hidden;white-space:nowrap;opacity:1;transition:max-width .5s cubic-bezier(.4,0,.2,1),opacity .3s ease}
-body.dsk .dbar.cmp .dnew{padding:0 5px;gap:0}
-body.dsk .dbar.cmp .dnew span{max-width:0;opacity:0}
+body.dsk.dcmp .dnew{padding:0 6px;gap:0}
+body.dsk.dcmp .dnew span{max-width:0;opacity:0}
 @media (prefers-reduced-motion: reduce){body.dsk .dbar,body.dsk .dbar .gs,body.dsk .dbar .gq,body.dsk .dnew,body.dsk .dnew span{transition:none}}
+/* סבב 46: [רואי] "המיקום של הפלוס עדיין נראה לי לא נכון". "חדש" צף בפינה השמאלית התחתונה (כמו "כתיבה" ב-Gmail):
+   מלא בראש הדף, ומתכווץ לעיגול + בגלילה למטה. כשחלונית הלקוח פתוחה הוא זז לידה. התפריט נפתח כלפי מעלה. */
+.dnew{display:none}
+body.dsk .dnew{display:flex;position:fixed;left:28px;bottom:24px;z-index:26;height:52px;border-radius:26px;padding:0 20px 0 6px;font-size:16px;box-shadow:0 10px 26px rgba(11,29,48,.24);transition:padding .5s cubic-bezier(.4,0,.2,1),gap .5s cubic-bezier(.4,0,.2,1),left .3s cubic-bezier(.4,0,.2,1),background-color .2s ease}
+body.dsk .dnew i{width:40px;height:40px}
+body.dsk .dnew i svg{width:20px;height:20px}
+body.dsk.dcmp .dnew{padding:0 6px}
+body.dsk:has(.cdr) .dnew{left:414px}
+body.dsk .msheet .sh{top:auto;bottom:88px;left:28px;transform-origin:bottom left}
+body.dsk:has(.cdr) .msheet .sh{left:414px}
+@keyframes aqRise{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes aqSink{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.98)}}
+body.dsk .msheet .sh{animation:aqRise .2s var(--ease) both}
+body.dsk .ghost-out.msheet .sh{animation:aqSink .14s var(--ease-in) both}
+@media (prefers-reduced-motion: reduce){body.dsk .dnew{transition:none}}
 </style>
 </head>
 <body>
@@ -7280,9 +7295,10 @@ function shell32() {
   if (!db) {
     db = document.createElement('div');
     db.id = 'dbar'; db.className = 'dbar';
-    db.innerHTML = '<button type="button" id="dnew" class="dnew" data-a="dnew" aria-haspopup="menu"><span>חדש</span><i>' + MICON.plus + '</i></button>';
     document.body.insertBefore(db, $('app'));
   }
+  /* סבב 46: "חדש" צף בפינה השמאלית התחתונה, מחוץ לסרגל */
+  if (!$('dnew')) document.body.insertAdjacentHTML('beforeend', '<button type="button" id="dnew" class="dnew" data-a="dnew" aria-haspopup="menu"><span>חדש</span><i>' + MICON.plus + '</i></button>');
   if (gs && !gs.querySelector('.kbd')) gs.insertAdjacentHTML('beforeend', '<span class="kbd" aria-hidden="true">Ctrl K</span>');
   if (!on) { if (gs && top && gs.parentNode !== top) top.insertBefore(gs, $('nav')); return; }
   if (gs && gs.parentNode !== db) db.insertBefore(gs, db.firstChild);
@@ -7336,6 +7352,7 @@ ACT.dnew = function () {
     if (y < 40) db.classList.remove('cmp');
     else if (d > 4) db.classList.add('cmp');
     else if (d < -8) db.classList.remove('cmp');
+    document.body.classList.toggle('dcmp', db.classList.contains('cmp'));
     if (Math.abs(d) > 4 || y < 40) lastY = y;
   }, { passive: true });
 })();
