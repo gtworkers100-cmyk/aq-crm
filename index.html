@@ -1213,6 +1213,10 @@ fieldset.bare[disabled]{opacity:.6}
 *{-webkit-tap-highlight-color:transparent}
 html.ptr :focus-visible{outline:none}
 html.ptr .choice input:focus-visible+span{outline:none}
+
+/* סבב 55: תקופת ניסיון */
+.trialcard{border-color:#bfe6de;background:var(--teal-soft)}
+.trialcard .trange{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:4px 0 6px;font-size:16px}
 </style>
 </head>
 <body>
@@ -1369,6 +1373,9 @@ function chipClass(v) {
   if (/^(לא פעיל|הוסר|בוטל|חסום)$/.test(v)) return '';
   return 'b';
 }
+/* סבב 55: [רואי] "תעשה את הטקסט ריחוף": תג השלב מסביר איפה משנים אותו (הסבר בלבד, לחיצה לא משנה כלום) */
+var STAGE_HINT = 'שינוי שלב: עריכת פרטים ← שלב הקשר';
+function stageChip(c) { var v = c.status || 'לא צוין שלב'; return '<span class="chip ' + chipClass(v) + '" title="' + STAGE_HINT + '">' + esc(v) + '</span>'; }
 function chip(v) { return v ? '<span class="chip ' + chipClass(v) + '">' + esc(v) + '</span>' : ''; }
 function rows(ent) { return S.data[ent] || []; }
 function byId(ent, id) { var r = rows(ent); for (var i = 0; i < r.length; i++) if (r[i].id === id) return r[i]; return null; }
@@ -1396,7 +1403,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 37;
+var APP_VERSION = 38;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2578,7 +2585,7 @@ VIEWS.customer = function () {
   var counts = { sites: of('Sites', c.id).length, assets: of('Assets', c.id).length, service: of('Service', c.id).filter(function (s) { return ['הושלם', 'בוטל'].indexOf(s.status) < 0; }).length + of('ServicePrep', c.id).filter(prepState).length,
     tasks: of('Tasks', c.id).filter(function (s) { return ['הושלם', 'בוטל'].indexOf(s.status) < 0; }).length, contacts: of('Contacts', c.id).length, docs: of('Documents', c.id).length };
   var h = backBar() +
-    '<div class="line"><div><h1>' + esc(c.display_name) + '</h1><div class="row" style="gap:6px">' + chip(c.status || 'לא צוין שלב') + (c.data_quality ? chip(c.data_quality) : '') + affTags(c) + '<span class="muted small">' + esc(c.id) + '</span></div></div>' +
+    '<div class="line"><div><h1>' + esc(c.display_name) + '</h1><div class="row" style="gap:6px">' + stageChip(c) + (c.data_quality ? chip(c.data_quality) : '') + affTags(c) + '<span class="muted small">' + esc(c.id) + '</span></div></div>' +
     '<div class="row">' + (intlDigits(c.main_phone) ? phoneBtns(c.main_phone, c.display_name) : '') + '</div></div>' +
     '<div id="presence" aria-live="polite">' + presenceHtml() + '</div>' + custSummary(c);
   h += '<div class="tabs" role="tablist">' + TABS.filter(function (t) { return (t[0] !== 'money' || S.perm.prices) && (t[0] !== 'rollout' || rolloutShow(c)) && (!S.perm.agent || AGENT_TABS.indexOf(t[0]) >= 0); }).map(function (t) {
@@ -2646,9 +2653,67 @@ function custSummary(c) {
     (end ? cell('assets', fmtDate(end), 'סיום חוזה קרוב') : '') + '</div>';
 }
 var TAB_VIEWS = {};
+/* סבב 55: תקופת הניסיון במקום אחד וברור, וכפתור לשינוי או הארכה בכל שלב (לכל המכשירים בניסיון יחד) */
+function trialAssets(cid) { return of('Assets', cid).filter(function (a) { return a.ownership_model === TRIAL_STATUS && a.status !== 'הוסר' && a.status !== 'אוחד'; }); }
+function trialRange(cid) {
+  var st = '', en = '';
+  trialAssets(cid).forEach(function (a) {
+    var s0 = a.trial_start || a.install_date || '', e0 = a.trial_end || (s0 ? plusDaysFrom(s0, trialDays()) : '');
+    if (s0 && (!st || s0 < st)) st = s0;
+    if (e0 && (!en || e0 > en)) en = e0;
+  });
+  return { start: st, end: en, n: trialAssets(cid).length };
+}
+function trialBlock(c) {
+  var r = trialRange(c.id);
+  if (!r.n) return c.status === TRIAL_STATUS ? '<div class="card soft"><b>לקוח בתקופת ניסיון</b><div class="muted small">אין ללקוח מכשירים מסוג "ניסיון", ולכן אין תאריכי ניסיון. הלקוח יעבור ל"לקוח פעיל" כשחוזה ייחתם.</div></div>' : '';
+  var left = r.end ? Math.round(dayNum(r.end) - dayNum(S.today)) : null;
+  var tail = left === null ? '' : left > 0 ? ' · נותרו ' + daysHe(left) : left === 0 ? ' · מסתיימת היום' : ' · הסתיימה לפני ' + daysHe(-left);
+  return '<div class="card trialcard"><div class="line"><h3>תקופת ניסיון</h3>' + (canEdit('Assets') ? '<button class="btn sm" data-a="trialEdit">שינוי תקופת הניסיון</button>' : '') + '</div>' +
+    '<div class="trange"><b>' + (r.start ? esc(fmtDate(r.start)) : 'לא נקבעה התחלה') + ' עד ' + (r.end ? esc(fmtDate(r.end)) : 'לא נקבע סיום') + '</b><span class="muted small">' +
+    (r.start && r.end ? daysHe(Math.round(dayNum(r.end) - dayNum(r.start))) : '') + tail + ' · ' + r.n + ' מכשירים בניסיון</span></div>' +
+    '<div class="muted small">אפשר לשנות או להאריך בכל שלב, עד ' + daysHe(trialMax()) + '.</div></div>';
+}
+function trialForm(cid) {
+  var r = trialRange(cid), st = r.start || S.today, en = r.end || plusDaysFrom(st, trialDays());
+  openModal('<h2>תקופת הניסיון</h2><p class="muted small" style="margin-top:-6px">התאריכים חלים על כל ' + r.n + ' המכשירים בניסיון של הלקוח. תקופה עד ' + daysHe(trialMax()) + '.</p>' +
+    '<form data-form="trialPeriod" data-cid="' + esc(cid) + '"><div class="cols">' +
+    '<label class="f"><span>תחילת הניסיון</span><input class="in" type="date" name="start" value="' + esc(st) + '" required data-i="trialIn"></label>' +
+    '<label class="f"><span>סיום הניסיון</span><input class="in" type="date" name="end" value="' + esc(en) + '" min="' + esc(st) + '" max="' + esc(plusDaysFrom(st, trialMax())) + '" required data-i="trialIn"></label></div>' +
+    '<div class="muted small" id="trialPLen"></div><div id="formErr"></div>' +
+    '<div class="wiz-nav"><button class="btn primary big" type="submit">שמירת התקופה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+  trialPLen();
+}
+function trialPLen() {
+  var f = document.querySelector('form[data-form="trialPeriod"]'); if (!f) return;
+  var st = f.elements.start.value, en = f.elements.end.value, el = $('trialPLen');
+  if (st) { f.elements.end.min = st; f.elements.end.max = plusDaysFrom(st, trialMax()); }
+  if (!st || !en) { el.textContent = ''; return; }
+  var n = Math.round(dayNum(en) - dayNum(st));
+  el.innerHTML = n < 0 ? '<span style="color:var(--red)">הסיום לפני ההתחלה.</span>' : n > trialMax() ? '<span style="color:var(--red)">' + daysHe(n) + '. תקופת ניסיון היא עד ' + daysHe(trialMax()) + '.</span>' : 'משך הניסיון: ' + daysHe(n) + '.';
+}
+document.addEventListener('input', function (e) { if (e.target && e.target.dataset && e.target.dataset.i === 'trialIn') trialPLen(); });
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form || form.dataset.form !== 'trialPeriod') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var st = form.elements.start.value, en = form.elements.end.value, cid = form.dataset.cid;
+  var bad = function (m) { $('formErr').innerHTML = '<div class="err-box">' + esc(m) + '</div>'; };
+  if (!st || !en) return bad('יש לבחור תאריך התחלה ותאריך סיום.');
+  var n = Math.round(dayNum(en) - dayNum(st));
+  if (n < 0) return bad('סיום הניסיון חייב להיות אחרי תחילתו.');
+  if (n > trialMax()) return bad('תקופת ניסיון היא עד ' + daysHe(trialMax()) + '.');
+  busy(true, 'שמירת תקופת הניסיון...');
+  api('trialPeriod', { customer_id: cid, trial_start: st, trial_end: en }).then(function () {
+    busy(false); closeModal(); toast('תקופת הניסיון עודכנה: ' + fmtDate(st) + ' עד ' + fmtDate(en) + '.');
+    return loadCustomer(cid, true);
+  }).catch(function (x) { busy(false); bad(errText(x)); });
+});
 TAB_VIEWS.details = function (c) {
   var h = (c.archived_at ? '<div class="note-box"><b>הלקוח בארכיון</b> מ-' + esc(fmtDate(c.archived_at)) + (c.archived_by ? ' (' + esc(c.archived_by) + ')' : '') + '. הוא לא מופיע ברשימות ובתזכורות. להחזרה: בתחתית הדף.</div>' : '') + dqLine(c) + (c.status === TRIAL_STATUS && S.perm.prices && canEdit('Customers') && canEdit('Assets') ? '<div class="note-box row" style="justify-content:space-between"><span>לקוח בתקופת ניסיון. בסיום הניסיון אפשר להמיר אותו ללקוח קבוע: מחיר ותנאים לכל סוג מכשיר.</span><button class="btn sm dark" data-a="convert">המרה ללקוח קבוע</button></div>' : '') +
+    trialBlock(c) +
     '<div class="card"><div class="line"><h3>פרטי הלקוח</h3>' + editBtn('Customers', c.id, 'עריכת פרטים') + '</div>' +
+    (canEdit('Customers') ? '<p class="muted small" style="margin:-4px 0 8px">לשינוי שלב הקשר, למשל החזרה ל"ניסיון": עריכת פרטים ← שלב הקשר.</p>' : '') +
     kvHtml('Customers', c, ['display_name', 'legal_name', 'company_number', 'customer_type', 'status', 'owner', 'main_phone', 'main_email', 'next_action', 'next_action_date', 'reg_street', 'reg_city', 'reg_zip', 'reg_country', 'data_quality', 'source_ref', 'notes'], true) + '</div>' + affBlock(c);
   var notes = of('Notes', c.id);
   h += '<div class="line"><h2>הערות תפעוליות</h2>' + addBtn('Notes', 'הערה חדשה') + '</div>';
@@ -3338,7 +3403,7 @@ var POST_ZIP_URL = 'https://doar.israelpost.co.il/locatezip';
 function wizSteps() { return S.wiz && S.wiz.kind === 'trial' ? WIZ_TRIAL : WIZ_REG; }
 function wizKey() { var st = wizSteps(); return (st[S.wiz.step] || st[0])[0]; }
 function trialDays() { return Number(S.settings && S.settings.trial_days) || 7; }
-function trialMax() { return Number(S.settings && S.settings.trial_max) || 14; }
+function trialMax() { return Number(S.settings && S.settings.trial_max) || 60; }
 function daysHe(n) { return n === 1 ? 'יום אחד' : n > 1 && n <= 10 ? n + ' ימים' : n + ' יום'; }
 function wizInit(kind) {
   S.wiz = { kind: kind || '', step: 0, max: 0, draft_id: '', customer: { status: kind === 'trial' ? TRIAL_STATUS : 'לקוח פעיל', owner: '', aff_gilad_tal: 'כן', aff_argaman: 'לא' },
@@ -5180,6 +5245,7 @@ var ACT = {
       '<div id="formErr"></div><div class="wiz-nav"><button class="btn primary big" type="submit">שיוך</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
   },
   convert: function () { convertInit(S.cid); openModal(convertHtml()); },
+  trialEdit: function () { trialForm(S.cid); },
   sendDocs: function () { S.sendDocs = null; openModal(sendDocsHtml(byId('Customers', S.cid))); sendDocsPreview(); },
   sdBack: function () { $('sdConfirm').innerHTML = ''; },
   sdSend: function () {
@@ -5434,7 +5500,7 @@ document.addEventListener('submit', function (e) {
       if (ne && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ne)) return err('כתובת הדוא"ל אינה תקינה.');
       busy(true, 'פתיחת כרטיס לקוח...');
       var mk = function (force) {
-        return api('createCustomer', { kind: 'regular', customer: { display_name: nn, main_phone: np, main_email: ne }, sites: [{}], force: !!force }).then(function (r) {
+        return api('createCustomer', { kind: 'regular', customer: { display_name: nn, main_phone: np, main_email: ne, status: 'ניסיון' }, sites: [{}], force: !!force }).then(function (r) {
           return boot(true).then(function () {
             busy(false); closeModal(); S.ctAll = null; S.ctNewFill = true;
             openCustomer(r.customer_id, 'docs');
@@ -7702,7 +7768,7 @@ function cdDraw() {
     '<div class="dqa">' + a(k.d ? 'tel:+' + k.d : '', MICON.phone, 'חיוג') + a(k.d ? 'https://wa.me/' + k.d : '', MICON.wa, 'וואטסאפ', true) +
     a(k.addr ? 'https://waze.com/ul?q=' + encodeURIComponent(k.addr) + '&navigate=yes' : '', MICON.pin, 'ניווט', true) + a(k.mail ? 'mailto:' + k.mail : '', MICON.mail, 'מייל') + '</div></div>' +
     '<div class="dbody">' + jrMini(x.j) +
-    kv('מצב', (isArch(c) ? chip('בארכיון') : chip(c.status || 'לא צוין שלב')) + ' ' + affTags(c)) +
+    kv('מצב', (isArch(c) ? chip('בארכיון') : stageChip(c)) + ' ' + affTags(c)) +
     (k0 ? kv('איש קשר', esc(k0.full_name || k0.name || '') + (k0.role ? ', ' + esc(k0.role) : '') + (k0.phone ? '<br><bdi class="muted small">' + esc(k0.phone) + '</bdi>' : '')) : '') +
     kv('סניפים', ns + (c.city ? ' · ' + esc(c.city) : '')) +
     kv('מכשירים', String(+c.n_assets || 0)) +
