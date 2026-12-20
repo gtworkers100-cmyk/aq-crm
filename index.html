@@ -1216,6 +1216,15 @@ html.ptr .choice input:focus-visible+span{outline:none}
 
 /* סבב 55: תקופת ניסיון */
 .trialcard{border-color:#bfe6de;background:var(--teal-soft)}
+/* סבב 56: ניסיון פר לקוח, ופירוט המכשירים נפתח מתוך השורה */
+details.isub{margin:0 4px 8px;font-size:14px}
+.card.todo details.isub{margin:0 14px 10px}
+details.isub>summary{cursor:pointer;color:var(--teal-ink);font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+details.isub>summary::-webkit-details-marker{display:none}
+details.isub>summary::after{content:'▾';color:var(--faint)}
+details.isub[open]>summary::after{content:'▴'}
+details.isub ul{margin:4px 0 0;padding:0;list-style:none}
+details.isub li{padding:6px 10px;border-radius:10px;background:var(--teal-soft);margin-top:4px;line-height:1.45}
 .trialcard .trange{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:4px 0 6px;font-size:16px}
 </style>
 </head>
@@ -1403,7 +1412,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 38;
+var APP_VERSION = 39;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2255,13 +2264,22 @@ function pwHideAll(form) {
 
 /* ======================= בית: לוח בקרה =======================
    הסיכומים מחושבים בשרת (dash ב-boot) מכל הגיליון. רשימה מלאה ללחיצה נטענת מהשרת (drill). */
+function trialSub(i) {
+  var d = i.sub;
+  if (!d || !d.length) return '';
+  return '<details class="isub"><summary>פירוט ' + (d.length === 1 ? 'המכשיר' : d.length + ' המכשירים') + '</summary><ul>' + d.map(function (x) {
+    var where = [x.site, x.loc].filter(Boolean).join(' · ');
+    return '<li><b>' + esc(x.name) + '</b>' + (where ? ' · ' + esc(where) : '') + ' <span class="muted small"><bdi>' + esc(x.id) + '</bdi></span><br><span class="muted small">' +
+      (x.start ? 'התחיל ' + esc(fmtDate(x.start)) : 'ללא תאריך התחלה') + (x.end ? ' · ' + (x.end < S.today ? 'הסתיים ' : 'מסתיים ') + esc(fmtDate(x.end)) : '') + '</span></li>';
+  }).join('') + '</ul></details>';
+}
 function todoBlock(title, grp, noLate, drillKey) {
   var list = grp.items || [], n = grp.n || 0, canX = S.me && S.me.role !== 'צפייה';
   var h = '<div class="card todo"><h3>' + esc(title) + ' <span class="badge' + (n ? '' : ' zero') + '">' + n + '</span></h3>';
   list.forEach(function (i) {
     h += '<div class="irow"><button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text.length > 110 ? i.text.slice(0, 110) + '...' : i.text) + '</span></span>' +
       (i.date ? '<span class="when ' + (i.date < S.today && !noLate ? 'chip r' : 'muted') + '">' + '<span class="wd">' + esc(fmtDate(i.date)) + '<br></span>' + esc(whenText(i.date)) + '</span>' : '') + '</button>' +
-      (canX && i.key ? '<button class="xbtn" data-a="dismiss" data-key="' + esc(i.key) + '" data-cid="' + esc(i.cid) + '" data-text="' + esc(i.text.slice(0, 160)) + '" title="סימון כטופל" aria-label="סימון כטופל: ' + esc(custName(i.cid)) + ', ' + esc(i.text.slice(0, 60)) + '">' + ICON.x + '</button>' : '') + '</div>';
+      (canX && i.key ? '<button class="xbtn" data-a="dismiss" data-key="' + esc(i.key) + '" data-cid="' + esc(i.cid) + '" data-text="' + esc(i.text.slice(0, 160)) + '" title="סימון כטופל" aria-label="סימון כטופל: ' + esc(custName(i.cid)) + ', ' + esc(i.text.slice(0, 60)) + '">' + ICON.x + '</button>' : '') + '</div>' + trialSub(i);
   });
   if (n > list.length) h += '<button class="btn sm" style="margin-top:10px" data-a="drill" data-k="' + drillKey + '">הצגת כל ' + n + ' הפריטים</button>';
   return h + '</div>';
@@ -2292,7 +2310,7 @@ VIEWS.list = function () {
   }
   return h + '<div class="card">' + r.items.map(function (i) {
     return '<button class="item" data-a="cust" data-id="' + esc(i.cid) + '" data-tab="' + i.tab + '"><span><b>' + esc(custName(i.cid)) + '</b><br><span class="muted small">' + esc(i.text) + '</span></span>' +
-      (i.date ? '<span class="when ' + (i.date < S.today && !r.noLate ? 'chip r' : 'muted') + '">' + '<span class="wd">' + esc(fmtDate(i.date)) + '<br></span>' + esc(whenText(i.date)) + '</span>' : '') + '</button>';
+      (i.date ? '<span class="when ' + (i.date < S.today && !r.noLate ? 'chip r' : 'muted') + '">' + '<span class="wd">' + esc(fmtDate(i.date)) + '<br></span>' + esc(whenText(i.date)) + '</span>' : '') + '</button>' + trialSub(i);
   }).join('') + '</div>';
 };
 
@@ -2416,7 +2434,7 @@ VIEWS.home = function () {
   /* דורש טיפול: קבוצות עם פריטים מוצגות במלואן, קבוצות ריקות מרוכזות בשורה אחת */
   var T = D.todo, Z = { n: 0, items: [] }, groups = [['עבודות טכנאי שדורשות טיפול', T.jobsLate || Z, 'jobsLate', false], ['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false],
     ['פעולות המשך שהגיע מועדן', T.followups || Z, 'followups', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
-    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['מכשירים בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
+    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['לקוחות בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
   if (S.perm.users) groups.push(['לקוחות בלי אחראי', T.noOwner || Z, 'noOwner', true]);
   var full = groups.filter(function (g) { return g[1].n; }), empty = groups.filter(function (g) { return !g[1].n; });
   h += '<h2>דורש טיפול</h2>' + (full.length ? '<div class="grid">' + full.map(function (g) { return todoBlock(g[0], g[1], g[3], g[2]); }).join('') + '</div>' : '<div class="ok-box">אין פריטים שדורשים טיפול.</div>') +
