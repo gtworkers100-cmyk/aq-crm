@@ -1216,6 +1216,14 @@ html.ptr .choice input:focus-visible+span{outline:none}
 
 /* סבב 55: תקופת ניסיון */
 .trialcard{border-color:#bfe6de;background:var(--teal-soft)}
+/* סבב 57: מי מחובר עכשיו (מנהל) */
+#actCard .act-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line2)}
+#actCard .act-row:first-of-type{border-top:0}
+#actCard .act-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:#c9d2dc}
+#actCard .act-dot.on{background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+#actCard .act-dot.idle{background:var(--amber)}
+#actCard .act-row b{font-weight:600}
+#actCard h3 .badge{background:var(--green-soft);color:var(--green)}
 /* סבב 56: ניסיון פר לקוח, ופירוט המכשירים נפתח מתוך השורה */
 details.isub{margin:0 4px 8px;font-size:14px}
 .card.todo details.isub{margin:0 14px 10px}
@@ -1412,7 +1420,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 39;
+var APP_VERSION = 40;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -1448,7 +1456,7 @@ function gs(fn) {
   var read = fn === 'authConfig' || fn === 'inviteLoad' || fn === 'resetLoad' || (fn === 'api' && READ_ACTIONS.indexOf(args[1]) >= 0 && args[1] !== 'logout');
   return call(fn, args, { retry: read, timeout: fn === 'api' && args[1] === 'exportAll' ? 90000 : 45000 });
 }
-var READ_ACTIONS = ['boot', 'customer', 'drill', 'history', 'listUsers', 'getDocFile', 'exportAll', 'changes', 'ping', 'logout', 'drafts', 'draftLoad', 'geocode', 'draftSave', 'draftDelete'];
+var READ_ACTIONS = ['boot', 'customer', 'drill', 'history', 'listUsers', 'activeUsers', 'getDocFile', 'exportAll', 'changes', 'ping', 'logout', 'drafts', 'draftLoad', 'geocode', 'draftSave', 'draftDelete'];
 /* ---------- זכור אותי: טוקן ארוך טווח במכשיר הזה, רק אם סומן בכניסה ---------- */
 function remGet() { try { var r = JSON.parse(load('aq_rem') || 'null'); return r && /^[a-f0-9]{64}$/.test(r.t) ? r : null; } catch (e) { return null; } }
 function remSet(tok, id) { store('aq_rem', tok ? JSON.stringify({ t: tok, id: id || '' }) : null); }
@@ -4672,7 +4680,7 @@ VIEWS.users = function () {
         : (locked && !(sup && !self && u.role === 'מנהל') ? '' : '<button class="btn primary sm" type="submit">שמירה</button>') + (lockAdm && !self ? '' : '<button class="btn sm" type="button" data-a="resetPw" data-id="' + esc(u.id) + '">איפוס סיסמה</button>')) + '</div></form>';
   };
   return backBar() + '<div class="ph"><div><h1>הגדרות</h1><div class="sub">משתמשים, הזמנות והגדרות מערכת · ' + S.users.length + ' משתמשים רשומים</div></div><button class="btn primary" data-a="inviteNew">' + ICON.mail + ' הזמנת משתמש</button></div>' +
-    sysCard() +
+    actHtml() + sysCard() +
     '<form class="card soft" data-form="settings"><h3>הגדרות מערכת</h3>' +
     (sup ? '' : '<p class="muted small" style="margin-top:0">הגדרות ההרשמה והרשאת ברירת המחדל משתנות על ידי סופר אדמין.</p>') +
     '<fieldset class="bare"' + (sup ? '' : ' disabled') + '><label class="check"><input type="checkbox" name="self_register" value="on"' + (S.settings.self_register ? ' checked' : '') + '><span><b>הרשמה עצמית במסך הכניסה</b><br><span class="muted small">כאשר האפשרות פעילה, כל אדם יכול להירשם ולהמתין לאישור מנהל. כאשר היא כבויה, הצטרפות אפשרית רק באמצעות הזמנה.</span></span></label>' +
@@ -4685,6 +4693,50 @@ VIEWS.users = function () {
     '<h2>ממתינים לאישור (' + pend.length + ')</h2>' + (pend.length ? '<div class="grid">' + pend.map(card).join('') + '</div>' : '<div class="card soft muted">אין משתמשים הממתינים לאישור.</div>') +
     '<h2>כל המשתמשים</h2><div class="grid">' + rest.map(card).join('') + '</div>';
 };
+/* סבב 57: [רואי] "שמנהל יוכל לראות מי מחובר ופעיל במערכת". פעיל = המערכת פתוחה ומוצגת על המסך בדקה וחצי האחרונה.
+   הכרטיס מתעדכן לבד כל 15 שניות, בלי לרנדר מחדש את טפסי המשתמשים. */
+var ACT_VIEW_NAME = { home: 'דף הבית', customers: 'לקוחות', customer: 'כרטיס לקוח', list: 'רשימה', jobs: 'עבודות', contracts: 'חוזים', stock: 'מלאי', products: 'מוצרים',
+  technicians: 'טכנאים', users: 'הגדרות ומשתמשים', wizard: 'לקוח חדש', account: 'החשבון שלי', guide: 'מדריך', labels: 'מדבקות', scan: 'סריקה', export: 'ייצוא' };
+function actAgo(sec) {
+  if (sec < 60) return 'לפני פחות מדקה';
+  var m = Math.round(sec / 60);
+  if (m < 60) return m === 1 ? 'לפני דקה' : 'לפני ' + m + ' דקות';
+  var h = Math.round(m / 60);
+  return h === 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : 'לפני ' + h + ' שעות';
+}
+function actWhere(d) { var v = ACT_VIEW_NAME[d.view] || ''; return v && d.cname ? v + ': ' + d.cname : v || (d.cname || ''); }
+function actHtml() {
+  var A = S.act;
+  if (!A || Date.now() - (S.actAt || 0) > 10000) setTimeout(loadAct, 0);
+  if (!A) { return '<div class="card" id="actCard"><h3>מי מחובר עכשיו</h3><div class="skel" style="height:40px;margin:0"></div></div>'; }
+  var on = A.on_sec || 90, idleMax = 15 * 60;
+  var rows = (A.active || []).map(function (u) {
+    var d = u.devs || [], d0 = d[0], live = d.filter(function (x) { return x.ago < on; });
+    var st = live.length ? 'on' : d0 && d0.ago < idleMax ? 'idle' : 'off';
+    return { u: u, d0: live[0] || d0, live: live, st: st, rank: (st === 'on' ? 0 : st === 'idle' ? 1 : 2) * 1e7 + (d0 ? d0.ago : 9e6) };
+  }).sort(function (a, b) { return a.rank - b.rank; });
+  var nOn = rows.filter(function (r) { return r.st === 'on'; }).length;
+  var line = function (r) {
+    var d0 = r.d0, dev = d0 ? (d0.dev === 'phone' ? 'בטלפון' : 'במחשב') : '', where = d0 ? actWhere(d0) : '', t;
+    if (r.st === 'on') t = '<span style="color:var(--green)">פעיל עכשיו</span>' + (where ? ' · ' + esc(where) : '') + ' · ' + dev + (r.live.length > 1 ? ' (' + r.live.length + ' מכשירים)' : '');
+    else if (r.st === 'idle') t = 'לא פעיל · נראה ' + actAgo(d0.ago) + (where ? ' · ' + esc(where) : '') + ' · ' + dev;
+    else if (d0) t = 'נראה לאחרונה ' + actAgo(d0.ago) + ' · ' + dev;
+    else t = r.u.last_login ? 'כניסה אחרונה ' + esc(fmtDate(r.u.last_login)) : 'עדיין לא התחבר';
+    return '<div class="act-row"><span class="act-dot ' + r.st + '"></span><div><b>' + esc(r.u.name) + '</b> <span class="muted small">' + esc(r.u.role || '') + '</span><br><span class="muted small">' + t + '</span></div></div>';
+  };
+  return '<div class="card" id="actCard"><div class="line"><h3>מי מחובר עכשיו <span class="badge' + (nOn ? '' : ' zero') + '">' + nOn + '</span></h3></div>' +
+    '<p class="muted small" style="margin:2px 0 6px">פעיל: המערכת פתוחה ומוצגת על המסך בדקה וחצי האחרונה. מתעדכן לבד.</p>' +
+    (rows.length ? rows.map(line).join('') : '<div class="muted">אין משתמשים פעילים.</div>') + '</div>';
+}
+function loadAct() {
+  if (S.actBusy || !S.token) return;
+  S.actBusy = true;
+  api('activeUsers').then(function (r) {
+    S.actBusy = false; S.act = r; S.actAt = Date.now();
+    var el = $('actCard'); if (el) el.outerHTML = actHtml();
+  }).catch(function () { S.actBusy = false; var el = $('actCard'); if (el && !S.act) el.remove(); });
+}
+setInterval(function () { if (S.view === 'users' && document.visibilityState === 'visible' && $('actCard')) loadAct(); }, 15000);
 function invitesHtml() {
   var list = S.invites || [], open = list.filter(function (v) { return v.status === 'נשלחה'; });
   var h = '<h2>הזמנות (' + open.length + ' פתוחות)</h2>';
@@ -6143,7 +6195,7 @@ function syncNow(force) {
   if (!force && !window.__AQ_POLL_MS && !syncFast() && Date.now() - SYNC.last < SYNC.slowMs - 500) return;
   SYNC.busy = true; SYNC.last = Date.now();
   var cid = S.view === 'customer' ? S.cid : '';
-  gs('api', S.token, 'changes', { since: S.ver, cid: cid || '' }).then(function (r) {
+  gs('api', S.token, 'changes', { since: S.ver, cid: cid || '', view: S.view || '', dev: document.body.classList.contains('dsk') ? 'desktop' : 'phone' }).then(function (r) {
     SYNC.busy = false;
     if (!r || !r.ok) {
       if (r && r.error === 'auth') { if (remGet()) resumeSession().then(function () { syncNow(true); }, function (e) { if (!e || e.error !== 'net') logout(true); }); else logout(true); }
