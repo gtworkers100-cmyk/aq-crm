@@ -1420,7 +1420,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 40;
+var APP_VERSION = 41;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2405,7 +2405,7 @@ function agentHome() {
   var list = rows('Customers').slice().sort(function (a, b) { return a.display_name.localeCompare(b.display_name, 'he'); });
   var q = String(S.q || '').trim().toLowerCase();
   if (q) list = list.filter(function (c) { return (c.display_name + ' ' + (c.city || '') + ' ' + c.id).toLowerCase().indexOf(q) >= 0; });
-  return '<div class="ph"><div><h1>הלקוחות שלי</h1><div class="sub">' + esc(S.me.full_name) + ' · בוחרים לקוח ומכינים לו חוזה.</div></div><button class="btn primary" data-a="ctPick">' + ICON.plus + ' חוזה חדש</button></div>' +
+  return '<div class="ph"><div><h1>הלקוחות שלי</h1><div class="sub">' + esc(S.me.full_name) + ' · פותחים לקוח חדש בניסיון, או בוחרים לקוח ומכינים לו חוזה.</div></div><div class="row"><button class="btn" data-a="nav" data-v="wizard">' + ICON.plus + ' לקוח חדש</button><button class="btn primary" data-a="ctPick">' + ICON.plus + ' חוזה חדש</button></div></div>' +
     '<div class="sbox"><input class="in search" id="q" data-i="agentQ" type="search" placeholder="חיפוש לקוח" aria-label="חיפוש לקוח" value="' + esc(S.q || '') + '" autocomplete="off"><button type="button" class="sclear' + (S.q ? '' : ' hidden') + '" data-a="qClear" aria-label="ניקוי החיפוש"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     (list.length ? '<div class="grid" style="margin-top:12px">' + list.map(function (c) { return '<button class="card click" data-a="cust" data-id="' + esc(c.id) + '" data-tab="docs"><div class="line"><h3>' + esc(c.display_name) + '</h3>' + chip(c.status) + '</div><div class="meta">' + esc(c.city || '') + ' · ' + esc(c.id) + '</div></button>'; }).join('') + '</div>'
       : '<div class="empty">' + (q ? 'אין לקוח בניסיון שמתאים לחיפוש.' : 'כרגע אין לקוחות בניסיון.') + '</div>');
@@ -3422,8 +3422,8 @@ function docReady(r, msg) {
    מתחיל בבחירה: לקוח קבוע או לקוח ניסיון. לקוח ניסיון מקבל רק את מה שרלוונטי לניסיון (בלי מחירים ותנאים).
    מעבר קדימה ואחורה בלי לאבד נתונים, ולחיצה על שלב שכבר הושלם. בדיקה רק בלחיצה על "הבא".
    "שמירה כטיוטה" שומרת בשרת (אפשר להמשיך ממכשיר אחר). בנוסף נשמר עותק בדפדפן ללא מחירים, למקרה של רענון. */
-var WIZ_REG = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ושלב'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים'], ['terms', 'מחיר ותנאים'], ['summary', 'סיכום']];
-var WIZ_TRIAL = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ואחראי'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר באתר'], ['assets', 'מכשירים ותקופת ניסיון'], ['summary', 'סיכום']];
+var WIZ_REG = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ושלב'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר'], ['assets', 'מכשירים'], ['terms', 'מחיר ותנאים'], ['summary', 'סיכום']];
+var WIZ_TRIAL = [['customer', 'פרטי הלקוח'], ['assign', 'שיוך ואחראי'], ['site', 'סניפים וכתובות'], ['contacts', 'אנשי קשר'], ['assets', 'מכשירים ותקופת ניסיון'], ['summary', 'סיכום']];
 var TRIAL_STATUS = 'ניסיון', WIZ_STATUS = ['לקוח פעיל', 'לא פעיל'];
 var POST_ZIP_URL = 'https://doar.israelpost.co.il/locatezip';
 function wizSteps() { return S.wiz && S.wiz.kind === 'trial' ? WIZ_TRIAL : WIZ_REG; }
@@ -3432,13 +3432,15 @@ function trialDays() { return Number(S.settings && S.settings.trial_days) || 7; 
 function trialMax() { return Number(S.settings && S.settings.trial_max) || 60; }
 function daysHe(n) { return n === 1 ? 'יום אחד' : n > 1 && n <= 10 ? n + ' ימים' : n + ' יום'; }
 function wizInit(kind) {
-  S.wiz = { kind: kind || '', step: 0, max: 0, draft_id: '', customer: { status: kind === 'trial' ? TRIAL_STATUS : 'לקוח פעיל', owner: '', aff_gilad_tal: 'כן', aff_argaman: 'לא' },
-    contacts: [{}], sites: [{ country: 'ישראל' }], assets: [], lines: {}, agreement: {}, trial: {} };
+  /* סבב 58: כשיש ברשימה אחראי אחד בלבד (היום חיים), הוא נבחר מראש */
+  var own1 = (S.lists && S.lists.owner || []).length === 1 ? S.lists.owner[0] : '';
+  S.wiz = { kind: kind || '', step: 0, max: 0, draft_id: '', customer: { status: kind === 'trial' ? TRIAL_STATUS : 'לקוח פעיל', owner: own1, aff_gilad_tal: 'כן', aff_argaman: 'לא' },
+    main: {}, contacts: [{}], sites: [{ country: 'ישראל' }], assets: [], lines: {}, agreement: {}, trial: {} };
 }
 /* טיוטה מגרסה קודמת, מהדפדפן או מהשרת: משלימים את המבנה */
 function wizNorm(w) {
   w = w || {};
-  w.customer = w.customer || {}; w.assets = w.assets || []; w.lines = w.lines || {}; w.agreement = w.agreement || {}; w.trial = w.trial || {};
+  w.customer = w.customer || {}; w.assets = w.assets || []; w.lines = w.lines || {}; w.agreement = w.agreement || {}; w.trial = w.trial || {}; w.main = w.main || {};
   if (!w.contacts) w.contacts = w.contact && (w.contact.full_name || w.contact.phone || w.contact.email) ? [w.contact] : [{}];
   if (!w.contacts.length) w.contacts = [{}];
   delete w.contact;
@@ -3489,7 +3491,7 @@ function wizContactRow(k, i) {
     return '<label class="f"><span>' + esc(label) + '</span><input class="in" data-c="' + i + '" name="' + key + '" autocomplete="off" type="' + (type || 'text') + '"' +
       (type === 'tel' ? ' inputmode="tel" dir="ltr" placeholder="050-1234567"' : type === 'email' ? ' dir="ltr"' : '') + ' value="' + esc(type === 'tel' ? fmtPhone(v) : v) + '"></label>';
   };
-  return '<div class="card soft"><div class="line"><h3>איש קשר ' + (i + 1) + (i === 0 ? ' <span class="muted small">(ראשי)</span>' : '') + '</h3>' +
+  return '<div class="card soft"><div class="line"><h3>איש קשר בסניף' + (S.wiz.contacts.length > 1 ? ' ' + (i + 1) : '') + '</h3>' +
     (S.wiz.contacts.length > 1 ? '<button type="button" class="btn danger sm" data-a="wizDelContact" data-i="' + i + '">הסרה</button>' : '') + '</div>' +
     '<div class="cols">' + cf('full_name', 'שם מלא') + cf('role', 'תפקיד') + cf('phone', 'טלפון נייד', 'tel') + cf('email', 'דוא"ל', 'email') + wizSiteSel(k, 'data-c="' + i + '"') + '</div></div>';
 }
@@ -3641,8 +3643,10 @@ function loadDrafts() {
     .catch(function () { S.draftLoading = false; S.draftList = []; });
 }
 VIEWS.wizard = function () {
-  if (!S.wiz) wizInit();
+  if (!S.wiz) wizInit(S.perm.agent ? 'trial' : '');
   var w = S.wiz;
+  /* סבב 58: סוכן פותח רק לקוח בניסיון */
+  if (S.perm.agent && (w.kind !== 'trial' || !w.geoQ)) { w.kind = 'trial'; wizNorm(w); }
   if (!w.kind) {
     return backBar() + '<h1>לקוח חדש</h1><p class="muted">בוחרים את סוג הלקוח. אפשר לשנות את הבחירה בהמשך בלי לאבד את מה שהוקלד.</p><div class="kinds">' +
       '<button class="kind" data-a="wizKindPick" data-v="regular"><b>לקוח קבוע</b><span>שכירות או קנייה: פרטים, סניף אחד או יותר, אנשי קשר, מכשירים, ומחיר שמחושב אוטומטית.</span></button>' +
@@ -3669,14 +3673,19 @@ VIEWS.wizard = function () {
       AFF.map(function (a) { return '<label class="check"><input type="checkbox" data-g="customer" name="' + a[0] + '" value="כן"' + (cw[a[0]] === 'כן' ? ' checked' : '') + (can ? '' : ' disabled') + '><span><b>' + esc(a[1]) + '</b></span></label>'; }).join('') +
       (can ? '' : '<small class="muted" style="display:block">השייכות נקבעת כברירת מחדל (A-Q וגלעד טל שיווק). מנהל או משרד יכולים לשנות אותה בכרטיס הלקוח.</small>') + '</div></div>' +
       (trial ? '<div class="f fch"><span class="lbl-s">שלב הקשר</span><div>' + chip(TRIAL_STATUS) + '</div></div>' : wf('customer', 'status', 'שלב הקשר', 'choiceOf', WIZ_STATUS)) +
-      wf('customer', 'owner', 'אחראי ב-A-Q', 'choice', 'owner') + wf('customer', 'source_ref', 'מקור המידע או אסמכתה');
+      (S.perm.agent ? '<div class="f fch"><span class="lbl-s">אחראי ב-A-Q</span><div><b>' + esc((S.lists.owner || [])[0] || 'ייקבע במשרד') + '</b><br><span class="muted small">הלקוח יעבור אליו לקביעת התקנה.</span></div></div>'
+        : wf('customer', 'owner', 'אחראי ב-A-Q', 'choice', 'owner')) + wf('customer', 'source_ref', 'מקור המידע או אסמכתה');
   } else if (key === 'site') {
     h += '<p class="muted" style="margin-top:0">כתובת לכל סניף או אתר התקנה. ניתן להוסיף עד ' + WIZ_SITES_MAX + ' סניפים, ובשלבים הבאים לשייך לכל סניף את אנשי הקשר והמכשירים שלו. לרשימה ארוכה יותר יש לשמור את הלקוח, ולהשתמש ב"ייבוא מאקסל" או ב"טופס כתובות ללקוח" בלשונית "סניפים" בכרטיס הלקוח.</p>' +
       w.sites.map(wizSiteCard).join('') +
       (w.sites.length < WIZ_SITES_MAX ? '<button type="button" class="btn" data-a="wizAddSite">' + ICON.plus + ' הוספת סניף</button>' : '');
   } else if (key === 'contacts') {
-    h += '<p class="muted" style="margin-top:0">אנשי הקשר באתר: שם, טלפון נייד ודוא"ל. הראשון ברשימה הוא איש הקשר הראשי. ניתן לדלג על שלב זה.</p>' + w.contacts.map(wizContactRow).join('') +
-      '<button type="button" class="btn" data-a="wizAddContact">' + ICON.plus + ' הוספת איש קשר</button>';
+    /* סבב 59: [רואי] איש קשר ראשי = מנהל או מנכ"ל, לחוזים ולשיתוף פעולה (לא חובה). אנשי הקשר בסניפים הם מי שהטכנאי מקבל. */
+    h += '<div class="card soft"><h3 style="margin-top:0">איש קשר ראשי <span class="muted small">(לא חובה)</span></h3>' +
+      '<p class="muted small" style="margin-top:0">מנהל או מנכ"ל: איתו מדברים על חוזים, מחירים ושיתוף פעולה.</p><div class="cols">' +
+      wf('main', 'full_name', 'שם מלא') + wf('main', 'role', 'תפקיד') + wf('main', 'phone', 'טלפון נייד', 'tel') + wf('main', 'email', 'דוא"ל', 'email') + '</div></div>' +
+      '<h3>אנשי קשר בסניפים</h3><p class="muted" style="margin-top:0">מי שהטכנאי מתאם איתו בסניף: שם, טלפון נייד ודוא"ל. ניתן לדלג.</p>' + w.contacts.map(wizContactRow).join('') +
+      '<button type="button" class="btn" data-a="wizAddContact">' + ICON.plus + ' הוספת איש קשר בסניף</button>';
   } else if (key === 'assets') {
     if (trial) {
       var ts = w.trial.start || S.today, te = w.trial.end || plusDaysFrom(ts, trialDays());
@@ -3749,7 +3758,8 @@ function wizSumData() {
   return {
     kv: kv, many: many, trial: trial,
     sites: w.sites.map(function (s, i) { return [i + 1, s.site_name || '', s.street || '', s.city || '', s.zip || '', roomValue(s.room_sel, s.room_other) || '', s.access_notes || '']; }),
-    cons: w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name || '', k.role || '', k.phone ? fmtPhone(normPhone(k.phone) || k.phone) : '', k.email || '', siteName(k)]; }),
+    cons: (w.main && w.main.full_name ? [[w.main.full_name, w.main.role || '', w.main.phone ? fmtPhone(normPhone(w.main.phone) || w.main.phone) : '', w.main.email || '', 'איש קשר ראשי']] : [])
+      .concat(w.contacts.filter(function (k) { return k.full_name || k.phone || k.email; }).map(function (k) { return [k.full_name || '', k.role || '', k.phone ? fmtPhone(normPhone(k.phone) || k.phone) : '', k.email || '', siteName(k)]; })),
     devs: w.assets.map(function (a) { return [prodName(a.product_id), a.qty || 1, trial ? 'ניסיון' : a.ownership_model || '', siteName(a)]; })
   };
 }
@@ -3837,6 +3847,10 @@ function wizValidate() {
     }
   }
   if (key === 'contacts') {
+    var mk = w.main || {}, mn = String(mk.full_name || '').trim();
+    if ((mk.phone || mk.email || mk.role) && !mn) return (WIZ_ERR_AT = '[data-g="main"][name="full_name"]'), 'יש להשלים את השם המלא של איש הקשר הראשי, או להשאיר את כל הפרטים שלו ריקים.';
+    if (mk.phone && normPhone(mk.phone) === null) return (WIZ_ERR_AT = '[data-g="main"][name="phone"]'), 'מספר הטלפון של איש הקשר הראשי אינו תקין. ניתן להזין 050-1234567, 0501234567 או +972 50-123-4567.';
+    if (mk.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mk.email)) return (WIZ_ERR_AT = '[data-g="main"][name="email"]'), 'כתובת הדוא"ל של איש הקשר הראשי אינה תקינה.';
     for (var i = 0; i < w.contacts.length; i++) {
       var k = w.contacts[i], nm = String(k.full_name || '').trim();
       if ((k.phone || k.email || k.role) && !nm) return (WIZ_ERR_AT = '[data-c="' + i + '"][name="full_name"]'),  'לא ניתן להמשיך. יש להשלים את השם המלא של איש קשר ' + (i + 1) + ', או להסיר אותו.';
@@ -3934,6 +3948,7 @@ function wizPayload(force) {
   Object.keys(w.customer).forEach(function (k) { cust[k] = w.customer[k]; });
   if (trial) cust.status = TRIAL_STATUS;
   var p = { kind: trial ? 'trial' : 'regular', customer: cust, sites: sites, force: !!force, name_ok: !!w.nameOk, draft_id: w.draft_id || '',
+    main_contact: w.main && (w.main.full_name || w.main.phone || w.main.email) ? w.main : null,
     contacts: w.contacts.map(function (k) { var o = {}; Object.keys(k).forEach(function (x) { o[x] = k[x]; }); o.site_i = at(k); return o; }),
     assets: w.assets.map(function (a) { var o = {}; Object.keys(a).forEach(function (k) { if (k !== 'monthly_price' && k !== 'purchase_price') o[k] = a[k]; }); o.site_i = at(a); return o; }) };
   if (trial) { p.trial_start = w.trial.start || S.today; p.trial_end = w.trial.end || plusDaysFrom(p.trial_start, trialDays()); }
@@ -5342,7 +5357,7 @@ var ACT = {
       return boot(true).then(function () {
         S.wiz = null; saveWiz();
         openCustomer(r.customer_id, intake ? 'docs' : 'details');
-        toast('הלקוח נשמר במערכת.' + (r.notice ? ' ' + r.notice : ''));
+        toast(r.handoff && r.handoff.owner ? 'הלקוח נשמר והועבר ל' + r.handoff.owner + ' לקביעת התקנה.' : 'הלקוח נשמר במערכת.' + (r.notice ? ' ' + r.notice : ''));
         if (intake) ACT.intake({ dataset: { id: r.customer_id } });
       });
     }).catch(function (e) {
@@ -7481,6 +7496,7 @@ function fabItems() {
     return out;
   }
   if (canEdit('Customers') && !S.perm.agent) out.push(['newCust', 'לקוח חדש', 'קבוע או ניסיון', MICON.person]);
+  if (S.perm.agent) out.push(['newCust', 'לקוח חדש', 'בניסיון, עובר ל' + ((S.lists.owner || [])[0] || 'משרד') + ' לקביעת התקנה', MICON.person]);
   if (S.perm.contracts) out.push(['newCt', 'חוזה חדש', 'ללקוח קיים או ללקוח חדש', MICON.doc]);
   if (S.perm.jobs && !S.perm.agent) out.push(['newJobs', 'שיבוץ עבודות טכנאי', 'עבודה אחת או כמה', MICON.truck]);
   return out;
@@ -7672,6 +7688,7 @@ function dnewItems() {
   if (S.view === 'customer' && S.cid && byId('Customers', S.cid)) { var it = fabItems(); if (it.length) return it; }
   var out = [];
   if (canEdit('Customers') && !S.perm.agent) out.push(['newCust', 'לקוח חדש', 'קבוע או ניסיון', MICON.person]);
+  if (S.perm.agent) out.push(['newCust', 'לקוח חדש', 'בניסיון, עובר ל' + ((S.lists.owner || [])[0] || 'משרד') + ' לקביעת התקנה', MICON.person]);
   if (S.perm.contracts) out.push(['newCt', 'חוזה חדש', 'ללקוח קיים או ללקוח חדש', MICON.doc]);
   if (S.perm.jobs && !S.perm.agent) out.push(['newJobs', 'שיבוץ עבודות טכנאי', 'עבודה אחת או כמה', MICON.truck]);
   return out;
