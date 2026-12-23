@@ -199,7 +199,7 @@ function renderFill() {
     inp('lessee_tax_id', 'ח.פ., ע.מ. או ת.ז. (ספרות בלבד)', true, ' inputmode="numeric" dir="ltr"') +
     inp('lessee_address', 'כתובת רשומה (רחוב, מספר ועיר)', true, ' autocomplete="street-address"') +
     inp('lessee_phone', 'טלפון רשמי', true, ' type="tel" dir="ltr" autocomplete="tel"') +
-    inp('lessee_email', 'דוא"ל רשמי (אליו יישלח העותק החתום)', true, ' type="email" dir="ltr" autocomplete="email"') +
+    inp('lessee_email', 'דוא"ל רשמי (רשות, אליו יישלח העותק החתום)', false, ' type="email" dir="ltr" autocomplete="email"') +
     '</div><div class="card"><h2>ממלא הפרטים</h2>' +
     inp('filler_name', 'שם מלא', true, ' autocomplete="name"') + inp('filler_role', 'תפקיד', false, ' autocomplete="organization-title"') +
     '</div><div class="card"><h2>אתר ההתקנה</h2>' +
@@ -220,7 +220,7 @@ function render() {
     '<span class="lbl">חתימה (באצבע או בעכבר)</span><canvas class="sig" id="sigc"></canvas><button type="button" class="btn sm" id="sigClear">ניקוי החתימה</button>' +
     '<label class="check" style="margin-top:14px"><input type="checkbox" name="agree"><span>קראתי את ההסכם ואת נספח א\', ואני מאשר/ת אותם ומוסמך/ת לחתום בשם השוכר.</span></label>' +
     '<div id="err"></div><button type="submit" class="btn primary">חתימה על ההסכם</button>' +
-    '<p class="muted small" style="margin:6px 0 0">בסיום יישלח עותק חתום לדוא"ל ' + esc(C.lessee_email) + '.</p></div></form>';
+    (C.lessee_email ? '<p class="muted small" style="margin:6px 0 0">בסיום יישלח עותק חתום לדוא"ל ' + esc(C.lessee_email) + '.</p>' : '') + '</div></form>';
   $('app').innerHTML = h;
   if ($('editFill')) $('editFill').onclick = renderFill;
   var F = C.fields || {}, sf = $('sf');
@@ -274,7 +274,7 @@ document.addEventListener('submit', function (e) {
       return;
     }
     if (!r || !r.ok) { showErr((r && r.message) || 'החתימה לא נקלטה. יש לנסות שנית.'); return; }
-    $('app').innerHTML = '<h1>ההסכם נחתם</h1><div class="ok">תודה. ההסכם נחתם ונקלט.</div><p>עותק חתום נשלח לדוא"ל ' + esc(r.email) + '.</p><p class="muted">אפשר לסגור את הדף.</p>';
+    $('app').innerHTML = '<h1>ההסכם נחתם</h1><div class="ok">תודה. ההסכם נחתם ונקלט.</div><p>' + (r.email ? 'עותק חתום נשלח לדוא"ל ' + esc(r.email) + '.' : 'לקבלת עותק חתום ניתן לפנות אלינו.') + '</p><p class="muted">אפשר לסגור את הדף.</p>';
     window.scrollTo(0, 0);
   }, function () { $('progress').className = 'progress hidden'; showErr('אין חיבור לאינטרנט. יש ללחוץ שנית על "חתימה על ההסכם".'); }, false);
 });

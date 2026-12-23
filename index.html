@@ -1420,7 +1420,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 41;
+var APP_VERSION = 42;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2076,7 +2076,7 @@ VIEWS.guide = function () {
   if (P.agent) {
     h += sec('הרשאת סוכן', [
       ['היקף הגישה', 'בהרשאה זו מוצגים רק הלקוחות שמנהל המערכת הקצה לך: פרטי הלקוח, סניפים, אנשי קשר ומכשירים.'],
-      ['הכנת חוזה', 'בוחרים "חוזה חדש", את הלקוח ואת סוג החוזה (שכירות או רכישה). הטופס ממולא מפרטי הלקוח, והמחיר ליחידה נלקח מהמחירון. יש להשלים ח.פ. ודוא"ל של הלקוח ולבחור "שמירה ושליחה ללקוח".'],
+      ['הכנת חוזה', 'בוחרים "חוזה חדש", את הלקוח ואת סוג החוזה (שכירות או רכישה). הטופס ממולא מפרטי הלקוח, והמחיר ליחידה נלקח מהמחירון. יש להשלים ח.פ. של הלקוח (הדוא"ל אינו חובה) ולבחור "שמירה ושליחה ללקוח".'],
       ['אישור מחיר', 'מחיר הנמוך מהמחירון מעבר להנחה המותרת מועבר לאישור מנהל. החוזה יישלח ללקוח רק לאחר האישור.'],
       ['אישור הנוסח', 'עד שמנהל המערכת מאשר את נוסח החוזה לשימוש, ניתן לשמור טיוטות בלבד.'],
       ['חתימת הלקוח', 'הלקוח מקבל קישור אישי בוואטסאפ או בדוא"ל, קורא את החוזה, חותם בחתימה דיגיטלית ומקבל עותק חתום. המשרד מקבל את המסמך החתום להמשך טיפול.'],
@@ -4389,6 +4389,8 @@ function contractsSection(c) {
     if (k.status === 'נשלח ללקוח') h2 += '<button class="btn primary sm" data-a="ctSend" data-id="' + esc(k.id) + '">' + (S.ctLinks && S.ctLinks[k.id] ? 'הקישור לחתימה' : 'קישור חדש לחתימה') + '</button>';
     if (['טיוטה', 'מאושר לשליחה', 'נשלח ללקוח'].indexOf(k.status) >= 0 && !k.archived_at && S.perm.edit && S.perm.edit.indexOf('Customers') >= 0) h2 += '<button class="btn sm" data-a="ctManual" data-id="' + esc(k.id) + '">נחתם ידנית</button>';
     if (CT_OPEN.indexOf(k.status) >= 0 && !k.archived_at) h2 += '<button class="btn sm" data-a="ctEdit" data-id="' + esc(k.id) + '">עריכה</button><button class="btn danger sm" data-a="ctCancel" data-id="' + esc(k.id) + '">ביטול</button>';
+    /* סבב 60: [רואי] העברת החוזה החתום כ-PDF בוואטסאפ */
+    if (k.status === 'נחתם' && k.doc_id && S.me.role !== 'סוכן') h2 += '<button class="btn primary sm" data-a="ctShare" data-id="' + esc(k.id) + '">' + ICON.chat + ' שליחת החוזה החתום</button>';
     /* סבב 30: ארכיון (טיוטה, בוטל או נחתם) ומחיקה (מנהל) */
     if (k.archived_at) h2 += '<button class="btn sm" data-a="arcSet" data-k="contract" data-id="' + esc(k.id) + '" data-on="0">החזרה מהארכיון</button>';
     else if (CT_ARCH_OK.indexOf(k.status) >= 0) h2 += '<button class="btn sm" data-a="arcSet" data-k="contract" data-id="' + esc(k.id) + '" data-on="1">העברה לארכיון</button>';
@@ -4458,7 +4460,7 @@ function ctForm(k, type) {
     '<form data-form="ct" data-id="' + esc(k.id || '') + '" data-base="' + esc(k.id ? k.rev || '' : '') + '" data-type="' + (sale ? 'רכישה' : 'שכירות') + '" autocomplete="off">' +
     '<label class="check"><input type="checkbox" name="fill_by_customer" value="1"' + (fillOn ? ' checked' : '') + '><span><b>הלקוח ישלים את הפרטים בקישור</b>: מספיק למלא שם. לפני החתימה הלקוח ממלא ח.פ., כתובת, אתר התקנה ואיש קשר, והפרטים נכנסים לכרטיס הלקוח.</span></label>' +
     '<h3>פרטי ' + who + '</h3><div class="cols">' + inp('lessee_name', 'שם ' + who + ' (כמו ברשם)', true) + inp('lessee_tax_id', 'ח.פ. / ע.מ.', true, ' dir="ltr" inputmode="numeric"') +
-    inp('lessee_address', 'כתובת', true) + inp('lessee_phone', 'טלפון', false, ' dir="ltr" type="tel"') + inp('lessee_email', 'דוא"ל (לעותק החתום)', true, ' dir="ltr" type="email"') + '</div>' +
+    inp('lessee_address', 'כתובת', true) + inp('lessee_phone', 'טלפון', false, ' dir="ltr" type="tel"') + inp('lessee_email', 'דוא"ל (רשות, לעותק החתום)', false, ' dir="ltr" type="email"') + '</div>' +
     '<h3>' + (sale ? 'אתר ההתקנה ותנאים' : 'אתר ההתקנה ותקופה') + '</h3>' +
     (multiOk ? '<label class="check"><input type="checkbox" name="ct_multi" value="1" data-i="ctMulti"' + (multiOn ? ' checked' : '') + '><span><b>כמה סניפים (נספח ב\')</b>: רשימת האתרים והציוד בכל אתר נכנסת לחוזה</span></label><div id="ctSitesBox" class="' + (multiOn ? '' : 'hidden') + '">' + ctSitesBoxHtml(kSites) + '</div>' : '') +
     '<div class="cols ct-single' + (multiOn ? ' hidden' : '') + '">' +
@@ -4544,13 +4546,28 @@ function ctLinkModal(k, link, ti) {
   S.ctLinkCur = { k: k, link: link }; ti = ti || 0;
   var T = ctWaTexts(k, link), msg = T[ti][1];
   var d = intlDigits(k.lessee_phone || con.phone || c.main_phone);
-  openModal('<h2>ההסכם מוכן לחתימה</h2><p class="muted small" style="margin-top:-6px">הלקוח רואה את ההסכם לקריאה בלבד, חותם, ומקבל עותק חתום. המשרד מקבל את ה-PDF במייל להמשך טיפול כספי.</p>' +
+  openModal('<h2>ההסכם מוכן לחתימה</h2><p class="muted small" style="margin-top:-6px">הלקוח רואה את ההסכם לקריאה בלבד וחותם. ' + (k.lessee_email ? 'עותק חתום נשלח אליו בדוא"ל. ' : 'לא הוזן דוא"ל: לאחר החתימה ניתן לשלוח את העותק החתום בוואטסאפ מכרטיס הלקוח. ') + 'המשרד מקבל את ה-PDF במייל להמשך טיפול כספי.</p>' +
     '<label class="f"><span>הקישור</span><textarea class="in" readonly id="linkText" dir="ltr" style="min-height:80px">' + esc(link) + '</textarea></label>' +
     '<div class="ctTpls" role="group" aria-label="נוסח ההודעה">' + T.map(function (t, i) { return '<button type="button" class="fchip' + (i === ti ? ' on' : '') + '" data-a="ctWaTpl" data-v="' + i + '">' + esc(t[0]) + '</button>'; }).join('') + '</div>' +
     '<div class="mail-prev">' + esc(msg) + '</div>' +
     '<div class="wiz-nav" style="flex-wrap:wrap"><a class="btn primary big" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ICON.chat + ' שליחה בוואטסאפ</a>' +
     (k.lessee_email ? '<button class="btn big" data-a="ctMail" data-id="' + esc(k.id) + '">שליחה במייל ל-' + esc(k.lessee_email) + '</button>' : '') +
     '<button class="btn big" data-a="copyLink">העתקת הקישור</button></div><div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
+}
+/* ---------- סבב 60: [רואי] העברת החוזה החתום כ-PDF. קישור של וואטסאפ לא יכול לצרף קובץ, ולכן:
+   במכשיר שתומך בשיתוף קבצים נפתח חלון השיתוף (בוחרים וואטסאפ והקובץ מצורף). אחרת הקובץ יורד, השיחה נפתחת, ומצרפים אותו בה.
+   הקובץ נטען לפני הלחיצה על "שיתוף", כי הדפדפן מאפשר שיתוף רק מיד אחרי לחיצה ---------- */
+function ctShareModal(k, file) {
+  var c = byId('Customers', k.customer_id) || {}, con = (of('Contacts', k.customer_id).filter(function (x) { return x.is_primary === 'כן'; })[0]) || {};
+  var d = intlDigits(k.lessee_phone || con.phone || c.main_phone), can = false;
+  try { can = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+  S.ctFile = file;
+  var msg = 'שלום רב,\nמצורף עותק חתום של ' + ctDocName(k) + ' של Air-Qualitee.';
+  openModal('<h2>שליחת החוזה החתום</h2><p class="muted" style="margin-top:-4px"><bdi>' + esc(file.name) + '</bdi></p>' +
+    (can ? '<div class="wiz-nav"><button class="btn primary big" data-a="ctShareGo">' + ICON.chat + ' שיתוף הקובץ</button></div><p class="muted small">בחלון שנפתח בוחרים וואטסאפ ואת איש הקשר. הקובץ מצורף אוטומטית.</p>' : '') +
+    '<div class="wiz-nav"><a class="btn ' + (can ? '' : 'primary ') + 'big" data-a="ctShareWa" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + (can ? '' : ICON.chat + ' ') + 'הורדת הקובץ ופתיחת וואטסאפ</a></div>' +
+    '<p class="muted small">הקובץ יורד למכשיר והשיחה עם הלקוח נפתחת. יש לצרף בה את הקובץ שירד.</p>' +
+    '<div class="wiz-nav"><button class="btn big" data-a="close">סגירה</button></div>');
 }
 /* ---------- סבב 41: [רואי] שליחת החוזה בכמה דרכים ובכמה ניסוחים ---------- */
 function ctFind(id) { var d = S.ct[S.cid]; return d && d.contracts.filter(function (x) { return x.id === id; })[0]; }
@@ -4560,7 +4577,7 @@ function ctSignOff() { return '\n\nבברכה,\n' + (S.me.full_name || '') + '\n
 function ctWaTexts(k, link) {
   var n = ctDocName(k);
   return [
-    ['לחותם', 'שלום רב,\nמצורף ' + n + ' של Air-Qualitee לעיון ולחתימה דיגיטלית:\n' + link + '\nהקישור אישי ותקף 30 ימים. בסיום החתימה יישלח עותק חתום לדוא"ל.'],
+    ['לחותם', 'שלום רב,\nמצורף ' + n + ' של Air-Qualitee לעיון ולחתימה דיגיטלית:\n' + link + '\nהקישור אישי ותקף 30 ימים.' + (k.lessee_email ? ' בסיום החתימה יישלח עותק חתום לדוא"ל.' : '')],
     ['להעברה למורשה החתימה', 'שלום רב,\nכפי שסיכמנו, מצורף קישור ל' + n + ' של Air-Qualitee, להעברה למורשה החתימה בחברה:\n' + link + '\nבקישור ניתן לעיין בהסכם ולחתום עליו דיגיטלית. הקישור תקף 30 ימים.'],
     ['קצר', 'שלום, ' + n + ' של Air-Qualitee לחתימה דיגיטלית:\n' + link]
   ];
@@ -5022,6 +5039,24 @@ var ACT = {
     confirmBox({ title: 'החלפת הנוסח', text: 'השינויים שעשית בתוכן המייל יוחלפו בנוסח שבחרת.', ok: 'להחליף', onOk: function () { ctComposeModal(k, c.mode, v); var t = $('ctMailTo'); if (t) t.value = to; }, onCancel: function () { ctComposeModal(k, c.mode, c.ti || 0); var t = $('ctMailTo'); if (t) t.value = to; var g = document.querySelector('form[data-form="ctMailF"]'); if (g) g.elements.body.value = cur; } });
   },
   ctBack: function (el) { var k = ctFind(el.dataset.id); if (k) ctSendModal(k); },
+  ctShare: function (el) {
+    var k = ctFind(el.dataset.id);
+    if (!k) return;
+    busy(true, 'הכנת הקובץ מתבצעת...');
+    api('getDocFile', { doc_id: k.doc_id }).then(function (r) {
+      busy(false);
+      var bin = atob(r.b64 || r.pdf_b64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      ctShareModal(k, new File([arr], r.filename, { type: r.mime || 'application/pdf' }));
+    }).catch(function (e) { busy(false); toast(errText(e), true); });
+  },
+  ctShareGo: function () {
+    navigator.share({ files: [S.ctFile] }).then(closeModal, function (e) {
+      if (e && e.name === 'AbortError') return;
+      toast('השיתוף לא נפתח במכשיר זה. ניתן להוריד את הקובץ ולצרף אותו בוואטסאפ.', true);
+    });
+  },
+  ctShareWa: function (el) { window.open(el.href, '_blank', 'noopener'); downloadBlob(S.ctFile, S.ctFile.name); },
   ctPdf: function (el) {
     var id = el.dataset.id;
     busy(true, 'הקובץ נוצר...');
