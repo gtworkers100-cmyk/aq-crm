@@ -3,120 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Air-Qualitee: חיבור OneDrive של החברה</title>
-<link rel="icon" type="image/png" href="favicon.png?v=27">
-<!-- הכתובת כוללת state וקוד חד פעמיים: לא נשלחת לאתרים אחרים -->
+<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<style>
-:root{--navy:#0b1d30;--navy3:#22466b;--teal:#16B39A;--teal-soft:#e3f6f2;--blue:#1a73c8;--bg:#f4f6f9;--line:#dfe5ec;--muted:#4a5b6d;--red:#b42318;--red-soft:#fdecea;--green:#0b6b4f;--green-soft:#e3f5ec}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--navy)}
-body{font-family:Arial,'Heebo',sans-serif;font-size:18px;line-height:1.55;direction:rtl;-webkit-text-size-adjust:100%}
-.top{background:var(--navy);color:#fff;padding:12px 16px;font-weight:700;font-size:21px;display:flex;align-items:center;gap:10px;min-height:56px}
-.top img{width:30px;height:30px;border-radius:8px;display:block}
-.top b{color:var(--teal)}
-.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:25px;margin:8px 0 10px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(11,29,48,.06)}
-.muted{color:var(--muted)}
-.small{font-size:15px}
-ul{padding-inline-start:20px;margin:8px 0}
-li{margin:4px 0}
-.btn{display:block;width:100%;min-height:58px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--teal);background:var(--teal);color:var(--navy);font-weight:700;font-size:19px;text-align:center;text-decoration:none;cursor:pointer;font-family:inherit}
-.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.ok{background:var(--green-soft);color:var(--green);border-radius:12px;padding:16px;font-weight:700;font-size:20px;text-align:center;margin-bottom:14px}
-.err{background:var(--red-soft);color:var(--red);border-radius:12px;padding:14px;font-weight:500;margin-bottom:14px}
-.skel{height:120px;border-radius:14px;background:#e9edf2}
-.ltr{direction:ltr;unicode-bidi:embed}
-/* סבב 35: השפה העיצובית של Air-Qualitee (כמו במערכת): רקע של אוויר, סרגל עליון בהיר עם טבעת הלוגו,
-   כפתור ראשי כהה, הדגשה בטורקיז, וכניסה עדינה של התוכן. תוכן ההסכם וה-PDF לא משתנים. */
-:root{--grad:linear-gradient(135deg,#0b7fc4 0%,#16a3b0 55%,#2ccf96 100%);--wash:linear-gradient(120deg,#eaf4fb 0%,#eefaf5 100%);--sky:#f2f7fb;--sline:#e2eaf1;--ink:#0b1d30;--ease:cubic-bezier(.2,.8,.2,1)}
-html,body{background:var(--sky)}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(800px 420px at 90% -10%,#e3f1fa 0,transparent 60%),radial-gradient(600px 420px at 0% 110%,#e4f6ef 0,transparent 60%);pointer-events:none;z-index:-1}
-.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 1px 0 var(--sline);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.top b{color:#16a3b0}
-.top img{width:34px;height:34px}
-.card,.doc{border-color:var(--sline);border-radius:16px;box-shadow:0 1px 2px rgba(11,29,48,.04)}
-.card.soft{background:#fff}
-.btn{border-color:var(--sline);border-radius:14px;box-shadow:none;transition:transform .12s var(--ease),background .15s,border-color .15s}
-.btn:hover{border-color:#9fd3e6}
-.btn:active{transform:scale(.985)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:#16314d;border-color:#16314d}
-.btn.dark{background:var(--ink);border-color:var(--ink)}
-.in{border-color:var(--sline);border-radius:12px}
-.in:focus{outline:none;border-color:#16a3b0;box-shadow:0 0 0 3px #dff3f1}
-.choice span{border-color:var(--sline)}
-.choice input:checked+span{border-color:#16a3b0;background:var(--wash);box-shadow:inset 0 0 0 1px #16a3b0}
-label.check input,input[type=checkbox]{accent-color:#16a3b0}
-.sig{border-color:#9fd3e6;border-radius:14px;background:#fff}
-.bar i{background:var(--grad)}
-.progress{background:rgba(242,247,251,.92)}
-.progress div{border:0;border-radius:18px;box-shadow:0 18px 48px rgba(11,29,48,.12)}
-.ok{background:var(--wash);color:var(--ink);border:1px solid #cfe8e0;animation:aqPop .3s var(--ease) both}
-.ok::before{content:'';display:block;width:44px;height:44px;margin:0 auto 8px;border-radius:50%;background:var(--grad) center/22px no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E"),var(--grad)}
-@keyframes aqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes aqPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-html.aqboot .wrap>*{animation:aqIn .28s var(--ease) both}
-html.aqboot .wrap>*:nth-child(2){animation-delay:.03s}html.aqboot .wrap>*:nth-child(3){animation-delay:.06s}html.aqboot .wrap>*:nth-child(n+4){animation-delay:.09s}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}}
-</style>
-<script src="config.js"></script>
-<script>document.documentElement.classList.add('aqboot');setTimeout(function(){document.documentElement.classList.remove('aqboot');},4000);</script>
-</head>
-<body>
-<div class="top"><img src="favicon.png?v=27" alt=""><span>Air<b>-</b>Qualitee</span></div>
-<main class="wrap" id="app"><div class="skel" role="status" aria-label="הדף נטען"></div></main>
+<title>Air-Qualitee: OneDrive</title>
+<meta property="og:title" content="Air-Qualitee: OneDrive">
+<meta property="og:image" content="https://scaleor.github.io/aq-crm/og-aq.png">
 <script>
-/* חזרה מ-Microsoft אחרי "חיבור OneDrive של החברה" (מסבב 15). דף לצוות בלבד: מנהל לוחץ על החיבור בהגדרות במערכת,
-   מאשר ב-Microsoft, ו-Microsoft מחזירה לכאן עם code ו-state. הדף מעביר אותם לשרת (odCallback), שבודק שהבקשה
-   נוצרה על ידי מנהל פעיל לפני פחות מ-15 דקות ושלא נוצלה, ומחליף אותם בטוקן. בסוף חוזרים להגדרות במערכת. */
-'use strict';
-var API = 'https://script.google.com/macros/s/AKfycbx_sA_GZgVjG0hWXtdSyHPxZX0jen5uoShJ0lNecy14khBFbma-xnTmku1V7-O13fFmFA/exec';
-var BACK = './#/settings';
-function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-function q(name) { var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
-function rpc(fn, args, done) {
-  var x = new XMLHttpRequest();
-  x.open('POST', window.aqApi ? window.aqApi() : API, true);
-  x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-  x.timeout = 60000;
-  var bad = function () { done({ ok: false, message: 'אין חיבור לשרת. יש לבדוק את החיבור לאינטרנט ולנסות שנית.' }); };
-  x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status !== 200 || !j) return bad(); if (j.error === 'moved' && window.aqApiSwitch && window.aqApiSwitch(j.moved)) return rpc(fn, args, done); done(j.ok ? j.result : { ok: false, message: j.message }); };
-  x.onerror = bad; x.ontimeout = bad;
-  x.send(JSON.stringify({ fn: fn, args: args }));
-}
-function show(h) { $('app').innerHTML = h; window.scrollTo(0, 0); }
-function backBtn() { return '<a class="btn" id="back" href="' + BACK + '">חזרה להגדרות במערכת</a>'; }
-function fail(msg) { show('<h1>החיבור ל-Microsoft לא הושלם</h1><div class="err" role="alert">' + esc(msg) + '</div><p class="muted small">אפשר לחזור להגדרות וללחוץ שוב על כפתור החיבור. אם זה חוזר, כדאי לבדוק את פרטי האפליקציה לפי המדריך.</p>' + backBtn()); }
-/* מוציאים את הפרמטרים מהכתובת, כדי שרענון או שיתוף של הכתובת לא ישתמשו בהם שוב */
-function clean() { try { history.replaceState(null, '', window.location.pathname); } catch (e) {} }
-function start() {
-  var code = q('code'), state = q('state'), error = q('error');
-  clean();
-  if (error) { fail(error === 'access_denied' ? 'הגישה לא אושרה ב-Microsoft, ולכן החיבור לא הושלם.' : 'Microsoft החזירה שגיאה: ' + (q('error_description') || error).slice(0, 200)); return; }
-  if (!code || !state) { show('<h1>חיבור OneDrive של החברה</h1><div class="card"><p style="margin-top:0">הדף הזה משמש רק לחזרה מ-Microsoft. החיבור מתחיל בהגדרות במערכת, אצל מנהל מחובר.</p></div>' + backBtn()); return; }
-  show('<h1>החיבור מושלם...</h1><div class="skel" role="status" aria-label="החיבור מושלם"></div>');
-  rpc('odCallback', [code, state], function (r) {
-    if (!r || !r.ok) return fail((r && r.message) || 'החיבור לא הושלם.');
-    /* סבב 28: חיבור תיבת המייל של החברה חוזר לאותו דף */
-    if (r.kind === 'mail') {
-      show('<div class="ok" role="status">תיבת המייל חוברה</div>' +
-        '<div class="card"><p style="margin-top:0">התיבה <b class="ltr">' + esc(r.email) + '</b> חוברה' + (r.name ? ' על ידי ' + esc(r.name) : '') + '.</p>' +
-        '<p class="small">מעכשיו המיילים של המערכת, כולל מייל לטכנאי בכל שיבוץ, יוצאים מהתיבה הזו. בהגדרות אפשר לשלוח מייל בדיקה.</p></div>' +
-        backBtn() + '<p class="muted small" style="text-align:center">החזרה להגדרות תתבצע אוטומטית בעוד כמה שניות.</p>');
-      setTimeout(function () { window.location.replace(BACK); }, 4000);
-      return;
-    }
-    show('<div class="ok" role="status">OneDrive של החברה חובר</div>' +
-      '<div class="card"><p style="margin-top:0">' + (r.email ? 'החשבון <b class="ltr">' + esc(r.email) + '</b> חובר' : 'החשבון חובר') + (r.name ? ' על ידי ' + esc(r.name) : '') + '.</p>' +
-      '<p class="small">עותק של כל מסמך חדש של כל לקוח יישמר בתיקייה <b dir="ltr" style="white-space:nowrap">Apps/Air-Qualitee</b>, בתיקייה לכל לקוח ולכל סוג מסמך. את המסמכים הקיימים מעתיקים בלחיצה על "העתקת כל המסמכים הקיימים" בהגדרות.</p></div>' +
-      backBtn() + '<p class="muted small" style="text-align:center">החזרה להגדרות תתבצע אוטומטית בעוד כמה שניות.</p>');
-    setTimeout(function () { window.location.replace(BACK); }, 4000);
-  });
-}
-start();
+/* המערכת עברה לכתובת חדשה (24.12.2026). שומרים על ? ועל #, כדי שקישורי טכנאי, חוזה, הזמנה, איפוס סיסמה ומדבקות QR ימשיכו לעבוד. */
+location.replace('https://scaleor.github.io/aq-crm/onedrive.html' + location.search + location.hash);
 </script>
+</head>
+<body style="font-family:Arial,sans-serif;text-align:center;padding:48px 16px">
+<p>המערכת עברה לכתובת חדשה. מעבירים אותך...</p>
+<p><a id="go" href="https://scaleor.github.io/aq-crm/onedrive.html">לכניסה לכתובת החדשה</a></p>
+<script>document.getElementById('go').href = 'https://scaleor.github.io/aq-crm/onedrive.html' + location.search + location.hash;</script>
 </body>
 </html>
