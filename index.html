@@ -1428,7 +1428,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 43;
+var APP_VERSION = 44;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -4143,24 +4143,37 @@ function odSettingsHtml() {
   return h;
 }
 /* ======================= סבב 28: מייל יוצא של המערכת (תיבה ב-Microsoft 365) ======================= */
-/* מוסתר עד המעבר לשליחה בלי משתמש מחובר (app-only), לפי הדרישות של מנהל ה-IT של Air-Qualitee */
-var MAIL_UI = false;
+/* סבב 62: שליחה בלי משתמש מחובר (app-only). הסוד נשלח לשרת בלבד ולא חוזר ממנו. */
 function mailSettingsHtml() {
-  if (!S.perm.users || !MAIL_UI) return '';
-  var c = S.mailCfg;
+  if (!S.perm.users) return '';
+  var c = S.mailCfg && S.mailCfg.app;
   if (!c) { if (!S.mailLoading) { S.mailLoading = true; api('mailConfig').then(function (r) { S.mailLoading = false; S.mailCfg = r; if (S.view === 'users') renderKeepScroll(); }).catch(function () { S.mailLoading = false; }); } return '<div class="skel" style="height:100px"></div>'; }
-  var st = c.on ? 'מחובר' : c.error ? 'דורש חיבור מחדש' : 'לא מחובר';
-  var h = '<div class="card soft odcard" id="mailcard"><div class="line"><h3>מייל יוצא של המערכת</h3>' + chip(st) + '</div>' +
-    '<p class="muted small" style="margin-top:0">כל המיילים של המערכת, כולל מייל לטכנאי בכל שיבוץ, יוצאים מתיבת החברה <bdi class="ltr"><b>' + esc(c.from) + '</b></bdi>. מחברים אותה פעם אחת: לוחצים "חיבור התיבה" ומתחברים ב-Microsoft עם התיבה עצמה. עד שהיא מחוברת, ואם יש תקלה, המיילים יוצאים מכתובת הגיבוי של המערכת.</p>';
-  if (!c.ready) h += '<div class="note-box">קודם צריך להזין את פרטי האפליקציה ב-Microsoft, בכרטיס "OneDrive של החברה" למעלה (פרטי האפליקציה ב-Microsoft). לאפליקציה צריך להוסיף את ההרשאה Mail.Send.</div>';
-  if (c.on) h += '<div class="meta">מחובר: <bdi class="ltr">' + esc(c.account) + '</bdi>' + (c.connected_at ? ' · מ-' + esc(fmtDate(String(c.connected_at).slice(0, 10))) : '') + '</div>';
-  if (c.error) h += '<div class="err-box" style="margin-top:8px">' + esc(c.error) + '</div>';
-  if (c.ready) h += '<div class="row end" style="margin-top:8px">' + (c.on ? '<button class="btn sm" data-a="mailTest">שליחת מייל בדיקה אליי</button><button class="btn danger sm" data-a="mailOff">ניתוק</button>' : '<button class="btn primary sm" data-a="mailConnect">' + (c.error ? 'חיבור מחדש' : 'חיבור התיבה') + '</button>') + '</div>';
-  h += '<details class="more"><summary>כתובת השולח</summary><form data-form="mailcfg" autocomplete="off">' +
-    '<label class="f" style="margin-top:10px"><span>תיבת החברה שממנה יוצאים המיילים</span><input class="in" name="from" type="email" dir="ltr" value="' + esc(c.from) + '" autocapitalize="none" spellcheck="false"></label>' +
-    '<p class="muted small">החלפת הכתובת מנתקת את התיבה הנוכחית, וצריך לחבר את החדשה.</p>' +
-    '<div id="mailErr"></div><div class="row end"><button class="btn primary sm" type="submit">שמירת הכתובת</button></div></form></details></div>';
-  return h;
+  var t = c.test, dt = function (x) { return esc(fmtDate(String(x).slice(0, 10))) + ' ' + esc(String(x).slice(11, 16)); };
+  var h = '<div class="card soft odcard" id="mailcard"><div class="line"><h3>מייל יוצא של המערכת</h3>' + chip(c.live ? 'פעיל' : 'לא פעיל') + '</div>' +
+    '<p class="muted small" style="margin-top:0">' + (c.live ? 'המיילים של המערכת יוצאים מ-<bdi class="ltr"><b>' + esc(c.from) + '</b></bdi>. אם השליחה נכשלת, המייל יוצא מכתובת הגיבוי.' : 'המיילים של המערכת יוצאים כרגע מכתובת הגיבוי. כדי לעבור ל-<bdi class="ltr"><b>' + esc(c.from) + '</b></bdi>: שומרים את פרטי Microsoft, שולחים הודעת בדיקה ומפעילים.') + '</p>';
+  if (c.days !== null && c.days <= 30) h += '<div class="' + (c.days < 0 ? 'err-box' : 'note-box') + '">' + (c.days < 0 ? 'תוקף ה-Client secret פג ב-' + esc(fmtDate(c.expires)) + '. יש להזין Client secret חדש.' : 'תוקף ה-Client secret יפוג בעוד ' + c.days + ' ימים (' + esc(fmtDate(c.expires)) + '). יש להזין Client secret חדש. הקיים ממשיך לעבוד עד שהחדש נשמר.') + '</div>';
+  if (c.live && c.err) h += '<div class="err-box" style="margin-top:8px">שליחה נכשלה ב-' + dt(c.err_at) + ': <bdi>' + esc(c.err) + '</bdi></div>';
+  h += '<form data-form="mailapp" autocomplete="off" style="margin-top:10px"><b>1. פרטי Microsoft</b>' +
+    '<div class="cols" style="margin-top:8px"><label class="f"><span>כתובת השולח</span><input class="in" name="from" type="email" dir="ltr" value="' + esc(c.from) + '" autocapitalize="none" spellcheck="false"></label>' +
+    '<label class="f"><span>Application (Client) ID</span><input class="in" name="client_id" dir="ltr" value="' + esc(c.client_id) + '" spellcheck="false"></label>' +
+    '<label class="f"><span>Directory (Tenant) ID</span><input class="in" name="tenant" dir="ltr" value="' + esc(c.tenant) + '" spellcheck="false"></label>' +
+    '<label class="f"><span>תאריך התפוגה של ה-Client secret</span><input class="in" name="expires" type="date" value="' + esc(c.expires) + '"></label></div>' +
+    '<label class="f"><span>Client secret (העמודה Value)</span><input class="in" name="client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="' + (c.secret_set ? 'שמור. ממלאים רק כדי להחליף' : '') + '"></label>' +
+    '<p class="muted small">ה-Client secret נבדק מול Microsoft, נשמר מוצפן בשרת ולא מוצג שוב.' + (c.secret_at ? ' נשמר לאחרונה ב-' + dt(c.secret_at) + '.' : '') + '</p>' +
+    '<div id="mailErr"></div><div class="row end"><button class="btn primary sm" type="submit">' + (c.secret_set ? 'שמירה' : 'בדיקה ושמירה') + '</button></div></form>';
+  if (c.secret_set) {
+    h += '<form data-form="mailapptest" autocomplete="off" style="margin-top:14px"><b>2. הודעת בדיקה</b>' +
+      '<label class="f" style="margin-top:8px"><span>כתובת הנמען, גם מחוץ לארגון</span><input class="in" name="to" type="email" dir="ltr" value="' + esc((t && t.to) || (S.me && S.me.email) || '') + '" autocapitalize="none" spellcheck="false"></label>' +
+      '<div id="mailTestRes">' + (t ? '<div class="' + (t.ok ? 'ok-box' : 'err-box') + '">' + (t.ok ? 'Microsoft קיבלה את ההודעה לשליחה' : 'השליחה נכשלה') + ' · <bdi class="ltr">' + esc(t.to) + '</bdi> · ' + dt(t.at) + (t.ok ? '. יש לוודא שההודעה הגיעה.' : '<br><bdi>' + esc(t.err) + '</bdi>') + '</div>' : '') + '</div>' +
+      '<div class="row end" style="margin-top:8px"><button class="btn sm" type="submit">שליחת הודעת בדיקה</button></div></form>' +
+      '<div style="margin-top:14px"><b>3. שליחה שוטפת</b><p class="muted small">' + (c.live ? 'פעילה.' : t && t.ok ? 'אחרי שההודעה הגיעה ובדיקות האבטחה הסתיימו, אפשר להפעיל.' : 'ההפעלה נפתחת אחרי הודעת בדיקה שנשלחה בהצלחה.') + '</p>' +
+      '<div class="row end">' + (c.live ? '<button class="btn danger sm" data-a="mailAppOff">הפסקה וחזרה לכתובת הגיבוי</button>' : '<button class="btn primary sm" data-a="mailAppOn"' + (t && t.ok ? '' : ' disabled') + '>הפעלת השליחה השוטפת</button>') + '</div></div>';
+  }
+  return h + '</div>';
+}
+function mailAppSet(on) {
+  busy(true);
+  api('mailAppLive', { on: on }).then(function (r) { busy(false); S.mailCfg = r; renderKeepScroll(); toast(on ? 'השליחה מתיבת החברה פעילה.' : 'השליחה מתיבת החברה הופסקה.'); }).catch(function (e) { busy(false); toast(errText(e), true); });
 }
 function mailNote(res, email) {
   if (res === 'sent') return '<div class="ok-box">נשלח מייל לטכנאי' + (email ? ' (<bdi class="ltr">' + esc(email) + '</bdi>)' : '') + ' עם הקישור.</div>';
@@ -5341,19 +5354,11 @@ var ACT = {
     busy(true, 'מעבר ל-Microsoft...');
     api('odConnect', {}).then(function (r) { location.href = r.url; }).catch(function (e) { busy(false); toast(errText(e), true); });
   },
-  mailConnect: function () {
-    busy(true, 'מעבר ל-Microsoft...');
-    api('mailConnect', {}).then(function (r) { location.href = r.url; }).catch(function (e) { busy(false); toast(errText(e), true); });
+  mailAppOn: function () {
+    confirmBox({ title: 'הפעלת השליחה השוטפת', text: 'מעכשיו כל המיילים של המערכת, כולל ללקוחות ולטכנאים, ייצאו מ-' + S.mailCfg.app.from + '. לאשר?', ok: 'הפעלה', onOk: function () { closeModal(); mailAppSet(true); } });
   },
-  mailTest: function () {
-    busy(true, 'שליחת מייל בדיקה...');
-    api('mailTest', {}).then(function (r) { busy(false); toast('מייל בדיקה נשלח אל ' + r.to + '. בדקו שהשולח הוא ' + ((S.mailCfg && S.mailCfg.from) || 'תיבת החברה') + '.'); }).catch(function (e) { busy(false); S.mailCfg = null; renderKeepScroll(); toast(errText(e), true); });
-  },
-  mailOff: function () {
-    confirmBox({ title: 'ניתוק תיבת המייל', text: 'המיילים של המערכת יחזרו לצאת מכתובת הגיבוי, עד שמחברים את התיבה שוב. לאשר את הניתוק?', ok: 'ניתוק', danger: true, onOk: function () {
-      closeModal();
-      api('mailDisconnect', {}).then(function (r) { S.mailCfg = r; renderKeepScroll(); toast('התיבה נותקה.'); }).catch(function (e) { toast(errText(e), true); });
-    } });
+  mailAppOff: function () {
+    confirmBox({ title: 'הפסקת השליחה מתיבת החברה', text: 'המיילים של המערכת יחזרו לצאת מכתובת הגיבוי. לאשר?', ok: 'הפסקה', danger: true, onOk: function () { closeModal(); mailAppSet(false); } });
   },
   odCopyAll: function () {
     api('odCopyAll', {}).then(function (r) { S.odCfg = r; renderKeepScroll(); toast('ההעתקה של כל המסמכים הקיימים התחילה. היא רצה ברקע, ויכולה לקחת זמן.'); }).catch(function (e) { toast(errText(e), true); });
@@ -5703,10 +5708,18 @@ document.addEventListener('submit', function (e) {
     busy(true);
     api('saveTiers', pay).then(function (r) { busy(false); S.tiers = S.tiers || {}; if (r.tiers) S.tiers[form.dataset.pid] = r.tiers; dismissModal(); toast('מדרגות המחיר נשמרו.'); renderKeepScroll(); })
       .catch(function (x) { busy(false); err(errText(x)); });
-  } else if (kind === 'mailcfg') {
-    var mc = formData(form);
-    api('mailConfigSave', { from: String(mc.from || '').trim() }).then(function (r) { S.mailCfg = r; toast('כתובת השולח נשמרה.'); renderKeepScroll(); })
-      .catch(function (x) { $('mailErr').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
+  } else if (kind === 'mailapp') {
+    var mc = formData(form), mErr = function (m) { $('mailErr').innerHTML = '<div class="err-box">' + esc(m) + '</div>'; };
+    busy(true, 'בדיקה מול Microsoft...');
+    api('mailAppSave', { from: mc.from, client_id: mc.client_id, tenant: mc.tenant, client_secret: mc.client_secret, expires: mc.expires }).then(function (r) {
+      busy(false);
+      if (!r.saved) return mErr('הפרטים לא נשמרו. ' + r.error);
+      S.mailCfg = r.cfg; renderKeepScroll(); toast('פרטי Microsoft נבדקו ונשמרו.');
+    }).catch(function (x) { busy(false); mErr(errText(x)); });
+  } else if (kind === 'mailapptest') {
+    busy(true, 'שליחת הודעת בדיקה...');
+    api('mailAppTest', { to: String(formData(form).to || '').trim() }).then(function (r) { busy(false); S.mailCfg = r; renderKeepScroll(); })
+      .catch(function (x) { busy(false); $('mailTestRes').innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; });
   } else if (kind === 'odcfg') {
     var oc = formData(form);
     api('odConfigSave', { client_id: oc.client_id, client_secret: oc.client_secret, tenant: oc.tenant, secret_expires: oc.secret_expires }).then(function (r) { S.odCfg = r; toast('פרטי Microsoft נשמרו.'); renderKeepScroll(); })
