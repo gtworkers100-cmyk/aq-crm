@@ -1234,6 +1234,14 @@ details.isub[open]>summary::after{content:'▴'}
 details.isub ul{margin:4px 0 0;padding:0;list-style:none}
 details.isub li{padding:6px 10px;border-radius:10px;background:var(--teal-soft);margin-top:4px;line-height:1.45}
 .trialcard .trange{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:4px 0 6px;font-size:16px}
+/* סבב 61: ממתין להתקנה, ומוכן לחתימה */
+.trialcard.wait{border-color:#ecd9a0;background:var(--amber-soft)}
+.trialcard.rdy{border-color:#a9dcc0;background:var(--green-soft)}
+.trialcard .big61{font-size:21px;font-weight:700;margin:2px 0 4px}
+.trialcard .row{gap:8px;flex-wrap:wrap;margin-top:10px}
+.st61{display:inline-block;font-size:13px;font-weight:600;border-radius:9px;padding:3px 10px;margin-top:8px;background:var(--teal-soft);color:var(--teal-ink)}
+.st61.w{background:var(--amber-soft);color:var(--amber)}
+.st61.r{background:var(--green-soft);color:var(--green)}
 </style>
 </head>
 <body>
@@ -1420,7 +1428,7 @@ function busy(on, text) { $('busyText').textContent = text || 'השמירה מת
 /* כל קריאה לשרת: POST אחד ל-Apps Script עם text/plain (בקשה פשוטה, בלי preflight), בלי עוגיות.
    קריאות שרק קוראות נתונים מקבלות ניסיון חוזר אחד בשגיאת רשת. כתיבה לא נשלחת פעמיים. */
 /* מספר הגרסה של הדף. עולה בכל פריסה, יחד עם APP_VERSION ב-Code.gs. שרת חדש יותר מציג באנר רענון. */
-var APP_VERSION = 42;
+var APP_VERSION = 43;
 function versionCheck(v) {
   if (!v || Number(v) <= APP_VERSION || $('vbanner').innerHTML) return;
   $('vbanner').innerHTML = '<div class="vbanner" role="status">קיימת גרסה חדשה של המערכת. יש לרענן כדי להמשיך לעבוד עם הגרסה העדכנית. <button class="btn sm dark" data-a="hardReload">רענון</button></div>';
@@ -2091,10 +2099,11 @@ VIEWS.guide = function () {
   } else {
     h += sec('עבודה שוטפת', [
       ['"דורש טיפול"', 'לחיצה על שורה פותחת את הלקוח. הכפתור ✕ שבצד השורה מסמן אותה כמטופלת עבור כל הצוות. השורה תוצג שוב רק אם המצב ישתנה, למשל בקביעת תאריך יעד חדש.'],
-      ['לקוח חדש', 'בוחרים "לקוח חדש" ואת סוג הלקוח: קבוע או ניסיון. בלקוח ניסיון מוזנים פרטים, סניפים, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 7 ימים, עד 14 יום). תזכורת מוצגת יום לפני סיום הניסיון וביום הסיום. המערכת מתריעה על לקוח קיים עם אותו טלפון, דוא"ל או ח.פ.'],
+      ['לקוח חדש', 'בוחרים "לקוח חדש" ואת סוג הלקוח: קבוע או ניסיון. בלקוח ניסיון מוזנים פרטים, סניפים, אנשי קשר, מכשירים ותאריכי הניסיון (ברירת מחדל 7 ימים, עד 60 יום). הניסיון נספר מיום ההתקנה: עד אז הלקוח בשלב "ממתין להתקנה" עם מספר הימים. תזכורת לשיחת בדיקה מוצגת יומיים לפני הסיום. המערכת מתריעה על לקוח קיים עם אותו טלפון, דוא"ל או ח.פ.'],
       ['כמה סניפים בלקוח חדש', 'בשלב "סניפים וכתובות" ניתן להוסיף עד 30 סניפים, בלקוח קבוע ובלקוח ניסיון. לכל סניף יש חיפוש כתובת משלו. בשלבי אנשי הקשר והמכשירים בוחרים לכל שורה את הסניף שלה. כאשר יש מכשירים ביותר מסניף אחד, המחיר מחושב לפי מחירון "כמה מיקומים". לרשימה ארוכה יותר יש לשמור את הלקוח, ולהשתמש ב"ייבוא מאקסל" או ב"טופס כתובות ללקוח" בלשונית "סניפים".'],
       ['טיוטות', 'בטופס לקוח חדש ניתן לחזור לכל שלב שכבר מולא, ללא אובדן נתונים. "שמירה כטיוטה" שומרת את הטופס בשרת, וניתן להמשיך ממנו מכל מכשיר במסך "לקוח חדש".'],
       ['כתובת', 'מזינים כתובת או שם מקום ובוחרים "חיפוש". בחירת תוצאה ממלאת רחוב, עיר ומיקוד. כאשר לא נמצא מיקוד, מוצג קישור לאיתור מיקוד באתר דואר ישראל.'],
+      ['ממתין להתקנה ומוכן לחתימה', 'כשהטכנאי שולח דו"ח התקנה, הניסיון מתחיל אוטומטית. אם המכשיר הותקן ולא דווח, בכרטיס הלקוח לוחצים "ההתקנה כבר בוצעה" ובוחרים את התאריך בפועל. אחרי שיחת הבדיקה, כשהתוצאה הושגה, לוחצים "מוכן לחתימה", ואיש המכירות מקבל הודעה.'],
       ['המרת לקוח ניסיון', 'בכרטיס הלקוח בוחרים "המרה ללקוח קבוע", ואת סוג ההתקשרות (שכירות או קנייה) והמחיר לכל סוג מכשיר.'],
       ['תמחור שכירות', 'המחיר המוצע נקבע לפי טבלת הנחות הכמות. הכמות נספרת לכל מוצר בנפרד, וההנחה חלה על כל היחידות (3+, 5+, 10+, 20+). ניתן לשנות את המחיר או את אחוז ההנחה, ואז השורה מסומנת "מחיר מותאם". בקנייה המחיר מוזן ידנית.'],
       ['פעולת המשך', 'לקוח בשלב "הצעה נשלחה" חייב פעולת המשך עם תאריך. אם לא הוזן תאריך, נקבע מעקב בעוד 4 ימים.'],
@@ -2275,6 +2284,10 @@ function pwHideAll(form) {
 function trialSub(i) {
   var d = i.sub;
   if (!d || !d.length) return '';
+  if (d[0].wait) return '<details class="isub"><summary>פירוט ' + (d.length === 1 ? 'המכשיר' : d.length + ' המכשירים') + '</summary><ul>' + d.map(function (x) {
+    var where = [x.site, x.loc].filter(Boolean).join(' · ');
+    return '<li><b>' + esc(x.name) + '</b>' + (where ? ' · ' + esc(where) : '') + ' <span class="muted small"><bdi>' + esc(x.id) + '</bdi></span>' + (x.since ? '<br><span class="muted small">ממתין מ-' + esc(fmtDate(x.since)) + '</span>' : '') + '</li>';
+  }).join('') + '</ul></details>';
   return '<details class="isub"><summary>פירוט ' + (d.length === 1 ? 'המכשיר' : d.length + ' המכשירים') + '</summary><ul>' + d.map(function (x) {
     var where = [x.site, x.loc].filter(Boolean).join(' · ');
     return '<li><b>' + esc(x.name) + '</b>' + (where ? ' · ' + esc(where) : '') + ' <span class="muted small"><bdi>' + esc(x.id) + '</bdi></span><br><span class="muted small">' +
@@ -2442,7 +2455,7 @@ VIEWS.home = function () {
   /* דורש טיפול: קבוצות עם פריטים מוצגות במלואן, קבוצות ריקות מרוכזות בשורה אחת */
   var T = D.todo, Z = { n: 0, items: [] }, groups = [['עבודות טכנאי שדורשות טיפול', T.jobsLate || Z, 'jobsLate', false], ['הכנות לטיפול שדורשות פעולה', T.preps, 'preps', false], ['משימות באיחור', T.tasks, 'lateTasks', false],
     ['פעולות המשך שהגיע מועדן', T.followups || Z, 'followups', false], ['טיפולים שמועדם הגיע או ב-30 הימים הקרובים', T.service, 'service30', false],
-    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['לקוחות בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
+    ['חוזים שמסתיימים ב-60 הימים הקרובים', T.contracts, 'contracts', true], ['ממתינים להתקנה', T.waits || Z, 'waits', true], ['לקוחות בניסיון: סיום משוער', T.trials, 'trials', false], ['לקוחות שדורשים בדיקה', T.check, 'check', true]];
   if (S.perm.users) groups.push(['לקוחות בלי אחראי', T.noOwner || Z, 'noOwner', true]);
   var full = groups.filter(function (g) { return g[1].n; }), empty = groups.filter(function (g) { return !g[1].n; });
   h += '<h2>דורש טיפול</h2>' + (full.length ? '<div class="grid">' + full.map(function (g) { return todoBlock(g[0], g[1], g[3], g[2]); }).join('') + '</div>' : '<div class="ok-box">אין פריטים שדורשים טיפול.</div>') +
@@ -3689,7 +3702,7 @@ VIEWS.wizard = function () {
   } else if (key === 'assets') {
     if (trial) {
       var ts = w.trial.start || S.today, te = w.trial.end || plusDaysFrom(ts, trialDays());
-      h += '<div class="card soft"><h3 style="margin-top:0">תקופת הניסיון</h3><div class="cols">' +
+      h += '<div class="card soft"><h3 style="margin-top:0">תקופת הניסיון (משוער, עד ההתקנה)</h3><div class="cols">' +
         '<label class="f"><span>תחילת הניסיון</span><input class="in" type="date" data-g="trial" name="start" value="' + esc(ts) + '"></label>' +
         '<label class="f"><span>סיום הניסיון (עד ' + daysHe(trialMax()) + ')</span><input class="in" type="date" data-g="trial" name="end" value="' + esc(te) + '" min="' + esc(ts) + '" max="' + esc(plusDaysFrom(ts, trialMax())) + '"></label></div>' +
         '<div class="muted" id="trialLen">' + trialLenText(ts, te) + '</div></div>';
@@ -3728,7 +3741,7 @@ function trialLenText(s, e) {
   var n = Math.round(dayNum(e) - dayNum(s));
   if (n < 0) return '<span style="color:var(--red)">הסיום לפני ההתחלה</span>';
   if (n > trialMax()) return '<span style="color:var(--red)">משך הניסיון: ' + daysHe(n) + '. תקופת ניסיון היא עד ' + daysHe(trialMax()) + '.</span>';
-  return 'משך הניסיון: <b>' + daysHe(n) + '</b>' + (n === trialDays() ? ' (ברירת המחדל)' : '') + '. תזכורת תופיע יום לפני הסיום וביום הסיום.';
+  return 'משך הניסיון: <b>' + daysHe(n) + '</b>' + (n === trialDays() ? ' (ברירת המחדל)' : '') + '. הימים ייספרו מיום ההתקנה בפועל. תזכורת לשיחת בדיקה תופיע יומיים לפני הסיום.';
 }
 function geoResHtml(i) {
   var w = S.wiz, h = '';
@@ -4367,7 +4380,7 @@ function ctMoney(n) { n = Math.round(Number(n) * 100) / 100; return n.toLocaleSt
 function contractsSection(c) {
   if (!S.perm.contracts) return '';
   var d = S.ct && S.ct[c.id];
-  var h = '<div class="line" style="margin-top:18px"><h2 style="margin:0">חוזים</h2><button class="btn primary sm" data-a="ctNew">' + ICON.plus + ' חוזה חדש</button></div>';
+  var h = '<div class="line" style="margin-top:18px"><h2 style="margin:0">חוזים</h2><button class="btn primary sm" data-a="ctNew">' + ICON.plus + ' חוזה חדש</button></div><div class="row" style="margin-top:6px"><button class="btn sm" data-a="ctSample">חוזה לדוגמה, לקריאה בלבד</button></div>';
   if (!d) { setTimeout(function () { loadContracts(c.id); }, 0); return h + '<div class="skel"></div>'; }
   if (!d.contracts.length) return h + '<div class="card soft muted" style="margin-top:8px">עדיין לא נוצר חוזה ללקוח.</div>';
   var live = d.contracts.filter(function (k) { return !k.archived_at; }), arch = d.contracts.filter(function (k) { return k.archived_at; });
@@ -4562,8 +4575,8 @@ function ctShareModal(k, file) {
   var d = intlDigits(k.lessee_phone || con.phone || c.main_phone), can = false;
   try { can = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
   S.ctFile = file;
-  var msg = 'שלום רב,\nמצורף עותק חתום של ' + ctDocName(k) + ' של Air-Qualitee.';
-  openModal('<h2>שליחת החוזה החתום</h2><p class="muted" style="margin-top:-4px"><bdi>' + esc(file.name) + '</bdi></p>' +
+  var msg = k.sample ? 'שלום רב,\nמצורף חוזה לדוגמה של Air-Qualitee, לקריאה בלבד. החוזה עצמו יישלח בסיום תקופת הניסיון.' : 'שלום רב,\nמצורף עותק חתום של ' + ctDocName(k) + ' של Air-Qualitee.';
+  openModal('<h2>' + (k.sample ? 'חוזה לדוגמה' : 'שליחת החוזה החתום') + '</h2><p class="muted" style="margin-top:-4px"><bdi>' + esc(file.name) + '</bdi></p>' +
     (can ? '<div class="wiz-nav"><button class="btn primary big" data-a="ctShareGo">' + ICON.chat + ' שיתוף הקובץ</button></div><p class="muted small">בחלון שנפתח בוחרים וואטסאפ ואת איש הקשר. הקובץ מצורף אוטומטית.</p>' : '') +
     '<div class="wiz-nav"><a class="btn ' + (can ? '' : 'primary ') + 'big" data-a="ctShareWa" href="https://wa.me/' + (d || '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + (can ? '' : ICON.chat + ' ') + 'הורדת הקובץ ופתיחת וואטסאפ</a></div>' +
     '<p class="muted small">הקובץ יורד למכשיר והשיחה עם הלקוח נפתחת. יש לצרף בה את הקובץ שירד.</p>' +
@@ -8119,6 +8132,136 @@ ACT.vmode = function (el) { if (S.cdr) cdClose(); ACT_VMODE35(el); };
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && dsk() && S.view === 'customers' && e.target && e.target.tagName === 'TR' && e.target.closest('#results') && e.target.dataset.a === 'cust') { e.preventDefault(); ACT.cust(e.target, e); }
 });
+
+/* ======================= סבב 61: ממתין להתקנה, ניסיון מיום ההתקנה, מוכן לחתימה וחוזה לדוגמה =======================
+   [רואי 23.12] "שיהיה שלב שרשום כמה ימים מחכה להתקנה, כי לפעמים הוא פשוט לא מעודכן למרות שהותקן".
+   המסלול של לקוח בניסיון: ממתין להתקנה, בניסיון, מוכן לחתימה, חוזה. לקוחות אחרים: המסלול הקודם. */
+var TJ_L = ['ממתין להתקנה', 'ניסיון', 'מוכן לחתימה', 'חוזה'];
+function trialWaits(a) { return a.status === 'ממתין להתקנה' || (!a.status && !a.install_date); }
+function tj61(c) {
+  if (!c || c.status !== TRIAL_STATUS) return { j: 0 };
+  var o = { j: +c.tj || 0, since: c.tws || '', end: c.te || '', ready: c.trial_ready_at || '' };
+  if (S.loaded[c.id]) {
+    var ta = trialAssets(c.id), w = ta.filter(trialWaits), i = ta.filter(function (a) { return !trialWaits(a); });
+    o.nw = w.length; o.ni = i.length;
+    o.since = w.map(function (a) { return String(a.created_at || a.trial_start || '').slice(0, 10); }).filter(Boolean).sort()[0] || o.since;
+    o.end = i.map(function (a) { var s0 = a.trial_start || a.install_date; return a.trial_end || (s0 ? plusDaysFrom(s0, trialDays()) : ''); }).filter(Boolean).sort()[0] || '';
+    o.start = i.map(function (a) { return a.trial_start || a.install_date || ''; }).filter(Boolean).sort()[0] || '';
+    o.j = !ta.length ? 0 : !i.length ? 1 : o.ready ? 3 : 2;
+  }
+  if (!o.since && o.j === 1) o.since = S.today;
+  o.days = o.since ? Math.max(0, Math.round(dayNum(S.today) - dayNum(o.since))) : 0;
+  return o;
+}
+function wait61(n) { return n ? daysHe(n) : 'מהיום'; }
+function stage61(c) {
+  var t = tj61(c);
+  if (t.j === 1) return '<span class="st61 w">ממתין להתקנה ' + esc(wait61(t.days)) + '</span>';
+  if (t.j === 2) return '<span class="st61">' + (t.end ? (t.end < S.today ? 'הניסיון הסתיים ב-' : 'בניסיון עד ') + esc(fmtDate(t.end)) : 'בניסיון') + '</span>';
+  if (t.j === 3) return '<span class="st61 r">מוכן לחתימה' + (t.end ? ', הניסיון עד ' + esc(fmtDate(t.end)) : '') + '</span>';
+  return '';
+}
+var JR_INFO61 = jrInfo;
+jrInfo = function (c) {
+  var x = JR_INFO61(c), t = tj61(c);
+  if (!t.j) return x;
+  return { j: t.j, nsv: x.nsv, L: TJ_L, d: { 1: t.j === 1 ? wait61(t.days) : t.start ? 'הותקן ' + fmtDate(t.start) : 'הותקן', 2: t.j > 1 && t.end ? 'עד ' + fmtDate(t.end) : '', 3: t.j === 3 && t.ready ? fmtDate(t.ready) : '', 4: '' } };
+};
+/* אותן פונקציות ציור, עם שמות השלבים של המסלול שנבחר */
+var JR_RAIL61 = jrRail;
+jrRail = function (c) { var L0 = JR_L; JR_L = jrInfo(c).L || L0; try { return JR_RAIL61(c); } finally { JR_L = L0; } };
+var CUSTCARD61 = custCard;
+custCard = function (c) {
+  var L0 = JR_L, h; JR_L = tj61(c).j ? TJ_L : L0;
+  try { h = CUSTCARD61(c); } finally { JR_L = L0; }
+  var st = stage61(c);
+  return st ? h.replace(/<\/span><\/button>$/, '<div>' + st + '</div></span></button>') : h;
+};
+var CD_DRAW61 = cdDraw;
+cdDraw = function () { var c = byId('Customers', S.cdr), L0 = JR_L; JR_L = c && tj61(c).j ? TJ_L : L0; try { CD_DRAW61(); } finally { JR_L = L0; } };
+
+var TRIAL_BLOCK61 = trialBlock;
+trialBlock = function (c) {
+  var t = tj61(c);
+  if (!t.j || !S.loaded[c.id]) return TRIAL_BLOCK61(c);
+  var can = canEdit('Assets'), h = '';
+  if (t.nw) {
+    h += '<div class="card trialcard wait" id="waitCard"><h3>ממתין להתקנה</h3><div class="big61">' + (t.days ? 'כבר ' + daysHe(t.days) : 'נפתח היום') + '</div>' +
+      '<div class="muted small">' + (t.nw === 1 ? 'מכשיר אחד ממתין' : t.nw + ' מכשירים ממתינים') + (t.since ? ' מ-' + esc(fmtDate(t.since)) : '') + '. ימי הניסיון יתחילו להיספר ביום ההתקנה. המכשיר כבר הותקן? יש לעדכן את התאריך.</div>' +
+      (can ? '<div class="row"><button class="btn primary sm" data-a="instDone">ההתקנה כבר בוצעה</button>' + (t.ni ? '' : '<button class="btn sm" data-a="trialEdit">שינוי אורך הניסיון</button>') + '</div>' : '') + '</div>';
+    if (!t.ni) return h;
+  }
+  var b = TRIAL_BLOCK61(c);
+  if (t.j === 3) return h + b + '<div class="card trialcard rdy"><h3>מוכן לחתימה</h3><div class="muted small">סומן ב-' + esc(fmtDate(t.ready)) + (c.trial_ready_by ? ' על ידי ' + esc(c.trial_ready_by) : '') + '. השלב הבא: איש המכירות סוגר מספר יחידות ותחילת שירות, ושולח חוזה.</div>' +
+    (canEdit('Customers') ? '<div class="row"><button class="btn sm" data-a="readyOff">ביטול הסימון</button></div>' : '') + '</div>';
+  return h + (canEdit('Customers') ? b.replace(/<\/div>$/, '<div class="row"><button class="btn primary sm" data-a="readyOn">מוכן לחתימה</button></div></div>') : b);
+};
+/* הטווח של הניסיון בכרטיס: רק מכשירים שהותקנו. לפני ההתקנה: התאריכים המתוכננים */
+var TRIAL_RANGE61 = trialRange;
+trialRange = function (cid) {
+  var T0 = trialAssets, on = T0(cid).filter(function (a) { return !trialWaits(a); });
+  if (!on.length) return TRIAL_RANGE61(cid);
+  trialAssets = function () { return on; };
+  try { return TRIAL_RANGE61(cid); } finally { trialAssets = T0; }
+};
+function mail61(r, did) {
+  var who = (r.sales || []).join(', ');
+  toast(did + (r.mail === 'sent' ? (who ? ' נשלחה הודעה ל' + who + '.' : ' נשלחה הודעה למנהלים.') : r.mail === 'rest' ? ' ההודעה לא נשלחה, כי עכשיו שבת או חג.' : r.mail === 'none' ? '' : ' ההודעה לאיש המכירות לא נשלחה.'));
+}
+ACT.instDone = function () {
+  openModal('<h2>ההתקנה כבר בוצעה</h2><p class="muted small" style="margin-top:-6px">כל מכשירי הניסיון שממתינים יסומנו כמותקנים, והניסיון ייספר מהתאריך הזה.</p>' +
+    '<form data-form="instDone" data-cid="' + esc(S.cid) + '"><label class="f"><span>תאריך ההתקנה בפועל</span><input class="in" type="date" name="day" value="' + esc(S.today) + '" max="' + esc(S.today) + '" required></label>' +
+    '<p class="muted small">דו"ח הטכנאי לא נוצר מכאן. אם יש עבודה פתוחה, יש למלא אותו בנפרד.</p><div id="formErr"></div>' +
+    '<div class="wiz-nav"><button class="btn primary big" type="submit">שמירה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+};
+ACT.readyOn = function () {
+  openModal('<h2>מוכן לחתימה</h2><p class="muted small" style="margin-top:-6px">לסימון אחרי שיחה עם הלקוח: המכשיר עובד, אין תקלות, והתוצאה הושגה. איש המכירות יקבל הודעה לסגור איתו.</p>' +
+    '<form data-form="readyOn" data-cid="' + esc(S.cid) + '"><label class="f"><span>מה אמר הלקוח (לא חובה)</span><textarea class="in" name="note" rows="3" maxlength="500"></textarea></label><div id="formErr"></div>' +
+    '<div class="wiz-nav"><button class="btn primary big" type="submit">סימון ושליחת הודעה</button><button class="btn big" type="button" data-a="close">ביטול</button></div></form>');
+};
+ACT.readyOff = function () {
+  var cid = S.cid;
+  confirmBox({ title: 'ביטול הסימון "מוכן לחתימה"', text: 'הלקוח יחזור לשלב "ניסיון". לא נשלחת הודעה.', ok: 'ביטול הסימון', onOk: function () {
+    busy(true, 'שמירה...');
+    api('trialReady', { customer_id: cid, on: false }).then(function () { busy(false); closeModal(); toast('הסימון בוטל.'); return loadCustomer(cid, true); }).catch(function (x) { busy(false); toast(errText(x), true); });
+  } });
+};
+document.addEventListener('submit', function (e) {
+  var form = e.target, k = form && form.dataset && form.dataset.form;
+  if (k !== 'instDone' && k !== 'readyOn') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var cid = form.dataset.cid, inst = k === 'instDone';
+  busy(true, 'שמירה...');
+  api(inst ? 'trialInstalled' : 'trialReady', inst ? { customer_id: cid, install_date: form.elements.day.value } : { customer_id: cid, on: true, note: form.elements.note.value }).then(function (r) {
+    busy(false); closeModal();
+    mail61(r, inst ? 'ההתקנה עודכנה. הניסיון עד ' + fmtDate(r.trial_end) + '.' : 'הלקוח סומן כמוכן לחתימה.');
+    return loadCustomer(cid, true);
+  }).catch(function (x) { busy(false); var el = $('formErr'); if (el) el.innerHTML = '<div class="err-box">' + esc(errText(x)) + '</div>'; else toast(errText(x), true); });
+});
+ACT.ctSample = function () {
+  var cid = S.cid;
+  busy(true, 'הכנת הקובץ מתבצעת...');
+  api('contractSample', { customer_id: cid }).then(function (r) {
+    busy(false);
+    var bin = atob(r.pdf_b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    ctShareModal({ customer_id: cid, sample: true }, new File([arr], r.filename, { type: 'application/pdf' }));
+  }).catch(function (e) { busy(false); toast(errText(e), true); });
+};
+
+/* דף הבית של סוכן: מוכנים לחתימה ראשונים, ולכל לקוח השלב שלו */
+var AGENT_HOME61 = agentHome;
+agentHome = function () {
+  var ord = function (c) { return { 3: 0, 2: 1, 1: 2 }[tj61(c).j] === undefined ? 3 : { 3: 0, 2: 1, 1: 2 }[tj61(c).j]; }, h;
+  h = AGENT_HOME61();
+  var at = h.indexOf('<div class="grid" style="margin-top:12px">');
+  if (at < 0) return h;
+  var open = '<div class="grid" style="margin-top:12px">', body = h.slice(at + open.length, h.lastIndexOf('</div>'));
+  var cards = body.match(/<button class="card click"[\s\S]*?<\/button>/g) || [];
+  var list = cards.map(function (b, i) { var c = byId('Customers', (/data-id="([^"]+)"/.exec(b) || [])[1]); return { i: i, o: c ? ord(c) : 3, h: c ? b.replace(/<\/button>$/, stage61(c) + '</button>') : b }; });
+  list.sort(function (a, b) { return a.o - b.o || a.i - b.i; });
+  return h.slice(0, at) + open + list.map(function (x) { return x.h; }).join('') + '</div>';
+};
 
 start();
 </script>
